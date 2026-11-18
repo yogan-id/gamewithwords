@@ -1,0 +1,723 @@
+<title>Словотропа</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: a metro-line map — each section is a colored line, levels are stations, the exam is the interchange; lesson = one big word and an underlined answer field, all centered */
+:root {
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --fg: #14181f;
+  --muted: #5f6b7a;
+  --rule: #d3d9e0;
+  --l1: #e0452b;
+  --l2: #2563d9;
+  --ok: #1f9d55;
+  --bad: #d93636;
+  --gold: #e0a100;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151a; --surface: #1b2027; --fg: #e9edf2; --muted: #8b96a5; --rule: #2c333d;
+  --l1: #f0614a; --l2: #5b8ff0; --ok: #3ccb7f; --bad: #ff6464; --gold: #f2c14e; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12151a; --surface: #1b2027; --fg: #e9edf2; --muted: #8b96a5; --rule: #2c333d;
+  --l1: #f0614a; --l2: #5b8ff0; --ok: #3ccb7f; --bad: #ff6464; --gold: #f2c14e; color-scheme: dark; }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; }
+* { box-sizing: border-box; }
+button { font-family: inherit; cursor: pointer; color: inherit; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+.app {
+  --c: var(--l1);
+  max-width: 460px; margin: 0 auto; min-height: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 32px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+/* top bar */
+.brand { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  margin-block: -16px -8px; padding-block: 12px; border-bottom: 1px solid var(--rule);
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.sheet .lang { width: 100%; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 10px;
+  border: 1px solid var(--rule); background: var(--surface); font: 700 15px var(--display);
+}
+.seg button small { font: 500 12px var(--body); color: var(--muted); text-align: center; }
+.seg button[aria-checked="true"] { border: 2px solid var(--l2); padding: 11px 7px; }
+.sheet .btn.ghost.bad { color: var(--bad); border-color: var(--bad); }
+.lang, .dir {
+  background: var(--surface); color: var(--fg); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 8px 10px; font: 600 14px var(--body);
+}
+/* word counters: green = first try, yellow = 1 miss, red = 2+ misses, grey = all seen */
+.counters { display: flex; gap: 6px; flex-wrap: wrap; }
+.cnt {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 8px;
+  background: var(--surface); font: 700 14px var(--display); font-variant-numeric: tabular-nums;
+}
+.cnt::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
+.cnt.g { --k: var(--ok); } .cnt.y { --k: var(--gold); } .cnt.r { --k: var(--bad); } .cnt.t { --k: var(--muted); }
+.counters.big { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; gap: 8px; }
+.counters.big .cnt { flex-direction: column; gap: 6px; padding: 12px 6px; font-size: 22px; border-radius: 10px; }
+.counters.big .cnt::before { width: 12px; height: 12px; }
+.counters.big .cnt small { font: 600 11px var(--body); color: var(--muted); text-align: center; }
+.top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#hdr-counters { display: contents; }
+.help-btn {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule); background: var(--surface);
+  font: 700 15px var(--display); display: grid; place-items: center; flex: none;
+}
+.help-btn:hover { border-color: var(--fg); }
+.help-btn svg { width: 18px; height: 18px; fill: var(--fg); }
+.sheet {
+  position: fixed; inset: 0; z-index: 20; background: rgba(10, 14, 20, .55);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet-card {
+  width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; background: var(--bg);
+  border-radius: 16px 16px 0 0; padding: 18px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  animation: rise .25s ease-out;
+}
+@keyframes rise { from { transform: translateY(30px); opacity: 0; } }
+@media (min-width: 600px) { .sheet { align-items: center; } .sheet-card { border-radius: 16px; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet h2 { margin: 0; font: 700 20px var(--display); }
+.sheet h3 { margin: 20px 0 8px; font: 500 15px var(--display); }
+.sheet p { margin: 8px 0 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
+.sheet ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.4; }
+.sheet ul li { display: flex; gap: 10px; align-items: baseline; }
+.sheet ul.plain li { display: list-item; list-style: disc; margin-left: 18px; }
+.hdot { width: 10px; height: 10px; border-radius: 50%; background: var(--k); flex: none; transform: translateY(1px); }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sheet td { padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.sheet td:last-child { text-align: right; }
+.rev {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.rev::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--k, var(--muted)); }
+.rev.y { --k: var(--gold); } .rev.r { --k: var(--bad); }
+.wordlist .wl-head span { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* line header */
+.sec { display: flex; flex-direction: column; border-bottom: 1px solid var(--rule); }
+.line-head {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  background: none; border: none; padding: 14px 4px; border-radius: 12px;
+}
+.line-head:hover { background: var(--surface); }
+.line-title { flex: 1; min-width: 0; }
+.chev { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s; flex: none; }
+.sec.open .chev { transform: rotate(180deg); }
+.line-head.finished .line-badge { box-shadow: inset 0 0 0 3px var(--bg), 0 0 0 2px var(--c); }
+.fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.fold > .line { overflow: hidden; min-height: 0; }
+.sec.open .fold { grid-template-rows: 1fr; }
+.sec.open .fold > .line { padding-bottom: 10px; }
+.line-badge {
+  width: 40px; height: 40px; border-radius: 10px; background: var(--c); color: #fff;
+  display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 18px; flex: none;
+}
+.line-head.locked .line-badge { background: var(--rule); color: var(--muted); }
+.line-head b { display: block; }
+.line-head small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.line-head b { font-family: var(--display); font-weight: 500; font-size: 18px; }
+
+/* stations */
+.line { display: flex; flex-direction: column; }
+.stop {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  background: none; border: none; padding: 14px 8px 14px 64px; min-height: 72px; border-radius: 12px;
+}
+.stop:hover:not(.locked) { background: var(--surface); }
+.stop::before { /* rail segment */
+  content: ""; position: absolute; left: 25px; width: 6px; top: 0; bottom: 0; background: var(--rail, var(--rule));
+}
+.stop:first-child::before { top: 50%; }
+.stop:last-child::before { bottom: 50%; }
+.stop.passed { --rail: var(--c); }
+.dot {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 6px solid var(--c);
+}
+.stop.locked .dot { border-color: var(--rule); }
+.stop.done .dot { background: var(--c); box-shadow: inset 0 0 0 3px var(--bg); }
+.stop.current .dot::after {
+  content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 2px solid var(--c);
+  animation: ping 1.8s ease-out infinite;
+}
+@keyframes ping { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+.stop.exam .dot { /* interchange */
+  left: 8px; width: 40px; height: 30px; border-radius: 15px; border-color: var(--fg); border-width: 5px;
+}
+.stop.exam.locked .dot { border-color: var(--rule); }
+.stop.exam.done .dot { background: var(--fg); }
+.stop-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.stop-name { font-family: var(--display); font-weight: 500; font-size: 16px; }
+.stop.locked .stop-name { color: var(--muted); }
+.stop-meta { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 6px; border: 1px solid var(--rule); color: var(--muted); flex: none;
+}
+.chip.go { background: var(--c); border-color: var(--c); color: #fff; }
+
+.stars { display: inline-flex; gap: 2px; }
+.stars svg { width: 14px; height: 14px; fill: var(--rule); }
+.stars svg.on { fill: var(--gold); }
+
+/* lesson */
+.lesson-top { display: flex; align-items: center; gap: 14px; }
+.icon-btn { background: none; border: none; color: var(--muted); padding: 4px; display: grid; place-items: center; }
+.icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.bar { flex: 1; height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--c); transition: width .25s; }
+.miss-count { font-size: 14px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.miss-count b { color: var(--bad); }
+
+.prompt-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; text-align: center; padding-block: 24px; }
+.word { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 9vw, 44px); line-height: 1.15; overflow-wrap: anywhere; }
+.answer {
+  width: 100%; background: transparent; color: var(--fg); border: none; border-bottom: 3px solid var(--rule);
+  border-radius: 0; padding: 10px 4px; font: 600 24px var(--body); text-align: center; outline: none;
+}
+.answer:focus { border-bottom-color: var(--c); }
+.answer::placeholder { color: var(--muted); opacity: .6; }
+.answer.wrong { border-bottom-color: var(--bad); color: var(--bad); font-weight: 800; }
+.answer.typo { border-bottom-color: var(--gold); color: var(--gold); font-weight: 800; }
+
+.btn {
+  width: 100%; border: none; border-radius: 10px; padding: 15px; font: 800 15px var(--body);
+  letter-spacing: .04em; text-transform: uppercase; color: #fff; background: var(--c);
+}
+.btn:disabled { background: var(--rule); color: var(--muted); cursor: default; }
+.btn.bad { background: var(--bad); }
+.btn.warn { background: var(--gold); color: #14181f; }
+.btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--rule); }
+.btn.ghost.bad { color: var(--bad); border-color: var(--bad); background: transparent; }
+
+/* result */
+.result { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.result h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 26px; text-wrap: balance; }
+.result h1.fail { color: var(--bad); }
+.result p { margin: 0; color: var(--muted); }
+.result .stars svg { width: 40px; height: 40px; }
+.result .pct { font-family: var(--display); font-weight: 700; font-size: 34px; font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
+.tile { background: var(--surface); border-radius: 10px; padding: 12px; }
+.tile b { display: block; font-family: var(--display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.tile small { color: var(--muted); font-size: 13px; }
+.wordlist { width: 100%; text-align: left; background: var(--surface); border-radius: 10px; padding: 10px 14px; font-size: 15px; max-height: 260px; overflow-y: auto; }
+.wordlist div { display: flex; justify-content: space-between; gap: 12px; padding-block: 5px; border-bottom: 1px solid var(--rule); }
+.wordlist div:last-child { border-bottom: none; }
+.wordlist .cnt { background: none; padding: 0; font: 700 15px var(--body); }
+.wordlist div span:last-child { color: var(--muted); text-align: right; }
+
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="app" id="app"></div>
+
+<script>
+/* ========= ТЕСТОВАЯ БАЗА СЛОВ =========
+   Структура: язык → разделы → уровни. Экзамен в конце раздела собирается автоматически из слов его уровней.
+   Несколько правильных ответов разделяются "|". id уровней должны быть уникальными. */
+const DB = {
+  "en-ru": {
+    name: "English ⇄ Русский",
+    sections: [
+      { title: "Первые слова", levels: [
+        { id: "s1-verbs", title: "Глаголы", words: [
+          ["go|walk", "идти|ходить"], ["eat|have", "есть|кушать"], ["read", "читать"], ["write", "писать"],
+          ["run", "бежать|бегать"], ["sleep", "спать"], ["speak|talk|say|tell", "говорить|сказать"], ["see|watch", "видеть|смотреть"],
+          ["drink", "пить"], ["give", "давать|дать"] ] },
+        { id: "s1-adj", title: "Прилагательные", words: [
+          ["big|large|great", "большой"], ["small|little|tiny", "маленький"], ["new", "новый"], ["old", "старый"],
+          ["fast|quick|rapid", "быстрый"], ["happy|glad|joyful", "счастливый|радостный"], ["cold", "холодный"], ["beautiful|pretty|handsome", "красивый"],
+          ["hot", "горячий|жаркий"], ["good|fine|nice", "хороший"] ] },
+        { id: "s1-nouns", title: "Существительные", words: [
+          ["house|home", "дом"], ["water", "вода"], ["book", "книга"], ["cat", "кошка|кот"],
+          ["dog", "собака|пёс"], ["city|town", "город"], ["friend", "друг|подруга"], ["tree", "дерево"],
+          ["sun", "солнце"], ["car|auto|automobile", "машина|автомобиль"] ] }
+      ]},
+      { title: "Повседневная жизнь", levels: [
+        { id: "s2-verbs", title: "Глаголы", words: [
+          ["buy", "покупать|купить"], ["open", "открывать|открыть"], ["close|shut", "закрывать|закрыть"], ["work", "работать"],
+          ["play", "играть"], ["listen", "слушать"], ["learn|study", "учить|изучать|учиться"], ["help", "помогать|помочь"],
+          ["wait", "ждать"], ["think", "думать"], ["cook", "готовить"], ["sing", "петь"] ] },
+        { id: "s2-adj", title: "Прилагательные", words: [
+          ["long", "длинный|долгий"], ["short", "короткий"], ["strong", "сильный"], ["weak", "слабый"],
+          ["cheap", "дешёвый"], ["expensive", "дорогой"], ["clean", "чистый"], ["dirty", "грязный"],
+          ["easy|simple", "лёгкий|простой"], ["difficult|hard", "трудный|сложный"], ["young", "молодой"], ["quiet|silent", "тихий"] ] },
+        { id: "s2-nouns", title: "Существительные", words: [
+          ["school", "школа"], ["table", "стол"], ["window", "окно"], ["door", "дверь"],
+          ["money", "деньги"], ["food", "еда"], ["street", "улица"], ["family", "семья"],
+          ["job|work", "работа"], ["morning", "утро"], ["apple", "яблоко"], ["phone|telephone", "телефон"] ] }
+      ]},
+      { title: "Путешествия", levels: [
+        { id: "s3-verbs", title: "Глаголы", words: [
+          ["travel|journey", "путешествовать"], ["fly", "летать|лететь"], ["swim", "плавать"], ["arrive|come", "приезжать|прибывать|приходить"],
+          ["leave|depart", "уезжать|уходить"], ["find", "находить|найти"], ["lose", "терять|потерять"], ["pay", "платить|заплатить"],
+          ["sell", "продавать|продать"], ["ask", "спрашивать|спросить"], ["answer|reply", "отвечать|ответить"], ["visit", "посещать|навещать"] ] },
+        { id: "s3-adj", title: "Прилагательные", words: [
+          ["far|distant", "далёкий"], ["near|close", "близкий"], ["high|tall", "высокий"], ["low", "низкий"],
+          ["wide|broad", "широкий"], ["narrow", "узкий"], ["warm", "тёплый"], ["dangerous", "опасный"],
+          ["safe", "безопасный"], ["empty", "пустой"], ["full", "полный"], ["late", "поздний"] ] },
+        { id: "s3-nouns", title: "Существительные", words: [
+          ["train", "поезд"], ["plane|airplane|aircraft", "самолёт"], ["ticket", "билет"], ["road|way", "дорога|путь"],
+          ["sea", "море"], ["mountain", "гора"], ["river", "река"], ["hotel", "гостиница|отель"],
+          ["map", "карта"], ["bag|suitcase", "сумка|чемодан"], ["station", "вокзал|станция"], ["country", "страна"] ] }
+      ]}
+    ]
+  }
+  // "de-ru": { name: "Deutsch ⇄ Русский", sections: [...] }  ← сюда позже
+};
+/* цвет главы по состоянию: пройдена — зелёная, закрыта — серая, текущая — синяя */
+const sectionColor = (done, locked) => done ? "var(--ok)" : locked ? "var(--muted)" : "var(--l2)";
+
+/* Звёзды по проценту слов, вписанных без ошибки (включая слова повторения):
+   100% — 3 звезды, от 90% — 2, от 80% — 1. Следующая станция открывается только с PASS_STARS звёздами. */
+const PASS_STARS = 1;
+function starsFor(mistakes, total) {
+  const pct = (total - mistakes) / total * 100;
+  if (mistakes === 0) return 3;
+  if (pct >= 90) return 2;
+  if (pct >= 80) return 1;
+  return 0;
+}
+
+const ICONS = {
+  star: '<path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/>',
+  close: '<path d="M19.8 5.6 13.4 12l6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4 1.4-1.4 6.4 6.4 6.4-6.4z"/>'
+};
+const svg = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${ICONS[n]}</svg>`;
+const starRow = n => `<span class="stars" aria-label="${n} из 3 звёзд">${[1, 2, 3].map(k => svg("star", k <= n ? "on" : "")).join("")}</span>`;
+
+/* ========= СОСТОЯНИЕ ========= */
+const store = {
+  load() { try { return JSON.parse(localStorage.getItem("slovotropa2") || "{}"); } catch { return {}; } },
+  save(s) { try { localStorage.setItem("slovotropa2", JSON.stringify(s)); } catch {} }
+};
+let saved = Object.assign({ lang: "en-ru", reverse: false, progress: {}, wordStats: {} }, store.load());
+saved.wordStats ||= {};
+/* статистика слова за всё время: m = сколько раз ошибся, ok = хоть раз ответил верно */
+const wstats = () => (saved.wordStats[saved.lang] ||= {});
+
+function counterRow(g, y, r, t, big) {
+  const lbl = big ? ["с первого раза", "1 ошибка", "2+ ошибки", "всего слов"] : ["", "", "", ""];
+  const c = (cls, n, i, title) => `<span class="cnt ${cls}" title="${title}">${n}${big ? `<small>${lbl[i]}</small>` : ""}</span>`;
+  return `<div class="counters ${big ? "big" : ""}">
+    ${c("g", g, 0, "Вписал с первого раза и ни разу не ошибся")}
+    ${c("y", y, 1, "Ошибся один раз")}
+    ${c("r", r, 2, "Ошибся больше одного раза")}
+    ${c("t", t, 3, "Всего встретилось слов")}
+  </div>`;
+}
+/* Повторение: жёлтое/красное слово становится зелёным после REDEEM правильных ответов подряд */
+const REDEEM = 5;
+const REVIEW_MAX = 5; // сколько слов повторения подмешивать в один урок
+/* категория слова: g — зелёное, y — одна ошибка, r — больше одной, null — только встречалось */
+function cat(w) {
+  if (!w) return null;
+  if (!w.m && !w.ty) return w.ok ? "g" : null;
+  if (w.g) return "g";
+  return w.m >= 2 ? "r" : "y"; // 1 ошибка или любые опечатки — жёлтый
+}
+/* опечатка: расстояние в 1 правку (вставка, удаление, замена или перестановка соседних букв); слова от 3 букв */
+function isTypo(a, b) {
+  if (a === b || Math.min(a.length, b.length) < 3 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) {
+    if (a.slice(i + 1) === b.slice(i + 1)) return true; // замена
+    return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); // перестановка
+  }
+  const [s, l] = a.length < b.length ? [a, b] : [b, a];
+  return s.slice(i) === l.slice(i + 1); // пропуск или лишняя буква
+}
+function globalCounters() {
+  const all = Object.values(wstats());
+  return counterRow(
+    all.filter(w => cat(w) === "g").length,
+    all.filter(w => cat(w) === "y").length,
+    all.filter(w => cat(w) === "r").length,
+    all.length, false);
+}
+const app = document.getElementById("app");
+const pack = () => DB[saved.lang];
+const prog = () => (saved.progress[saved.lang] ||= {});
+const starsOf = id => (prog()[id] || { stars: 0 }).stars;
+
+const wid = en => en.split("|")[0]; // id слова = первый английский вариант
+const norm = s => s.toLowerCase().trim().replace(/ё/g, "е").replace(/^to\s+/, "").replace(/\s+/g, " ");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* Все станции по порядку: уровни раздела + экзамен раздела */
+function buildNodes() {
+  const nodes = [];
+  pack().sections.forEach((sec, si) => {
+    sec.levels.forEach(l => nodes.push({ ...l, si, type: "level" }));
+    nodes.push({ id: `s${si + 1}-exam`, title: "Экзамен", si, type: "exam", words: sec.levels.flatMap(l => l.words) });
+  });
+  return nodes;
+}
+
+/* Станции проходятся строго по порядку; глава пройдена, когда сдан её экзамен (он последний). */
+const examPassed = si => starsOf(`s${si + 1}-exam`) >= PASS_STARS;
+const effPassed = n => starsOf(n.id) >= PASS_STARS;
+
+/* ========= КАРТА ========= */
+let openSection = null; // null = раскрыт текущий раздел; -1 = все свёрнуты; число = выбранный раздел
+function renderMap() {
+  app.style.setProperty("--c", "var(--l2)");
+  const nodes = buildNodes();
+  const firstOpen = nodes.findIndex(n => !effPassed(n));
+  screen = "map";
+  let html = headerBar();
+
+  pack().sections.forEach((sec, si) => {
+    const secNodes = nodes.map((n, i) => ({ n, i })).filter(x => x.n.si === si);
+    const secLocked = firstOpen !== -1 && secNodes[0].i > firstOpen;
+    const secDone = examPassed(si);
+    const color = sectionColor(secDone, secLocked);
+    const lastSi = pack().sections.length - 1;
+    const isCurrent = firstOpen === -1 ? si === lastSi : secNodes.some(x => x.i === firstOpen);
+    const open = openSection === null ? isCurrent : openSection === si;
+    const starSum = secNodes.reduce((s, x) => s + starsOf(x.n.id), 0);
+    const status = secDone ? `пройдена · ★ ${starSum}/${secNodes.length * 3}` : secLocked ? "закрыта" : "текущая";
+    html += `
+      <section class="sec ${open ? "open" : ""}" data-si="${si}" style="--c:${color}">
+        <button class="line-head ${secLocked ? "locked" : ""} ${secDone ? "finished" : ""}" aria-expanded="${open}">
+          <span class="line-badge">${si + 1}</span>
+          <span class="line-title"><small>Глава ${si + 1} · ${status}</small><b>${sec.title}</b></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="fold" ${open ? "" : "inert"}><div class="line">`;
+    secNodes.forEach(({ n, i }) => {
+      const st = starsOf(n.id);
+      const locked = firstOpen !== -1 && i > firstOpen;
+      const current = i === firstOpen;
+      const cls = [n.type === "exam" ? "exam" : "", st >= PASS_STARS ? "done passed" : "", locked ? "locked" : "", current ? "current" : ""].join(" ");
+      const chip = current ? `<span class="chip go">${n.type === "exam" ? "Сдать" : "Следующая"}</span>`
+                 : locked ? `<span class="chip">Закрыта</span>` : "";
+      html += `
+        <button class="stop ${cls}" data-i="${i}" aria-label="${n.title}${locked ? ", закрыта" : ""}">
+          <span class="dot"></span>
+          <span class="stop-text">
+            <span class="stop-name">${n.title}</span>
+            <span class="stop-meta">${n.words.length} слов ${st ? starRow(st) : ""}</span>
+          </span>
+          ${chip}
+        </button>`;
+    });
+    html += `</div></div></section>`;
+  });
+  app.innerHTML = html;
+
+  // гармошка: открыт только один раздел, клик по заголовку раскрывает/сворачивает
+  const secs = [...app.querySelectorAll(".sec")];
+  secs.forEach(sec => sec.querySelector(".line-head").onclick = () => {
+    const willOpen = !sec.classList.contains("open");
+    openSection = willOpen ? +sec.dataset.si : -1;
+    secs.forEach(s => {
+      const o = willOpen && s === sec;
+      s.classList.toggle("open", o);
+      s.querySelector(".line-head").setAttribute("aria-expanded", o);
+      s.querySelector(".fold").inert = !o;
+    });
+  });
+
+  app.querySelectorAll(".stop").forEach(b => b.onclick = () => {
+    if (b.classList.contains("locked")) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
+    startLesson(nodes[+b.dataset.i]);
+  });
+}
+
+/* ========= ШАПКА (видна всегда: на карте, в уроке и в итогах) ========= */
+function headerBar() {
+  return `
+    <div class="topbar">
+      <span id="hdr-counters">${globalCounters()}</span>
+      <div class="top-right">
+        <button class="help-btn" aria-label="Как это работает" onclick="openHelp()">?</button>
+        <button class="help-btn" aria-label="Настройки" onclick="openSettings()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.9h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-.9 0)"/></svg>
+        </button>
+      </div>
+    </div>`;
+}
+const refreshHeader = () => { const el = document.getElementById("hdr-counters"); if (el) el.innerHTML = globalCounters(); };
+
+/* ========= НАСТРОЙКИ ========= */
+let screen = "map"; // map | lesson | result
+function openSettings() {
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  sheet.innerHTML = `
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="set-title">
+      <div class="sheet-head">
+        <h2 id="set-title">Настройки</h2>
+        <button class="icon-btn" id="set-close" aria-label="Закрыть">${svg("close")}</button>
+      </div>
+
+      <h3><label for="set-lang">Языковая пара</label></h3>
+      <select class="lang" id="set-lang">
+        ${Object.entries(DB).map(([k, v]) => `<option value="${k}" ${k === saved.lang ? "selected" : ""}>${v.name}</option>`).join("")}
+      </select>
+      ${screen === "lesson" ? `<p>Смена языка закроет текущий урок.</p>` : ""}
+
+      <h3>Направление перевода</h3>
+      <div class="seg" role="radiogroup" aria-label="Направление перевода">
+        <button role="radio" data-rev="0" aria-checked="${!saved.reverse}">RU → EN<small>показ по-русски, ответ по-английски</small></button>
+        <button role="radio" data-rev="1" aria-checked="${saved.reverse}">EN → RU<small>показ по-английски, ответ по-русски</small></button>
+      </div>
+
+      <h3>Прогресс</h3>
+      <button class="btn ghost" id="set-reset">Сбросить прогресс и счётчики</button>
+    </div>`;
+  const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); document.getElementById("answer")?.focus(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(sheet);
+  sheet.querySelector("#set-close").onclick = close;
+  sheet.querySelector("#set-close").focus();
+
+  sheet.querySelector("#set-lang").onchange = e => {
+    saved.lang = e.target.value; store.save(saved); close(); renderMap();
+  };
+  sheet.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    saved.reverse = b.dataset.rev === "1"; store.save(saved);
+    sheet.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-checked", x === b));
+    if (screen === "lesson") next(); // текущее слово сразу покажется в новом направлении
+  });
+  const reset = sheet.querySelector("#set-reset");
+  reset.onclick = () => {
+    if (reset.dataset.confirm) { saved.progress = {}; saved.wordStats = {}; store.save(saved); close(); renderMap(); }
+    else { reset.dataset.confirm = 1; reset.textContent = "Точно сбросить? Нажмите ещё раз"; reset.classList.add("bad"); }
+  };
+}
+
+/* ========= СПРАВКА ========= */
+function openHelp() {
+  const dot = k => `<span class="hdot" style="--k:${k}"></span>`;
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  sheet.innerHTML = `
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="sheet-head">
+        <h2 id="help-title">Как это работает</h2>
+        <button class="icon-btn" id="help-close" aria-label="Закрыть">${svg("close")}</button>
+      </div>
+
+      <h3>Счётчики слов</h3>
+      <ul>
+        <li>${dot("var(--ok)")}<span><b>Зелёный</b> — вписано с первого раза и ни разу не ошибались, или «отмыто» повторением</span></li>
+        <li>${dot("var(--gold)")}<span><b>Жёлтый</b> — была 1 ошибка или опечатка</span></li>
+        <li>${dot("var(--bad)")}<span><b>Красный</b> — больше 1 ошибки (опечатки в красный не переводят)</span></li>
+        <li>${dot("var(--muted)")}<span><b>Серый</b> — сколько всего разных слов встретилось</span></li>
+      </ul>
+
+      <h3>Звёзды</h3>
+      <table>
+        <tr><td>100% слов без ошибки</td><td>${starRow(3)}</td></tr>
+        <tr><td>от 90%</td><td>${starRow(2)}</td></tr>
+        <tr><td>от 80%</td><td>${starRow(1)}</td></tr>
+        <tr><td>меньше 80%</td><td>${starRow(0)}</td></tr>
+      </table>
+      <p>Слово с ошибкой считается один раз, сколько бы раз вы на нём ни ошиблись. Опечатки процент не снижают. Слова повторения тоже входят в процент.
+      Следующая станция открывается с ${PASS_STARS} ${PASS_STARS === 1 ? "звезды" : "звёзд"}. Сохраняется лучший результат.</p>
+
+      <h3>Повторение</h3>
+      <p>В каждый урок текущей главы подмешивается до ${REVIEW_MAX} жёлтых и красных слов, сначала красные.
+      Над таким словом написано «повторение · 2/${REDEEM}».
+      Впишите его ${REDEEM} раз подряд без ошибок — и оно станет зелёным. Ошибка обнуляет серию.</p>
+
+      <h3>Главы и станции</h3>
+      <ul>
+        <li>${dot("var(--l2)")}<span><b>Синяя</b> — текущая глава, раскрыта</span></li>
+        <li>${dot("var(--ok)")}<span><b>Зелёная</b> — пройдена (сдан экзамен), свёрнута</span></li>
+        <li>${dot("var(--muted)")}<span><b>Серая</b> — закрыта</span></li>
+      </ul>
+      <p>В главе 3 уровня и экзамен из всех их слов. Станции открываются по порядку. Нажмите на заголовок главы, чтобы раскрыть или свернуть её.</p>
+
+      <h3>Ввод ответа</h3>
+      <ul class="plain">
+        <li><b>Enter</b> — проверить. Верно — сразу следующее слово.</li>
+        <li>Ошибка — правильный ответ красным в поле, Enter — дальше. Слово вернётся позже в этом же уроке.</li>
+        <li>Опечатка (одна буква лишняя, пропущена, не та или две соседние переставлены) — правильный ответ жёлтым. Для процента и звёзд засчитывается как верный, но серия повторения обнуляется и слово становится жёлтым — карма не отмыта. Слово вернётся позже в этом уроке.</li>
+        <li>Засчитывается любой из синонимов: говорить → speak, talk, say, tell.</li>
+        <li>Регистр не важен, ё = е, «to go» = «go».</li>
+        <li>Языковая пара, направление перевода (RU → EN или EN → RU) и сброс прогресса — в настройках, кнопка-шестерёнка в шапке.</li>
+      </ul>
+    </div>`;
+  const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); (document.getElementById("answer") || document.querySelector(".help-btn"))?.focus(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(sheet);
+  sheet.querySelector("#help-close").onclick = close;
+  sheet.querySelector("#help-close").focus();
+}
+
+/* ========= УРОК / ЭКЗАМЕН ========= */
+let L = null;
+function startLesson(node) {
+  openSection = null; // после урока карта снова раскроет текущий раздел
+  const secDone = examPassed(node.si);
+  app.style.setProperty("--c", sectionColor(secDone, false));
+  // в уроки текущей главы подмешиваются жёлтые и красные слова (сначала красные)
+  let review = [];
+  if (!secDone) {
+    const ws = wstats(), inLesson = new Set(node.words.map(([e]) => wid(e))), seen = new Set();
+    const bad = pack().sections.flatMap(s => s.levels.flatMap(l => l.words))
+      .filter(([e]) => { const id = wid(e); if (inLesson.has(id) || seen.has(id)) return false; seen.add(id); return ["y", "r"].includes(cat(ws[id])); });
+    review = [...shuffle(bad.filter(([e]) => cat(ws[wid(e)]) === "r")), ...shuffle(bad.filter(([e]) => cat(ws[wid(e)]) === "y"))].slice(0, REVIEW_MAX);
+  }
+  L = { node, queue: shuffle([...node.words, ...review]), total: node.words.length + review.length,
+        review: new Set(review.map(([e]) => wid(e))), reviewWords: review,
+        correct: 0, mistakes: 0, missed: new Set(), missCount: {}, typoCount: {}, state: "ask" };
+  renderLesson();
+}
+
+function renderLesson() {
+  screen = "lesson";
+  const [enAll, ru] = L.queue[0];
+  const en = wid(enAll);
+  const askWord = saved.reverse ? en : ru.split("|")[0];
+  const ws = wstats();
+  if (!ws[en]) { ws[en] = { m: 0, ok: false }; store.save(saved); } // слово попалось на глаза
+  const pct = Math.round(L.correct / L.total * 100);
+  app.innerHTML = `
+    ${headerBar()}
+    <div class="lesson-top">
+      <button class="icon-btn" id="quit" aria-label="Выйти">${svg("close")}</button>
+      <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <div class="miss-count" title="Слов с ошибкой">ошибок: <b>${L.mistakes}</b></div>
+    </div>
+    <div class="prompt-area">
+      ${L.review.has(en) ? `<div class="rev ${cat(ws[en])}" title="Слово на повторении: впишите ${REDEEM} раз подряд без ошибок, чтобы оно стало зелёным">повторение · ${ws[en].s || 0}/${REDEEM}</div>` : ""}
+      <div class="word">${askWord}</div>
+      <input class="answer" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="перевод" aria-label="Перевод">
+    </div>
+    <button class="btn" id="check" disabled>Проверить</button>`;
+  const input = document.getElementById("answer"), check = document.getElementById("check");
+  input.focus();
+  input.oninput = () => { if (L.state === "ask") check.disabled = !input.value.trim(); };
+  input.onkeydown = e => {
+    if (e.key !== "Enter" || e.repeat) return;
+    e.preventDefault();
+    if (!check.disabled) check.click();
+  };
+  check.onclick = () => L.state === "ask" ? checkAnswer(input.value) : next();
+  document.getElementById("quit").onclick = renderMap;
+}
+
+function checkAnswer(val) {
+  const word = L.queue[0];
+  const [enAll, ru] = word;
+  const en = wid(enAll);
+  const accepted = (saved.reverse ? ru : enAll).split("|"); // любой из вариантов через | засчитывается
+  const ok = accepted.some(a => norm(a) === norm(val));
+  const check = document.getElementById("check"), input = document.getElementById("answer");
+  L.queue.shift();
+  if (ok) {
+    // правильный ответ: сразу следующее слово
+    L.correct++;
+    const w = wstats()[en];
+    w.ok = true;
+    w.s = (w.s || 0) + 1; // серия правильных ответов подряд
+    if ((w.m > 0 || w.ty > 0) && !w.g && w.s >= REDEEM) w.g = true; // карма отмыта — слово стало зелёным
+    store.save(saved);
+    next();
+    return;
+  }
+  // слово засчитывается как «не знаю» один раз
+  // опечатка = одна лишняя/пропущенная/неверная буква или две соседние переставлены
+  const near = accepted.find(a => isTypo(norm(a), norm(val)));
+  // настоящая ошибка снижает процент (слово считается один раз); опечатка процент не снижает
+  if (!near && !L.missed.has(en)) { L.missed.add(en); L.mistakes++; }
+  const w = wstats()[en];
+  if (near) { L.typoCount[en] = (L.typoCount[en] || 0) + 1; w.ty = (w.ty || 0) + 1; } // опечатка — максимум жёлтый
+  else { L.missCount[en] = (L.missCount[en] || 0) + 1; w.m++; }
+  w.s = 0; w.g = false; // ошибка или опечатка обнуляет серию
+  store.save(saved);
+  refreshHeader();
+  // правильный ответ показывается прямо в поле ввода: красным при ошибке, жёлтым при опечатке
+  L.state = "shown";
+  input.readOnly = true;
+  input.value = near || accepted[0];
+  input.classList.add(near ? "typo" : "wrong", "shake");
+  // слово снова замешивается в оставшиеся (не сразу следующим, если есть другие)
+  const pos = L.queue.length ? 1 + Math.floor(Math.random() * L.queue.length) : 0;
+  L.queue.splice(pos, 0, word);
+  check.textContent = "Дальше";
+  check.classList.add(near ? "warn" : "bad");
+  check.disabled = false;
+  input.focus(); // Enter сразу ведёт к следующему слову
+}
+
+function next() {
+  if (!L.queue.length) return renderResult();
+  L.state = "ask";
+  renderLesson();
+}
+
+function renderResult() {
+  screen = "result";
+  const { node, total, mistakes } = L;
+  const stars = starsFor(mistakes, total);
+  const passed = stars >= PASS_STARS;
+  const pct = Math.floor((total - mistakes) / total * 100);
+  const prev = starsOf(node.id);
+  if (stars > prev) prog()[node.id] = { stars };
+  store.save(saved);
+  // категория слова в этом уроке: опечатки дают максимум жёлтый
+  const lcat = id => { const m = L.missCount[id] || 0, t = L.typoCount[id] || 0; return m >= 2 ? "r" : (m === 1 || t > 0) ? "y" : "g"; };
+  const mc = node.words.map(([e]) => lcat(wid(e)));
+  const lessonCounters = counterRow(
+    mc.filter(c => c === "g").length, mc.filter(c => c === "y").length, mc.filter(c => c === "r").length, node.words.length, true);
+  const ws = wstats();
+  const reviewList = L.reviewWords.length ? `
+      <div class="wordlist">
+        <div class="wl-head"><span>Повторение</span><span>подряд без ошибок</span></div>
+        ${L.reviewWords.map(([e, ru]) => { const w = ws[wid(e)], c = cat(w);
+          return `<div><span class="cnt ${c}">${e.replace(/\|/g, ", ")}</span><span>${c === "g" ? "стало зелёным" : `${w.s || 0}/${REDEEM}`}</span></div>`; }).join("")}
+      </div>` : "";
+  app.innerHTML = `
+    ${headerBar()}
+    <div class="result">
+      <h1 class="${passed ? "" : "fail"}">${passed ? (node.type === "exam" ? "Экзамен сдан" : "Станция пройдена") : "Ещё не пройдено"}</h1>
+      ${starRow(stars)}
+      <div class="pct">${pct}%</div>
+      <p>${passed ? (stars < 3 ? "Без ошибок будет 3 звезды" : "Все слова без ошибок") : "Нужно хотя бы 80%, чтобы открыть следующую станцию"}</p>
+      ${lessonCounters}
+      <div class="wordlist">
+        ${node.words.map(([e, ru]) => { const c = lcat(wid(e));
+          return `<div><span class="cnt ${c}">${e.replace(/\|/g, ", ")}</span><span>${ru.replace(/\|/g, ", ")}</span></div>`; }).join("")}
+      </div>
+      ${reviewList}
+      <button class="btn" id="home">${passed ? "Дальше по линии" : "К карте"}</button>
+      <button class="btn ghost" id="again">${passed ? "Пройти ещё раз" : "Попробовать снова"}</button>
+    </div>`;
+  document.getElementById("home").onclick = renderMap;
+  document.getElementById("again").onclick = () => startLesson(node);
+}
+
+renderMap();
+</script>
