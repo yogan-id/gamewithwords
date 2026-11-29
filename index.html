@@ -233,6 +233,39 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .line-head small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .line-head b { font-family: var(--display); font-weight: 500; font-size: 18px; }
 
+/* правка глав прямо на карте */
+.add-btn { display: block; width: 100%; padding: 13px; border: 1px dashed var(--rule); background: none; color: var(--l2); font: 600 14px var(--body); cursor: pointer; }
+.add-btn:hover { border-color: var(--l2); }
+.add-chapter { margin: 14px 0 24px; }
+
+.done-btn { height: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: var(--l2); color: #fff; font: 700 13px var(--body); cursor: pointer; flex: none; }
+.edit-hint { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 10px 6px 10px 12px; border: 1px solid color-mix(in srgb, var(--l2) 40%, var(--rule));
+  background: color-mix(in srgb, var(--l2) 8%, transparent); font-size: 13px; line-height: 1.4; color: var(--fg); }
+.edit-hint > span:nth-child(2) { flex: 1; }
+.edit-hint-ico svg { width: 18px; height: 18px; fill: var(--l2); display: block; }
+.edit-hint .icon-btn svg { width: 18px; height: 18px; }
+.edit-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.edit-head { cursor: default; }
+.edit-head:hover { background: none; }
+.edit-head .ch-name { flex: 1; min-width: 0; font: 500 17px var(--display); }
+.minus { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; transition: background .15s; }
+.minus svg { width: 18px; height: 18px; fill: var(--muted); transition: fill .15s; }
+.minus:hover { background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.minus:hover svg, .minus:focus-visible svg { fill: var(--bad); }
+.del-confirm { flex: none; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--bad) 55%, transparent);
+  background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); font: 600 13px var(--body); cursor: pointer; animation: fade .15s ease-out; }
+.del-confirm:hover { background: color-mix(in srgb, var(--bad) 20%, transparent); }
+.stop.edit-stop { padding: 0 4px 0 0; cursor: default; }
+.stop.edit-stop:hover { background: none; }
+.stop.edit-stop.muted { padding: 14px 8px 14px 64px; opacity: .55; }
+.stop-open { position: static; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 14px 8px 14px 64px;
+  border: 0; background: none; color: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
+.stop-open:hover .stop-name { color: var(--l2); }
+.sec.editing .dot { border-color: var(--c); }
+.stop.add-stop .dot { border-style: dashed; border-width: 3px; border-color: var(--l2); background: var(--bg); }
+.stop.add-stop .stop-name { color: var(--l2); font-size: 15px; }
+.stop.add-stop:hover { background: color-mix(in srgb, var(--l2) 7%, transparent); }
+
 /* stations */
 .line { display: flex; flex-direction: column; }
 .stop {
@@ -346,10 +379,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .st-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .st-head small { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .st-head h2 { overflow-wrap: anywhere; }
-.sheet ul.st-words { margin-top: 14px; gap: 0; border: 1px solid var(--rule); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.sheet ul.st-words { margin-top: 14px; gap: 0; border: 1px solid var(--rule); border-radius: 0; background: var(--surface); overflow: hidden; }
 .sheet ul.st-words li { display: block; }
 .sheet ul.st-words li + li { border-top: 1px solid var(--rule); }
-.sheet ul.st-words li.st-row { display: flex; align-items: center; gap: 4px; padding-left: 10px; }
+.sheet ul.st-words li.st-row { display: flex; align-items: center; gap: 4px; padding-right: 10px; }
 .st-play { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
   background: color-mix(in srgb, var(--l2) 14%, transparent); transition: background .15s, transform .15s; }
 .st-play svg { width: 18px; height: 18px; fill: var(--l2); }
@@ -357,14 +390,20 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .st-play:active { transform: scale(.92); }
 .st-play.on { background: var(--l2); } .st-play.on svg { fill: #fff; }
 .st-play:focus-visible { outline: 2px solid var(--l2); outline-offset: 2px; }
-.st-word { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 12px 14px 12px 8px; text-align: left; cursor: pointer;
+.st-word { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 12px 8px 12px 16px; text-align: left; cursor: pointer;
   background: transparent; border: 0; color: var(--fg); font: inherit; border-radius: 10px; }
 .st-word:hover .st-chev { fill: var(--l2); transform: translateX(2px); }
 .st-word:focus-visible { outline: 2px solid var(--l2); outline-offset: -2px; }
 .st-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .st-txt b { font: 600 17px/1.25 var(--display); overflow-wrap: anywhere; }
 .st-txt small { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.3; }
-.st-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--k); margin-left: 8px; vertical-align: middle; transform: translateY(-2px); }
+.sheet ul.st-words li.st-row { position: relative; }
+.st-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--k); }
+.st-meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--muted); opacity: .8; }
+.st-row[class*="k-"] .st-meta { color: var(--k); opacity: 1; }
+.st-dots { display: inline-flex; gap: 3px; }
+.st-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--rule); }
+.st-dots i.on { background: var(--k); }
 .st-chev { width: 18px; height: 18px; flex: none; fill: var(--muted); opacity: .7; transition: transform .15s, fill .15s; }
 .st-add { width: 100%; margin-top: 8px; }
 .st-foot { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom, 0px)); margin: 8px -20px calc(-24px - env(safe-area-inset-bottom, 0px));
@@ -382,13 +421,26 @@ body.no-scroll { overflow: hidden; }
 .st-top .st-back { margin-left: -8px; flex: none; }
 .st-page .st-foot { margin-top: auto; padding-top: 16px; margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.st-page .st-add { margin-bottom: 8px; } /* переход список ↔ правка — без повторной анимации */
+.st-page .st-add { margin-bottom: 8px; }
+.st-title-btn { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.st-title-pen { width: 16px; height: 16px; fill: var(--muted); flex: none; opacity: .7; }
+.st-title-btn:hover .st-title-pen { fill: var(--l2); opacity: 1; }
+.st-title-form { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.st-title-form .ed-in { flex: 1; min-width: 0; font: 700 18px var(--display); }
+.st-title-form .icon-btn svg { fill: var(--l2); }
+.st-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--muted); flex-wrap: wrap; }
+.st-label-row .st-select { width: auto; min-width: 150px; flex: 0 1 auto; }
+.st-newcat { margin-top: 6px; }
+.st-label-row .st-newcat { flex-basis: 100%; margin-top: 0; }
+.st-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; font-size: 11px; font-weight: 700; color: var(--l2); background: color-mix(in srgb, var(--l2) 14%, transparent); vertical-align: 1px; }
+.sheet p.st-empty { margin: 14px 0 0; padding: 18px; border: 1px dashed var(--rule); text-align: center; }
+.btn.st-del { margin-top: 10px; } /* переход список ↔ правка — без повторной анимации */
 .btn.st-go { width: 100%; }
 .st-back svg { transform: rotate(180deg); }
 .st-form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .st-form .ed-field { margin: 0; }
 .sheet p.st-hint { margin: 0; font-size: 13px; }
-.sheet p.st-err { margin: 0; color: var(--bad); font-size: 13px; font-weight: 600; }
+.st-err, .sheet p.st-err { margin: 0; color: var(--bad); font-size: 13px; font-weight: 600; }
 .st-form .ed-actions { margin-top: 4px; }
 .btn.st-del { width: 100%; }
 .add-msg ul { margin: 6px 0 0; padding-left: 18px; color: var(--bad); font-size: 13px; }
@@ -403,6 +455,17 @@ body.no-scroll { overflow: hidden; }
 .ed-warn { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--gold); }
 /* первый запуск */
 .onb { display: flex; flex-direction: column; gap: 14px; padding-top: 24px; }
+.new-dict { max-width: 460px; }
+.nd-pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; }
+.nd-arrow { padding-bottom: 12px; color: var(--muted); font-weight: 700; }
+.pair-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: -4px 14px 4px; padding: 5px 10px; border: 1px solid var(--rule);
+  background: var(--bg); color: var(--fg); font: 600 12px var(--body); cursor: pointer; border-radius: 6px; }
+.pair-chip svg { width: 12px; height: 12px; fill: var(--muted); }
+.pair-chip:hover { border-color: var(--l2); } .pair-chip:hover svg { fill: var(--l2); }
+.dict-pair-form { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 6px; margin: -4px 10px 4px; }
+.dict-pair-form > span { color: var(--muted); font-weight: 700; }
+.dict-pair-form .icon-btn svg { fill: var(--l2); }
+.dict-pair-form .st-err { grid-column: 1 / -1; margin: 0; }
 .onb-step { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .lang-list { display: flex; flex-direction: column; gap: 8px; }
 .lang-pick {
@@ -613,6 +676,9 @@ const ICONS = {
   upload: '<path d="M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"/>',
   chev: '<path d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z"/>',
   star: '<path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/>',
+  check: '<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
+  plus: '<path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/>',
+  trash: '<path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/>',
   close: '<path d="M19.8 5.6 13.4 12l6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4 1.4-1.4 6.4 6.4 6.4-6.4z"/>'
 };
 const svg = (n, cls = "") => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -652,7 +718,7 @@ function counterRow(g, y, r, t, big) {
     ${c("t", t, 3, "Всего встретилось слов")}
   </div>`;
 }
-/* Повторение: жёлтое/красное слово становится зелёным после N правильных ответов подряд.
+/* Повторение: красное слово после N правильных ответов подряд становится жёлтым, жёлтое — зелёным.
    N для жёлтых и красных задаётся в настройках (redeemYellow / redeemRed). */
 const REDEEM_MIN = 1, REDEEM_MAX = 20;
 /* какие слова подмешивать в уроки сюжета для отмывания кармы (настройки reviewYellow / reviewRed) */
@@ -740,107 +806,280 @@ function mapState(nodes = buildNodes()) {
 
 /* ========= КАРТА ========= */
 let openSection = null; // null = раскрыт текущий раздел; -1 = все свёрнуты; число = выбранный раздел
+/* Режим правки карты (карандаш в шапке → «Готово»). В обычном режиме карта только для учёбы.
+   В режиме правки: названия глав — поля, ⊖ удаляет главу или станцию (второе нажатие — «Удалить»),
+   «+ Станция» стоит прямо на линии перед экзаменом, внизу — «+ Глава». */
+let editMode = false;
+let armDel = null; // что ждёт подтверждения удаления: "ch:<si>" или "lv:<индекс узла>"
+let focusChapter = null; // номер главы, в чьё название поставить курсор после перерисовки
+
 function renderMap() {
   app.style.setProperty("--c", "var(--l2)");
   const { nodes, done, locked: lockedAt, current: firstOpen } = mapState();
   screen = "map";
-  let html = headerBar(); // выбор словаря — в настройках
+  const secCount = pack().sections.length;
+  let html = headerBar(true, true);
+  if (!editMode && !saved.editHintSeen) html += `
+    <div class="edit-hint" role="note">
+      <span class="edit-hint-ico">${svg("pen")}</span>
+      <span>Главы и станции можно менять: нажмите на карандаш вверху.</span>
+      <button class="icon-btn" id="edit-hint-close" aria-label="Закрыть">${svg("close")}</button>
+    </div>`;
+  if (editMode) html += `<p class="edit-note">Нажмите на станцию, чтобы изменить её название, ярлык и слова.</p>`;
 
   pack().sections.forEach((sec, si) => {
     const secNodes = nodes.map((n, i) => ({ n, i })).filter(x => x.n.si === si);
     const secLocked = secNodes.every(x => lockedAt[x.i]);
     const secDone = examPassed(si);
-    const lastSi = pack().sections.length - 1;
+    const lastSi = secCount - 1;
     const isCurrent = firstOpen === -1 ? si === lastSi : secNodes.some(x => x.i === firstOpen);
-    const color = sectionColor(secDone, secLocked || !isCurrent);
-    const open = openSection === null ? isCurrent : openSection === si;
+    const color = sectionColor(secDone, !editMode && (secLocked || !isCurrent));
+    const open = editMode || (openSection === null ? isCurrent : openSection === si);
     const status = secDone ? "пройдена" : isCurrent ? "текущая" : secLocked ? "закрыта" : "";
+    const minus = (key, label) => armDel === key
+      ? `<button class="del-confirm" data-del="${key}">Удалить</button>`
+      : `<button class="minus" data-del="${key}" aria-label="${label}" title="${label}">${svg("trash")}</button>`;
+    const head = editMode
+      ? `<div class="line-head edit-head">
+           <span class="line-badge">${si + 1}</span>
+           <input class="ed-in ch-name" data-si="${si}" value="${esc(uiTitle(sec.title))}" aria-label="Название главы" placeholder="Название главы" autocomplete="off" enterkeyhint="done">
+           ${secCount > 1 ? minus(`ch:${si}`, "Удалить главу") : ""}
+         </div>`
+      : `<button class="line-head ${secLocked ? "locked" : ""} ${secDone ? "finished" : ""}" aria-expanded="${open}">
+           <span class="line-badge">${si + 1}</span>
+           <span class="line-title"><small>Глава ${si + 1}${status ? ` · ${status}` : ""}</small><b>${sec.title}</b></span>
+           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+         </button>`;
     html += `
-      <section class="sec ${open ? "open" : ""}" data-si="${si}" style="--c:${color}">
-        <button class="line-head ${secLocked ? "locked" : ""} ${secDone ? "finished" : ""}" aria-expanded="${open}">
-          <span class="line-badge">${si + 1}</span>
-          <span class="line-title"><small>Глава ${si + 1}${status ? ` · ${status}` : ""}</small><b>${sec.title}</b></span>
-          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
+      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""}" data-si="${si}" style="--c:${color}">
+        ${head}
         <div class="fold" ${open ? "" : "inert"}><div class="line">`;
+    const addStop = `
+        <button class="stop add-stop" data-si="${si}">
+          <span class="dot"></span>
+          <span class="stop-text"><span class="stop-name">+ Станция</span></span>
+        </button>`;
+    let added = false;
     secNodes.forEach(({ n, i }) => {
       const locked = lockedAt[i];
       const current = i === firstOpen;
+      const text = `<span class="stop-text"><span class="stop-name">${n.title}</span><span class="stop-meta">${n.words.length} слов</span></span>`;
+      if (editMode) {
+        if (n.type === "exam") { html += addStop; added = true; }
+        html += n.type === "exam"
+          ? `<div class="stop exam edit-stop muted"><span class="dot"></span>${text}</div>`
+          : `<div class="stop edit-stop"><button class="stop-open" data-i="${i}" aria-label="${n.title}"><span class="dot"></span>${text}</button>${minus(`lv:${i}`, "Удалить станцию")}</div>`;
+        return;
+      }
       const cls = [n.type === "exam" ? "exam" : "", done[i] ? "done passed" : "", locked ? "locked" : "", current ? "current" : ""].join(" ");
       const chip = current ? `<span class="chip go">${n.type === "exam" ? "Сдать" : "Следующая"}</span>`
                  : locked ? `<span class="chip">Закрыта</span>` : "";
       html += `
         <button class="stop ${cls}" data-i="${i}" aria-label="${n.title}${locked ? ", закрыта" : ""}">
-          <span class="dot"></span>
-          <span class="stop-text">
-            <span class="stop-name">${n.title}</span>
-            <span class="stop-meta">${n.words.length} слов</span>
-          </span>
-          ${chip}
+          <span class="dot"></span>${text}${chip}
         </button>`;
     });
+    if (editMode && !added) html += addStop;
     html += `</div></div></section>`;
   });
+  if (editMode) html += `<button class="add-btn add-chapter" id="add-chapter">+ Глава</button>`;
   app.innerHTML = html;
 
   // гармошка: открыт только один раздел, клик по заголовку раскрывает/сворачивает
   const secs = [...app.querySelectorAll(".sec")];
-  secs.forEach(sec => sec.querySelector(".line-head").onclick = () => {
+  secs.forEach(sec => { const h = sec.querySelector("button.line-head"); if (h) h.onclick = () => {
     const willOpen = !sec.classList.contains("open");
     openSection = willOpen ? +sec.dataset.si : -1;
     secs.forEach(s => {
       const o = willOpen && s === sec;
       s.classList.toggle("open", o);
-      s.querySelector(".line-head").setAttribute("aria-expanded", o);
+      s.querySelector("button.line-head")?.setAttribute("aria-expanded", o);
       s.querySelector(".fold").inert = !o;
     });
-  });
+  }; });
 
-  app.querySelectorAll(".stop").forEach(b => b.onclick = () => {
+  app.querySelectorAll("button.stop:not(.add-stop)").forEach(b => b.onclick = () => {
     const n = nodes[+b.dataset.i];
-    if (n.type === "exam" && b.classList.contains("locked")) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
+    if (n.type === "exam" && (b.classList.contains("locked") || !n.words.length)) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
     n.type === "exam" ? startLesson(n) : openStation(+b.dataset.i);
   });
+  document.getElementById("edit-hint-close")?.addEventListener("click", () => { saved.editHintSeen = true; store.save(saved); renderMap(); });
+
+  if (!editMode) return;
+  app.querySelectorAll(".stop-open").forEach(b => b.onclick = () => openStation(+b.dataset.i));
+  app.querySelectorAll(".add-stop").forEach(b => b.onclick = () => addStation(+b.dataset.si));
+  document.getElementById("add-chapter").onclick = addChapter;
+  app.querySelectorAll("[data-del]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const key = b.dataset.del;
+    if (armDel !== key) { armDel = key; renderMap(); return app.querySelector(`[data-del="${key}"]`)?.focus(); }
+    armDel = null;
+    const [kind, num] = key.split(":");
+    if (kind === "ch") deleteChapter(+num);
+    else { const n = buildNodes()[+num]; deleteStation(n.si, levelIndex0(+num)); }
+    renderMap();
+  });
+  // название главы сохраняется при выходе из поля или по Enter
+  app.querySelectorAll(".ch-name").forEach(inp => {
+    inp.onchange = () => renameChapter(+inp.dataset.si, inp.value);
+    inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } };
+  });
+  if (focusChapter != null) {
+    const inp = app.querySelector(`.ch-name[data-si="${focusChapter}"]`);
+    focusChapter = null;
+    if (inp) { inp.scrollIntoView({ block: "center" }); inp.focus(); inp.select(); }
+  }
+}
+function toggleEditMode() {
+  editMode = !editMode; armDel = null;
+  if (editMode && !saved.editHintSeen) { saved.editHintSeen = true; store.save(saved); }
+  document.activeElement?.blur?.();
+  renderMap();
+}
+/* «Удалить» сбрасывается нажатием мимо */
+document.addEventListener("click", e => {
+  if (screen === "map" && armDel && !e.target.closest("[data-del]")) { armDel = null; renderMap(); }
+});
+
+/* ========= ПРАВКА СЛОВАРЯ С КАРТЫ И СО СТРАНИЦЫ СТАНЦИИ =========
+   Каждая правка берёт копию текущего словаря, меняет её и сохраняет как ваш вариант (saved.customDB).
+   Встроенный стартовый курс не меняется — к нему можно вернуться в настройках («Вернуть встроенную»). fn может вернуть false — тогда ничего не сохраняется. */
+function editDB(fn) {
+  const db = JSON.parse(JSON.stringify(pack()));
+  if (fn(db) === false) return false;
+  db.cats = {};
+  db.sections.forEach(sec => sec.levels.forEach(l => [l.cat, ...l.words.map(w => w[2])].forEach(k => {
+    if (k && saved.customCats[k]) db.cats[k] = saved.customCats[k];
+  })));
+  saved.customDB[saved.lang] = { importedAt: Date.now(), db };
+  DB[saved.lang] = db;
+  store.save(saved);
+  return true;
+}
+const levelIndex = (si, li) => { const x = buildNodes().map((n, i) => [n, i]).filter(([n]) => n.si === si && n.type === "level")[li]; return x ? x[1] : -1; };
+/* номер станции внутри главы по индексу узла на карте */
+const levelIndex0 = i => { const n = buildNodes()[i]; return buildNodes().slice(0, i).filter(x => x.si === n.si && x.type === "level").length; };
+const newStation = cat => ({ id: newLevelId(cat), title: "Новая станция", cat, words: [] });
+/* новое имя сохраняется, только если его действительно изменили (непереименованные встроенные названия остаются как были) */
+const renamed = (old, v) => { v = String(v || "").trim(); return v && v !== uiTitle(old) && v !== old ? v : null; };
+
+function renameChapter(si, value) {
+  editDB(db => {
+    const sec = db.sections[si], v = renamed(sec.title, value);
+    if (!v) return false;
+    const pr = prog(); // сданный экзамен хранится по названию главы — переносим на новое
+    if (pr[examKey(sec)]) { pr["exam:" + v] = pr[examKey(sec)]; delete pr[examKey(sec)]; }
+    sec.title = v;
+  });
+}
+function addStation(si) {
+  const lv = pack().sections[si].levels, last = lv[lv.length - 1];
+  editDB(db => { db.sections[si].levels.push(newStation(last ? (last.cat || levelCat(last.id)) : "nouns")); });
+  renderMap();
+  openStation(levelIndex(si, pack().sections[si].levels.length - 1), { rename: true });
+}
+function addChapter() {
+  editDB(db => { db.sections.push({ title: "Новая глава", levels: [newStation("nouns")] }); });
+  focusChapter = pack().sections.length - 1;
+  renderMap();
+}
+function deleteChapter(si) {
+  const secs = pack().sections;
+  if (secs.length <= 1) return;
+  const key = examKey(secs[si]);
+  editDB(db => { db.sections.splice(si, 1); });
+  delete prog()[key]; store.save(saved);
+}
+/* удалить станцию; если она последняя в главе — глава удаляется вместе с ней. Единственную станцию словаря удалить нельзя. */
+function deleteStation(si, li) {
+  const secs = pack().sections;
+  if (secs.length === 1 && secs[0].levels.length === 1) return false;
+  const lastInChapter = secs[si].levels.length === 1, key = examKey(secs[si]);
+  editDB(db => { if (lastInChapter) db.sections.splice(si, 1); else db.sections[si].levels.splice(li, 1); });
+  if (lastInChapter) { delete prog()[key]; store.save(saved); }
+  return true;
 }
 
-/* ========= СТАНЦИЯ: список слов, «Начать» и правка слова ========= */
-function openStation(i) {
+/* ========= СТАНЦИЯ: список слов, «Начать», название, ярлык и правка слова ========= */
+/* выбор ярлыка: обычный список (на iPhone — колесо выбора) + «Свой ярлык…» */
+function labelSelect(id, cur, first) {
+  const hidden = saved.hiddenCats || [];
+  const items = Object.entries(allCats()).filter(([k]) => k === cur || !hidden.includes(k));
+  return `<select class="ed-in st-select" id="${id}">
+    ${first ? `<option value="">${esc(first)}</option>` : ""}
+    ${items.map(([k, v]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(v)}</option>`).join("")}
+    <option value="__new">+ Свой ярлык…</option>
+  </select>
+  <input class="ed-in st-newcat" id="${id}-new" placeholder="Название ярлыка" aria-label="Название ярлыка" autocomplete="off" hidden>`;
+}
+/* выбранный ярлык: ключ, новый свой ярлык (создаётся) или "" */
+function labelValue(sheet, id) {
+  const v = sheet.querySelector("#" + id).value;
+  if (v !== "__new") return v;
+  return addCustomCat(sheet.querySelector(`#${id}-new`).value) || "";
+}
+function wireLabelSelect(sheet, id, onPick) {
+  const sel = sheet.querySelector("#" + id), inp = sheet.querySelector(`#${id}-new`);
+  sel.onchange = () => {
+    inp.hidden = sel.value !== "__new";
+    if (!inp.hidden) return inp.focus();
+    onPick && onPick(sel.value);
+  };
+  inp.onkeydown = e => { if (e.key === "Enter" && onPick) { e.preventDefault(); onPick(labelValue(sheet, id)); } };
+  if (onPick) inp.onblur = () => { if (inp.value.trim()) onPick(labelValue(sheet, id)); };
+}
+
+function openStation(i, opts = {}) {
   const n0 = buildNodes()[i];
+  if (!n0) return;
   const si = n0.si, li = buildNodes().slice(0, i).filter(n => n.si === si && n.type === "level").length;
   const level = () => pack().sections[si].levels[li];
-  let view = "list", delArmed = false; // view: "list" | номер слова | "new"
+  let view = "list", delArmed = false, stDel = false, titleEdit = !!opts.rename; // view: "list" | номер слова | "new"
   const sheet = document.createElement("div");
   sheet.className = "sheet st-page"; // отдельная страница на весь экран, карта под ней не видна
   document.body.classList.add("no-scroll");
-  const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); app.querySelector(`.stop[data-i="${i}"]`)?.focus(); };
-  const onKey = e => { if (e.key === "Escape") view === "list" ? close() : (view = "list", draw()); };
+  const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); renderMap(); app.querySelector(`.stop[data-i="${i}"]`)?.focus(); };
+  const onKey = e => {
+    if (e.key !== "Escape" || e.target.closest?.(".st-title-form")) return;
+    view === "list" ? close() : (view = "list", draw());
+  };
   document.addEventListener("keydown", onKey);
   const dotColor = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)" };
   const langName = k => (k && LANGS[k] ? LANGS[k].name : "");
+  const save = fn => editDB(db => fn(db.sections[si].levels[li], db));
 
   const draw = focusSel => {
-    const lv = level(), ws = wstats();
+    const lv = level(), ws = wstats(), lvCat = lv.cat || levelCat(lv.id);
     const { locked } = mapState();
     if (view === "list") {
+      const n = lv.words.length;
       sheet.innerHTML = `
         <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="st-title">
           <div class="st-top">
             <button class="icon-btn st-back" id="st-close" aria-label="Назад">${svg("chev")}</button>
-            <div class="st-head"><small><span>Глава ${si + 1}</span> · <span>${lv.words.length} слов</span></small><h2 id="st-title">${esc(lv.title)}</h2></div>
+            <div class="st-head"><small><span>Глава ${si + 1}</span> · <span>${n} слов</span></small>
+              ${titleEdit
+                ? `<form class="st-title-form" id="st-title-form"><input class="ed-in" id="st-name" value="${esc(uiTitle(lv.title))}" aria-label="Название станции" placeholder="Название станции" autocomplete="off"><button type="submit" class="icon-btn" aria-label="Сохранить">${svg("check")}</button></form>`
+                : `<h2 id="st-title"><button class="st-title-btn" id="st-rename" title="Переименовать">${esc(lv.title)}${svg("pen", "st-title-pen")}</button></h2>`}
+            </div>
           </div>
-          <ul class="st-words">
-            ${lv.words.map(([t, nat], wi) => {
-              const c = cat(ws[wid(t)]);
-              return `<li class="st-row">
-                <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button>
+          <label class="st-label-row"><span>Ярлык станции</span>${labelSelect("st-cat", lvCat)}</label>
+          ${n ? `<ul class="st-words">
+            ${lv.words.map((w, wi) => {
+              const [t, nat] = w, st = ws[wid(t)], c = cat(st);
+              const bad = c === "y" || c === "r"; // край и строка кармы — только у слов с ошибками
+              const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
+              return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${bad ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" title="Изменить слово">
-                  <span class="st-txt" data-notr><b>${esc(t.split("|").join(" · "))}${c ? `<i class="st-dot" style="--k:${dotColor[c]}"></i>` : ""}</b><small>${esc(nat.split("|").join(", "))}</small></span>
-                  ${svg("chev", "st-chev")}
-                </button></li>`;
+                  <span class="st-txt"><b data-notr>${esc(t.split("|").join(" · "))}</b><small><span data-notr>${esc(nat.split("|").join(", "))}</span>${own}</small>${bad ? wordKarma(st) : ""}</span>
+                </button>
+                <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
             }).join("")}
-          </ul>
+          </ul>` : `<p class="st-empty">В станции пока нет слов.</p>`}
           <button class="ed-add st-add" id="st-add">+ Слово</button>
-          <div class="st-foot"><button class="btn st-go" id="st-go" ${locked[i] ? "disabled" : ""}>${locked[i] ? "Сначала пройдите предыдущую станцию" : `Начать · ${lv.words.length} слов`}</button></div>
+          <button class="btn ghost dict-danger st-del ${stDel ? "confirm" : ""}" id="st-remove">${stDel ? "Точно? Станция и её слова удалятся" : "Удалить станцию"}</button>
+          <p class="st-err" id="st-err" role="alert" hidden></p>
+          <div class="st-foot"><button class="btn st-go" id="st-go" ${locked[i] || !n ? "disabled" : ""}>${!n ? "Добавьте слова, чтобы начать" : locked[i] ? "Сначала пройдите предыдущую станцию" : `Начать · ${n} слов`}</button></div>
         </div>`;
       sheet.querySelector("#st-close").onclick = close;
       sheet.querySelector("#st-go").onclick = () => { close(); startLesson(buildNodes()[i]); };
@@ -855,6 +1094,37 @@ function openStation(i) {
           b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 900);
         };
       });
+      // ярлык станции меняется сразу
+      wireLabelSelect(sheet, "st-cat", key => {
+        if (!key || key === lvCat) return draw();
+        save(l => { l.cat = key; l.words.forEach(w => { if (w[2] === key) w.length = 2; }); });
+        draw();
+      });
+      // название станции
+      sheet.querySelector("#st-rename")?.addEventListener("click", () => { titleEdit = true; draw("#st-name"); });
+      const tf = sheet.querySelector("#st-title-form");
+      if (tf) {
+        const inp = tf.querySelector("input"); let fin = false;
+        const finish = ok => {
+          if (fin) return; fin = true;
+          if (ok) { const v = renamed(level().title, inp.value); if (v) save(l => { l.title = v; }); }
+          titleEdit = false; draw();
+        };
+        tf.onsubmit = e => { e.preventDefault(); finish(true); };
+        inp.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); finish(false); } };
+        inp.onblur = () => setTimeout(() => finish(true), 0);
+        if (!focusSel) { inp.focus(); inp.select(); }
+      }
+      // удаление станции — по второму нажатию; пустая глава удаляется вместе с ней
+      sheet.querySelector("#st-remove").onclick = () => {
+        const secs = pack().sections;
+        if (secs.length === 1 && secs[0].levels.length === 1) {
+          const e = sheet.querySelector("#st-err"); e.textContent = "Это единственная станция — её нельзя удалить."; e.hidden = false; return;
+        }
+        if (!stDel) { stDel = true; draw("#st-remove"); return; }
+        deleteStation(si, li);
+        close();
+      };
     } else {
       const isNew = view === "new", w = isNew ? ["", ""] : lv.words[view];
       const d = pack();
@@ -868,6 +1138,7 @@ function openStation(i) {
             <label class="ed-field">${langName(d.target) || "Слово"}<input class="ed-in" id="w-t" value="${esc(synToUI(w[0]))}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
             <label class="ed-field">${langName(d.native) || "Перевод"}<input class="ed-in" id="w-n" value="${esc(synToUI(w[1]))}" autocomplete="off" spellcheck="false"></label>
             <p class="st-hint">Несколько вариантов — через точку с запятой, например <b data-notr>say; tell</b>.</p>
+            <label class="ed-field">Ярлык${labelSelect("w-cat", w[2] && w[2] !== lvCat ? w[2] : "", `Как у станции — ${catName(lvCat)}`)}</label>
             <p class="st-err" id="st-err" role="alert" hidden></p>
             <div class="ed-actions">
               <button type="button" class="btn ghost" id="st-cancel">Отмена</button>
@@ -879,54 +1150,62 @@ function openStation(i) {
       const back = () => { view = "list"; draw(); };
       sheet.querySelector("#st-back").onclick = back;
       sheet.querySelector("#st-cancel").onclick = back;
+      wireLabelSelect(sheet, "w-cat");
       const err = t => { const e = sheet.querySelector("#st-err"); e.textContent = t; e.hidden = false; };
       sheet.querySelector("#st-form").onsubmit = e => {
         e.preventDefault();
         const t = synFromUI(sheet.querySelector("#w-t").value), nat = synFromUI(sheet.querySelector("#w-n").value);
         if (!t || !nat) return err("Заполните оба поля.");
-        changeStationWord(si, li, isNew ? null : view, [t, nat]);
+        if (sheet.querySelector("#w-cat").value === "__new" && !sheet.querySelector("#w-cat-new").value.trim()) return err("Впишите название ярлыка.");
+        const c = labelValue(sheet, "w-cat");
+        changeStationWord(si, li, isNew ? null : view, c && c !== lvCat ? [t, nat, c] : [t, nat]);
         back();
       };
       sheet.querySelector("#st-del")?.addEventListener("click", () => {
-        if (level().words.length <= 1) return err("В станции должно остаться хотя бы одно слово.");
-        if (!delArmed) { delArmed = true; return draw(); }
+        if (!delArmed) { delArmed = true; return draw("#st-del"); }
         changeStationWord(si, li, view, null);
         back();
       });
     }
     if (!sheet.isConnected) { document.body.appendChild(sheet); setTimeout(() => sheet.classList.add("shown"), 300); }
-    sheet.scrollTop = 0;
-    (focusSel ? sheet.querySelector(focusSel) : sheet.querySelector(".st-back"))?.focus({ preventScroll: true });
+    if (!focusSel || focusSel === "#w-t") sheet.querySelector(".st-card").scrollTop = 0;
+    (focusSel ? sheet.querySelector(focusSel) : titleEdit ? null : sheet.querySelector(".st-back"))?.focus({ preventScroll: true });
   };
   draw();
 }
 
+/* строка кармы под словом с ошибками: сколько ошибок и точки — сколько верных ответов подряд осталось до зелёного */
+const ruPlural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
+function wordKarma(w) {
+  const label = w.m ? `${w.m} ${ruPlural(w.m, "ошибка", "ошибки", "ошибок")}` : `${w.ty} ${ruPlural(w.ty, "опечатка", "опечатки", "опечаток")}`;
+  const need = redeemFor(w), have = Math.min(w.s || 0, need);
+  const dots = Array.from({ length: need }, (_, i) => `<i class="${i < have ? "on" : ""}"></i>`).join("");
+  return `<span class="st-meta"><span>${label}</span><span class="st-dots" title="${have}/${need}" aria-label="${have}/${need}">${dots}</span></span>`;
+}
+
 /* изменить, добавить (wi = null) или удалить (word = null) слово станции.
-   Словарь сохраняется как ваш вариант (встроенный стартовый курс остаётся, к нему можно вернуться в редакторе).
    Если изменилось само слово, его статистика переходит к новому написанию. */
 function changeStationWord(si, li, wi, word) {
-  const db = JSON.parse(JSON.stringify(pack()));
-  const words = db.sections[si].levels[li].words;
-  const oldId = wi != null ? wid(words[wi][0]) : null;
-  if (!word) words.splice(wi, 1);
-  else if (wi == null) words.push(word);
-  else words[wi] = word;
-  if (oldId) {
-    const used = id => db.sections.some(s => s.levels.some(l => l.words.some(([t]) => wid(t) === id)));
-    const ws = wstats(), newId = word && wid(word[0]);
-    if (!used(oldId) && ws[oldId]) {
-      if (newId && !ws[newId]) ws[newId] = ws[oldId];
-      delete ws[oldId];
+  let oldId = null;
+  editDB(db => {
+    const words = db.sections[si].levels[li].words;
+    oldId = wi != null ? wid(words[wi][0]) : null;
+    if (!word) words.splice(wi, 1);
+    else if (wi == null) words.push(word);
+    else words[wi] = word;
+    if (oldId) {
+      const used = id => db.sections.some(s => s.levels.some(l => l.words.some(([t]) => wid(t) === id)));
+      const ws = wstats(), newId = word && wid(word[0]);
+      if (!used(oldId) && ws[oldId]) {
+        if (newId && !ws[newId]) ws[newId] = ws[oldId];
+        delete ws[oldId];
+      }
     }
-  }
-  saved.customDB[saved.lang] = { importedAt: Date.now(), db };
-  DB[saved.lang] = db;
-  store.save(saved);
-  renderMap();
+  });
 }
 
 /* ========= ШАПКА (видна всегда: на карте, в уроке и в итогах) ========= */
-function headerBar(withCounters = true) {
+function headerBar(withCounters = true, editBtn = false) {
   return `
     <div class="topbar">
       ${withCounters ? `<div class="top-left">
@@ -936,16 +1215,15 @@ function headerBar(withCounters = true) {
         <span id="hdr-counters">${globalCounters()}</span>
       </div>` : ""}
       <div class="top-right">
+        ${editBtn && editMode ? `<button class="done-btn" onclick="toggleEditMode()">Готово</button>` : `
+        ${editBtn ? `<button class="help-btn edit-btn" aria-label="Изменить главы и станции" title="Изменить главы и станции" onclick="toggleEditMode()">${svg("pen")}</button>` : ""}
         <button class="help-btn train-btn" aria-label="Тренировка" title="Тренировка" onclick="openTraining()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5a1 1 0 0 1 1-1h1.5a1 1 0 0 1 1 1V11h7V6.5a1 1 0 0 1 1-1H18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V13h-7v4.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM1.5 9a1 1 0 0 1 1-1H4v8H2.5a1 1 0 0 1-1-1zM20 8h1.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H20z"/></svg>
         </button>
-        ${saved.admin ? `<button class="help-btn" aria-label="Редактировать словарь" title="Редактировать словарь" onclick="openEditor(saved.lang)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>
-        </button>` : ""}
         <button class="help-btn" aria-label="Как это работает" onclick="openHelp()">?</button>
         <button class="help-btn" aria-label="Настройки" onclick="openSettings()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.9h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-.9 0)"/></svg>
-        </button>
+        </button>`}
       </div>
     </div>`;
 }
@@ -970,18 +1248,16 @@ function deleteCat(key) {
   if (saved.customCats[key]) return deleteCustomCat(key);
   saved.hiddenCats = [...new Set([...(saved.hiddenCats || []), key])];
   const to = fallbackCat(key);
-  const move = d => d && d.sections.forEach(sec => sec.levels.forEach(l => { if ((l.cat || levelCat(l.id)) === key) l.cat = to; }));
+  const move = d => d && d.sections.forEach(sec => sec.levels.forEach(l => { if ((l.cat || levelCat(l.id)) === key) l.cat = to; l.words.forEach(w => { if (w[2] === key) w.length = 2; }); }));
   Object.values(saved.customDB).forEach(v => v && move(v.db));
-  if (typeof ED !== "undefined" && ED) move(ED.draft);
   if (saved.train && saved.train.cat === key) saved.train.cat = "all";
   store.save(saved);
 }
 function deleteCustomCat(key) {
   if (!saved.customCats[key]) return;
   const to = fallbackCat(key);
-  const move = d => d && d.sections.forEach(sec => sec.levels.forEach(l => { if (l.cat === key) l.cat = to; }));
+  const move = d => d && d.sections.forEach(sec => sec.levels.forEach(l => { if (l.cat === key) l.cat = to; l.words.forEach(w => { if (w[2] === key) w.length = 2; }); }));
   Object.values(saved.customDB).forEach(v => { if (v && v.db) { move(v.db); if (v.db.cats) delete v.db.cats[key]; } });
-  if (typeof ED !== "undefined" && ED) move(ED.draft);
   delete saved.customCats[key];
   if (saved.train && saved.train.cat === key) saved.train.cat = "all";
   store.save(saved);
@@ -995,6 +1271,7 @@ function addCustomCat(name) {
 }
 const levelCat = id => id.split("-")[1];
 const nodeCat = n => n.cat || levelCat(n.id); // у импортированных уровней категория хранится явно
+const wordCat = (w, n) => w[2] || nodeCat(n); // свой ярлык слова (третье значение) или ярлык станции
 const COLOR_NAMES = { r: "Красные", y: "Жёлтые", g: "Зелёные", n: "Новые" };
 saved.train ||= { cat: "verbs", colors: ["r", "y", "g", "n"], size: 20 };
 
@@ -1003,8 +1280,8 @@ function trainPool(t) {
   const { nodes, locked } = mapState();
   const ws = wstats(), seen = new Set();
   return nodes
-    .filter((n, i) => n.type === "level" && !locked[i] && (t.cat === "all" || nodeCat(n) === t.cat))
-    .flatMap(n => n.words)
+    .filter((n, i) => n.type === "level" && !locked[i])
+    .flatMap(n => n.words.filter(w => t.cat === "all" || wordCat(w, n) === t.cat))
     .filter(([e]) => {
       const id = wid(e);
       if (seen.has(id)) return false;
@@ -1115,8 +1392,8 @@ const catFromText = s => {
 function exportCSV() {
   const esc = v => /[;"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
   const rows = [CSV_HEAD];
-  pack().sections.forEach(sec => sec.levels.forEach(l => l.words.forEach(([en, ru]) =>
-    rows.push([sec.title, l.title, catName(l.cat || levelCat(l.id)), synToUI(en), synToUI(ru)]))));
+  pack().sections.forEach(sec => sec.levels.forEach(l => l.words.forEach(([en, ru, c]) =>
+    rows.push([sec.title, l.title, catName(c || l.cat || levelCat(l.id)), synToUI(en), synToUI(ru)]))));
   return "﻿" + rows.map(r => r.map(c => esc(String(c))).join(";")).join("\r\n") + "\r\n"; // BOM — чтобы Excel понял кириллицу
 }
 
@@ -1179,11 +1456,20 @@ function csvToDB(text, name) {
     }
     const clean = synFromUI;
     const w = [clean(en), clean(ru)];
+    if (cat !== lv.cat) w.push(cat); // у слова другой ярлык, чем у станции
     const wId = wid(w[0]).toLowerCase();
     if (seenWords.has(wId)) warnings.push(`Строка ${line}: слово «${wid(w[0])}» уже есть в строке ${seenWords.get(wId)} — статистика у них будет общая.`);
     else seenWords.set(wId, line);
     lv.words.push(w);
   });
+  // ярлык станции — самый частый среди её строк; у остальных слов он остаётся своим
+  sections.forEach(sec => sec.levels.forEach(l => {
+    const cnt = {}; l.words.forEach(w => { const k = w[2] || l.cat; cnt[k] = (cnt[k] || 0) + 1; });
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || l.cat;
+    if (top === l.cat) return;
+    l.words = l.words.map(w => { const k = w[2] || l.cat; return k === top ? w.slice(0, 2) : [w[0], w[1], k]; });
+    l.cat = top;
+  }));
   const words = sections.reduce((s, x) => s + x.levels.reduce((a, l) => a + l.words.length, 0), 0);
   if (!words && !errors.length) errors.push("Не найдено ни одного слова.");
   if (newCats.size) warnings.unshift(`Новые метки: ${[...newCats].join(", ")}.`);
@@ -1261,6 +1547,8 @@ function dictBar() {
     ${BOOK_ICON}<span>${esc(pack().name)}</span><small>сменить</small></button>`;
 }
 
+let dictRename = null; // ключ словаря, название которого сейчас меняется
+let dictPair = null; // ключ словаря, у которого сейчас меняется языковая пара
 function renderDicts() {
   screen = "dicts";
   app.style.setProperty("--c", "var(--l2)");
@@ -1273,10 +1561,18 @@ function renderDicts() {
         <span class="dict-name">${esc(d.name)}</span>
         <span class="dict-meta">${dictWords(d)} слов · глав ${d.sections.length} · пройдено станций ${passed}/${levels}</span>
         <span class="dict-counters">${countersFor(k)}</span>
-        <span class="dict-chips">${pairLabel(d) ? `<span class="chip">${esc(pairLabel(d))}</span>` : ""}</span>
       </button>
-      <div class="dict-tools ${saved.admin ? "" : "single"}">
-        ${saved.admin ? `<button class="btn ghost" data-edit="${esc(k)}">Редактировать</button>` : ""}
+      ${dictPair === k ? `<form class="dict-pair-form" data-key="${esc(k)}">
+          <select class="ed-in" aria-label="Родной язык">${langOptions(d.native || saved.native)}</select>
+          <span aria-hidden="true">→</span>
+          <select class="ed-in" aria-label="Изучаемый язык">${langOptions(d.target || saved.target)}</select>
+          <button type="submit" class="icon-btn" aria-label="Сохранить">${svg("check")}</button>
+          <p class="st-err" role="alert" hidden></p>
+        </form>`
+        : `<button class="pair-chip" data-pair="${esc(k)}" title="Сменить языковую пару">${esc(pairLabel(d) || "Языки не указаны")}${svg("pen")}</button>`}
+      ${dictRename === k ? `<form class="dict-rename" data-key="${esc(k)}"><input class="ed-in" value="${esc(uiTitle(d.name))}" aria-label="Название словаря" placeholder="Название словаря" autocomplete="off"><button type="submit" class="icon-btn" aria-label="Сохранить">${svg("check")}</button></form>` : ""}
+      <div class="dict-tools">
+        <button class="btn ghost" data-rename="${esc(k)}">Переименовать</button>
         <button class="btn ghost" data-del="${esc(k)}">Удалить</button>
       </div>
     </div>`;
@@ -1293,7 +1589,32 @@ function renderDicts() {
     <button class="btn ghost" id="dict-add" aria-haspopup="dialog">+ Добавить</button>`;
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openDict(b.dataset.open));
   document.getElementById("dict-add").onclick = openAddSheet;
-  app.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEditor(b.dataset.edit));
+  app.querySelectorAll("[data-rename]").forEach(b => b.onclick = () => { dictRename = b.dataset.rename; dictPair = null; renderDicts(); });
+  app.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => { dictPair = b.dataset.pair; dictRename = null; renderDicts(); app.querySelector(".dict-pair-form select")?.focus(); });
+  const pf = app.querySelector(".dict-pair-form");
+  if (pf) pf.onsubmit = e => {
+    e.preventDefault();
+    const k = pf.dataset.key, [nSel, tSel] = pf.querySelectorAll("select");
+    if (nSel.value === tSel.value) { const er = pf.querySelector(".st-err"); er.textContent = "Родной и изучаемый язык должны быть разными."; er.hidden = false; return; }
+    const db = JSON.parse(JSON.stringify(DB[k])); db.native = nSel.value; db.target = tSel.value;
+    saved.customDB[k] = { importedAt: Date.now(), db }; DB[k] = db;
+    if (saved.lang === k) { saved.native = db.native; saved.target = db.target; setDocLang(); }
+    store.save(saved); dictPair = null; renderDicts();
+  };
+  const rf = app.querySelector(".dict-rename");
+  if (rf) {
+    const inp = rf.querySelector("input"), k = rf.dataset.key; let fin = false;
+    inp.focus(); inp.select();
+    const finish = ok => {
+      if (fin) return; fin = true;
+      const v = ok && renamed(DB[k].name, inp.value);
+      if (v) { const db = JSON.parse(JSON.stringify(DB[k])); db.name = v; saved.customDB[k] = { importedAt: Date.now(), db }; DB[k] = db; store.save(saved); }
+      dictRename = null; renderDicts();
+    };
+    rf.onsubmit = e => { e.preventDefault(); finish(true); };
+    inp.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); finish(false); } };
+    inp.onblur = () => setTimeout(() => finish(true), 0);
+  }
   // удаление — по второму нажатию, вместе с прогрессом
   const confirmTwice = (b, text, act) => { if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = text; b.classList.add("dict-danger", "confirm"); return; } act(); };
   app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => confirmTwice(b, "Точно?", () => {
@@ -1320,7 +1641,7 @@ function openAddSheet() {
       </div>
       <div class="add-list">
         ${opt("add-pair", "globe", "Добавить язык", "стартовый курс с базовыми словами для выбранной пары языков")}
-        ${opt("add-own", "pen", "Создать свой словарь", "пустой словарь: главы, станции и слова — вручную или из CSV")}
+        ${opt("add-own", "pen", "Создать свой словарь", "пустой словарь: главы, станции и слова добавляются прямо на карте")}
         ${opt("add-upload", "upload", "Загрузить словарь", "CSV-файл (Excel, Google Таблицы) — станет новым словарём", "label")}
       </div>
       <input type="file" id="add-file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
@@ -1329,7 +1650,7 @@ function openAddSheet() {
   document.body.appendChild(sheet);
   sheet.querySelector("#add-close").onclick = close;
   sheet.querySelector("#add-pair").onclick = () => { close(); renderOnboarding(saved.native || null); };
-  sheet.querySelector("#add-own").onclick = () => { close(); openEditor(null); };
+  sheet.querySelector("#add-own").onclick = () => { close(); renderNewDict(); };
   sheet.querySelector("#add-pair").focus();
   // загрузка CSV как нового словаря (имя — по имени файла; пару языков можно поменять в редакторе)
   sheet.querySelector("#add-file").onchange = e => {
@@ -1392,7 +1713,7 @@ function renderOnboarding(native) {
   const titles = { 1: "Ваш родной язык", 2: "Что хотите учить?" };
   const notes = {
     1: "На нём будут показываться переводы и подсказки.",
-    2: "Добавится стартовый курс с базовыми словами. Его можно дополнить в редакторе или создать свой словарь."
+    2: "Добавится стартовый курс с базовыми словами. Его можно дополнять прямо на карте или создать свой словарь."
   };
   app.innerHTML = `
     <div class="onb">
@@ -1430,257 +1751,61 @@ const visibleDicts = () => Object.keys(DB).filter(k => !BUILTIN_DB[k] || myDicts
 function openDict(k) {
   saved.lang = k;
   if (DB[k] && DB[k].native) { saved.native = DB[k].native; saved.target = DB[k].target; }
-  store.save(saved); openSection = null; setDocLang(); renderMap();
+  store.save(saved); openSection = null; editMode = false; armDel = null; setDocLang(); renderMap();
 }
 const pairCodes = () => [(pack().native || saved.native || "ru").toUpperCase(), (pack().target || saved.target || "en").toUpperCase()];
 const pairLabel = d => d.native && d.target && LANGS[d.native] && LANGS[d.target] ? `${LANGS[d.native].self} → ${LANGS[d.target].self}` : "";
 
-/* ----- редактор ----- */
-let ED = null; // { key, isNew, draft, openCh:Set, openLv:Set, dirty, msg, leave }
 const newLevelId = cat => `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}-${cat}`;
 
-function openEditor(key) {
-  const src = key ? DB[key] : { name: uiTitle("Новый словарь"), native: saved.native, target: saved.target, sections: [{ title: uiTitle("Глава 1"), levels: [] }] };
-  const draft = JSON.parse(JSON.stringify(src));
-  draft.sections.forEach(s => s.levels.forEach(l => { l.cat ||= levelCat(l.id); }));
-  ED = { key, isNew: !key, draft, openCh: new Set(key ? [] : [0]), openLv: new Set(), dirty: !key, msg: "", leave: false, rev: {} };
-  // названия глав, станций и словаря показываются на языке интерфейса; если их не меняли — сохраняются в исходном виде
-  const loc = t => { const v = uiTitle(t); if (v !== t) ED.rev[v] = t; return v; };
-  draft.name = loc(draft.name);
-  draft.sections.forEach(sec => { sec.title = loc(sec.title); sec.levels.forEach(l => { l.title = loc(l.title); }); });
-  renderEditor();
-}
+/* список языков для выбора пары (на iPhone — колесо выбора) */
+const langOptions = cur => Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(l.self)}</option>`).join("");
+const freeDictName = () => {
+  const names = new Set(Object.values(DB).map(d => d.name));
+  let name = uiTitle("Мой словарь"), n = 2;
+  while (names.has(name)) name = `${uiTitle("Мой словарь")} ${n++}`;
+  return name;
+};
 
-function renderEditor(focusSel) {
-  screen = "editor";
-  const d = ED.draft;
-  const catOpts = cur => Object.entries(allCats()).map(([k, v]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(v)}</option>`).join("")
-    + (saved.customCats[cur] ? `<option value="__del">Удалить метку «${esc(saved.customCats[cur])}»…</option>` : "")
-    + `<option value="__new">＋ Своя метка…</option>`;
-  const tools = (kind, a) => `
-    <button class="ed-ico" data-act="up-${kind}" ${a} aria-label="Выше">↑</button>
-    <button class="ed-ico" data-act="down-${kind}" ${a} aria-label="Ниже">↓</button>
-    <button class="ed-ico ed-del" data-act="del-${kind}" ${a} aria-label="Удалить">✕</button>`;
-  const level = (lv, si, li) => {
-    const open = ED.openLv.has(`${si}.${li}`), a = `data-si="${si}" data-li="${li}"`;
-    return `<div class="ed-lv">
-      <div class="ed-row">
-        <button class="ed-fold" data-act="fold-lv" ${a} aria-expanded="${open}">${open ? "▾" : "▸"}</button>
-        <input class="ed-in ed-title" data-bind="lv" ${a} value="${esc(lv.title)}" aria-label="Название станции" placeholder="Станция">
-        <span class="ed-meta">
-          ${ED.newCat === `${si}.${li}`
-            ? `<input class="ed-in ed-cat" data-newcat ${a} placeholder="Название метки" aria-label="Название новой метки">
-               <button class="ed-ico" data-act="newcat-ok" ${a} aria-label="Создать метку">✓</button>`
-            : catPicker(lv.cat, si, li, a)}
-          <span class="ed-count">${lv.words.length} сл.</span>
-          ${tools("lv", a)}
-        </span>
+/* «Новый словарь»: название и языковая пара → карта нового словаря сразу в режиме правки */
+function renderNewDict() {
+  screen = "newdict";
+  app.style.setProperty("--c", "var(--l2)");
+  const nat = saved.native || "ru", tgt = saved.target && saved.target !== nat ? saved.target : Object.keys(LANGS).find(k => k !== nat);
+  app.innerHTML = `
+    <form class="onb new-dict" id="nd-form" novalidate>
+      <h1 class="page-title">Новый словарь</h1>
+      <p class="page-note">Главы, станции и слова вы добавите сами — прямо на карте.</p>
+      <label class="ed-field">Название<input class="ed-in" id="nd-name" value="${esc(freeDictName())}" autocomplete="off" placeholder="Мой словарь"></label>
+      <div class="nd-pair">
+        <label class="ed-field">Родной язык<select class="ed-in" id="nd-native">${langOptions(nat)}</select></label>
+        <span class="nd-arrow" aria-hidden="true">→</span>
+        <label class="ed-field">Изучаемый язык<select class="ed-in" id="nd-target">${langOptions(tgt)}</select></label>
       </div>
-      ${ED.delCat && ED.delCat.pos === `${si}.${li}` ? `<div class="ed-confirm" role="alert">
-        <p>Удалить метку «${esc(catName(ED.delCat.key))}»? Станции с ней получат категорию «${esc(catName(fallbackCat(ED.delCat.key)))}».</p>
-        <div class="ed-confirm-actions">
-          <button class="btn ghost" data-act="delcat-no" ${a}>Отмена</button>
-          <button class="btn bad" data-act="delcat-yes" ${a}>Удалить</button>
-        </div>
-      </div>` : ""}
-      ${open ? `<div class="ed-words">
-        ${lv.words.map((w, wi) => `<div class="ed-word">
-          <input class="ed-in" data-bind="en" ${a} data-wi="${wi}" value="${esc(synToUI(w[0]))}" placeholder="Слово" aria-label="Слово">
-          <input class="ed-in" data-bind="ru" ${a} data-wi="${wi}" value="${esc(synToUI(w[1]))}" placeholder="Перевод" aria-label="Перевод">
-          <button class="ed-ico ed-del" data-act="del-w" ${a} data-wi="${wi}" aria-label="Удалить слово">✕</button>
-        </div>`).join("")}
-        <button class="ed-add" data-act="add-w" ${a}>+ Слово</button>
-      </div>` : ""}
-    </div>`;
+      <p class="st-err" id="nd-err" role="alert" hidden></p>
+      <div class="ed-actions">
+        <button type="button" class="btn ghost" id="nd-back">Назад</button>
+        <button type="submit" class="btn">Создать</button>
+      </div>
+    </form>`;
+  const form = document.getElementById("nd-form");
+  document.getElementById("nd-back").onclick = renderDicts;
+  form.onsubmit = e => {
+    e.preventDefault();
+    const native = form.querySelector("#nd-native").value, target = form.querySelector("#nd-target").value;
+    const err = form.querySelector("#nd-err");
+    if (native === target) { err.textContent = "Родной и изучаемый язык должны быть разными."; err.hidden = false; return; }
+    createOwnDict(form.querySelector("#nd-name").value.trim() || freeDictName(), native, target);
   };
-  const chapter = (sec, si) => {
-    const open = ED.openCh.has(si), a = `data-si="${si}"`;
-    const words = sec.levels.reduce((n, l) => n + l.words.length, 0);
-    return `<section class="ed-ch">
-      <div class="ed-row">
-        <button class="ed-fold" data-act="fold-ch" ${a} aria-expanded="${open}">${open ? "▾" : "▸"}</button>
-        <input class="ed-in ed-title ed-ch-title" data-bind="ch" ${a} value="${esc(sec.title)}" aria-label="Название главы" placeholder="Глава">
-        <span class="ed-count">${sec.levels.length} ст. · ${words} сл.</span>
-        ${tools("ch", a)}
-      </div>
-      ${open ? `<div class="ed-levels">${sec.levels.map((lv, li) => level(lv, si, li)).join("")}
-        <button class="ed-add" data-act="add-lv" ${a}>+ Станция</button></div>` : ""}
-    </section>`;
-  };
-  app.innerHTML = `${headerBar()}
-    <div class="ed-head">
-      <button class="icon-btn" data-act="back" aria-label="Назад">${svg("close")}</button>
-      <h1 class="page-title">${ED.isNew ? "Новый словарь" : "Редактор словаря"}</h1>
-    </div>
-    ${(() => {
-      const opts = cur => `<option value="">— не указан —</option>` + Object.entries(LANGS).map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(l.self)}</option>`).join("");
-      const other = d.native && d.target && (d.native !== saved.native || d.target !== saved.target);
-      return `<div class="ed-pair">
-        <label class="ed-field">Родной язык<select class="ed-in" data-bind="native">${opts(d.native)}</select></label>
-        <label class="ed-field">Изучаемый язык<select class="ed-in" data-bind="target">${opts(d.target)}</select></label>
-      </div>
-      ${other ? `<p class="page-note ed-warn">Этот словарь будет в списке, когда в настройках выбрана пара <b>${esc(LANGS[d.native]?.self)} → ${esc(LANGS[d.target]?.self)}</b>. Прогресс по нему сохранится.</p>` : ""}`;
-    })()}
-    <label class="ed-field">Название словаря
-      <input class="ed-in" data-bind="name" value="${esc(d.name)}" placeholder="Мой словарь">
-    </label>
-    <p class="page-note">Синонимы — через точку с запятой, например <b>say; tell</b>. Первое слово изучаемого языка — его «имя» в статистике.
-      Enter во втором поле добавляет следующее слово.</p>
-    ${ED.msg ? `<div class="ed-msg" role="alert">${ED.msg}</div>` : ""}
-    <div class="ed-list">${d.sections.map(chapter).join("")}</div>
-    <button class="ed-add ed-add-ch" data-act="add-ch">+ Глава</button>
-    <div class="ed-actions">
-      <button class="btn ghost" data-act="back">Отмена</button>
-      <button class="btn" data-act="save">Сохранить</button>
-    </div>
-    ${!ED.isNew ? `<button class="btn ghost ed-remove" data-act="remove">${BUILTIN_DB[ED.key] ? "Вернуть встроенный вариант" : "Удалить словарь"}</button>` : ""}`;
-  if (focusSel) app.querySelector(focusSel)?.focus();
+  form.querySelectorAll("select").forEach(sel => sel.onchange = () => { form.querySelector("#nd-err").hidden = true; });
 }
-
-/* меню категорий станции: название слева, красный ✕ справа у удаляемых меток */
-function catPicker(cur, si, li, a) {
-  const open = ED.catOpen === `${si}.${li}`;
-  const hidden = saved.hiddenCats || [];
-  const items = Object.entries(allCats()).filter(([k]) => k === cur || !hidden.includes(k));
-  const restore = hidden.filter(k => k !== cur && CATS[k]);
-  return `<div class="cat-pick">
-    <button class="ed-in ed-cat cat-btn" data-act="cat-open" ${a} aria-haspopup="listbox" aria-expanded="${open}" aria-label="Категория"><span>${esc(catName(cur))}</span><i aria-hidden="true">▾</i></button>
-    ${open ? `<div class="cat-menu" role="listbox">
-      ${items.map(([k, v]) => `<div class="cat-item ${k === cur ? "on" : ""}">
-        <button class="cat-choose" role="option" aria-selected="${k === cur}" data-act="cat-set" data-cat="${k}" ${a}>${esc(v)}</button>
-        ${catDeletable(k) ? `<button class="cat-del" data-act="cat-del" data-cat="${k}" ${a} aria-label="Удалить метку «${esc(v)}»" title="Удалить метку «${esc(v)}»">✕</button>` : ""}
-      </div>`).join("")}
-      <button class="cat-new" data-act="cat-new" ${a}>＋ Своя метка…</button>
-      ${restore.length ? `<button class="cat-new cat-restore" data-act="cat-unhide" ${a}>Вернуть скрытые: ${restore.map(k => esc(CATS[k])).join(", ")}</button>` : ""}
-    </div>` : ""}
-  </div>`;
-}
-const edLevel = t => ED.draft.sections[+t.dataset.si].levels[+t.dataset.li];
-const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; };
-
-/* правка текста — без перерисовки (чтобы не терять фокус) */
-app.addEventListener("input", e => {
-  const t = e.target; if (screen !== "editor" || !t.dataset.bind) return;
-  const d = ED.draft, b = t.dataset.bind;
-  if (b === "name") d.name = t.value;
-  else if (b === "ch") d.sections[+t.dataset.si].title = t.value;
-  else if (b === "lv") edLevel(t).title = t.value;
-  else if (b === "en") edLevel(t).words[+t.dataset.wi][0] = t.value;
-  else if (b === "ru") edLevel(t).words[+t.dataset.wi][1] = t.value;
-  ED.dirty = true; ED.leave = false;
-});
-app.addEventListener("change", e => {
-  const t = e.target; if (screen !== "editor" || !["cat", "native", "target"].includes(t.dataset.bind)) return;
-  if (t.dataset.bind === "native" || t.dataset.bind === "target") { ED.draft[t.dataset.bind] = t.value || undefined; ED.dirty = true; return renderEditor(); }
-  if (t.value === "__new") { ED.newCat = `${t.dataset.si}.${t.dataset.li}`; return renderEditor(`[data-newcat]`); }
-  edLevel(t).cat = t.value; ED.dirty = true;
-});
-app.addEventListener("keydown", e => {
-  if (screen === "editor" && e.key === "Escape" && ED && ED.catOpen) { ED.catOpen = null; renderEditor(); return; }
-  if (screen === "editor" && e.key === "Enter" && e.target.dataset.newcat !== undefined) { e.preventDefault(); app.querySelector("[data-act=newcat-ok]")?.click(); }
-});
-/* Enter: из «English» — в «русский», из «русский» — новое слово */
-app.addEventListener("keydown", e => {
-  const t = e.target; if (screen !== "editor" || e.key !== "Enter" || !["en", "ru"].includes(t.dataset.bind)) return;
-  e.preventDefault();
-  const sel = `[data-si="${t.dataset.si}"][data-li="${t.dataset.li}"]`;
-  if (t.dataset.bind === "en") return app.querySelector(`[data-bind="ru"]${sel}[data-wi="${t.dataset.wi}"]`)?.focus();
-  const lv = edLevel(t), wi = +t.dataset.wi;
-  if (wi === lv.words.length - 1) { lv.words.push(["", ""]); ED.dirty = true; renderEditor(`[data-bind="en"]${sel}[data-wi="${wi + 1}"]`); }
-  else app.querySelector(`[data-bind="en"]${sel}[data-wi="${wi + 1}"]`)?.focus();
-});
-
-app.addEventListener("click", e => {
-  if (screen === "editor" && ED && ED.catOpen && !e.target.closest(".cat-pick")) { ED.catOpen = null; renderEditor(); return; }
-  const t = e.target.closest("[data-act]"); if (!t || screen !== "editor") return;
-  const d = ED.draft, act = t.dataset.act, si = +t.dataset.si, li = +t.dataset.li;
-  const key = `${si}.${li}`;
-  // удаление — по второму нажатию
-  if (act.startsWith("del-") && act !== "del-w" && !t.dataset.confirm) {
-    t.dataset.confirm = 1; t.textContent = "Точно?"; t.classList.add("confirm"); return;
-  }
-  let structural = true;
-  switch (act) {
-    case "fold-ch": ED.openCh.has(si) ? ED.openCh.delete(si) : ED.openCh.add(si); structural = false; break;
-    case "fold-lv": ED.openLv.has(key) ? ED.openLv.delete(key) : ED.openLv.add(key); structural = false; break;
-    case "add-ch": d.sections.push({ title: uiTitle(`Глава ${d.sections.length + 1}`), levels: [] }); ED.openCh.add(d.sections.length - 1);
-      return (ED.dirty = true, renderEditor(`[data-bind="ch"][data-si="${d.sections.length - 1}"]`));
-    case "add-lv": {
-      const lv = { id: newLevelId("nouns"), title: uiTitle(catName("nouns")), cat: "nouns", words: [["", ""]] };
-      d.sections[si].levels.push(lv); const nli = d.sections[si].levels.length - 1; ED.openLv.add(`${si}.${nli}`);
-      ED.dirty = true; return renderEditor(`[data-bind="lv"][data-si="${si}"][data-li="${nli}"]`);
-    }
-    case "add-w": { const lv = d.sections[si].levels[li]; lv.words.push(["", ""]); ED.dirty = true;
-      return renderEditor(`[data-bind="en"][data-si="${si}"][data-li="${li}"][data-wi="${lv.words.length - 1}"]`); }
-    case "del-w": d.sections[si].levels[li].words.splice(+t.dataset.wi, 1); break;
-    case "del-lv": d.sections[si].levels.splice(li, 1); ED.openLv.clear(); break;
-    case "del-ch": d.sections.splice(si, 1); ED.openCh.clear(); ED.openLv.clear(); break;
-    case "up-ch": case "down-ch": if (!move(d.sections, si, act === "up-ch" ? -1 : 1)) return; ED.openCh.clear(); ED.openLv.clear(); break;
-    case "up-lv": case "down-lv": if (!move(d.sections[si].levels, li, act === "up-lv" ? -1 : 1)) return; ED.openLv.clear(); break;
-    case "delcat-yes": deleteCat(ED.delCat.key); ED.delCat = null; ED.dirty = true; break;
-    case "cat-open": ED.catOpen = ED.catOpen === key ? null : key; ED.delCat = null; structural = false; break;
-    case "cat-set": {
-      const lv = d.sections[si].levels[li];
-      if (!lv.title.trim() || lv.title === uiTitle(catName(lv.cat))) lv.title = uiTitle(catName(t.dataset.cat)); // название «по категории» меняется вместе с ней
-      lv.cat = t.dataset.cat; ED.catOpen = null; break;
-    }
-    case "cat-del": // удаление метки — по второму нажатию на ✕, без отдельного окна
-      if (!t.dataset.confirm) { t.dataset.confirm = 1; t.textContent = "Точно?"; t.classList.add("confirm"); t.setAttribute("aria-label", "Точно?"); return; }
-      deleteCat(t.dataset.cat); ED.dirty = true; structural = false; break; // меню остаётся открытым
-    case "cat-new": ED.newCat = key; ED.catOpen = null; return renderEditor("[data-newcat]");
-    case "cat-unhide": saved.hiddenCats = []; store.save(saved); structural = false; break;
-    case "delcat-no": ED.delCat = null; break;
-    case "newcat-ok": {
-      const inp = app.querySelector("[data-newcat]"), key = addCustomCat(inp && inp.value);
-      if (key) { d.sections[si].levels[li].cat = key; ED.dirty = true; }
-      ED.newCat = null; break;
-    }
-    case "save": return saveEditor();
-    case "remove": {
-      if (!t.dataset.confirm) { t.dataset.confirm = 1; t.textContent = BUILTIN_DB[ED.key] ? "Ваши правки удалятся — нажмите ещё раз" : "Словарь и прогресс по нему удалятся — нажмите ещё раз"; t.classList.add("confirm"); return; }
-      removeDict(ED.key); ED = null; return renderDicts();
-    }
-    case "back":
-      if (ED.dirty && !ED.leave) { ED.leave = true; ED.msg = "Изменения не сохранены. Нажмите «Отмена» ещё раз, чтобы выйти без сохранения."; return renderEditor(); }
-      ED = null; return renderDicts();
-    default: return;
-  }
-  if (structural) ED.dirty = true;
-  ED.msg = ""; ED.leave = false;
-  renderEditor();
-});
-
-function saveEditor() {
-  const d = ED.draft, errors = [];
-  const back = t => ED.rev[String(t).trim()] ?? t; // непереименованные названия — обратно в исходный вид
-  d.name = back(d.name);
-  d.sections.forEach(sec => { sec.title = back(sec.title); sec.levels.forEach(l => { l.title = back(l.title); }); });
-  const clean = synFromUI;
-  d.name = d.name.trim() || "Без названия";
-  d.sections.forEach((sec, si) => {
-    sec.title = sec.title.trim() || `Глава ${si + 1}`;
-    sec.levels.forEach(lv => {
-      lv.title = lv.title.trim() || "Станция";
-      lv.words = lv.words.map(([en, ru]) => [clean(en), clean(ru)]).filter(([en, ru]) => en || ru);
-      lv.words.forEach(([en, ru]) => { if (!en || !ru) errors.push(`«${esc(sec.title)} → ${esc(lv.title)}»: у слова «${esc(en || ru)}» нет перевода.`); });
-      if (!lv.words.length) errors.push(`«${esc(sec.title)} → ${esc(lv.title)}»: в станции нет слов.`);
-    });
-    if (!sec.levels.length) errors.push(`«${esc(sec.title)}»: в главе нет станций.`);
-  });
-  if (!d.sections.length) errors.push("Добавьте хотя бы одну главу.");
-  if (d.native && d.native === d.target) errors.push("Родной и изучаемый язык должны быть разными.");
-  if (!!d.native !== !!d.target) errors.push("Укажите оба языка пары или ни одного.");
-  if (errors.length) {
-    ED.msg = `<b>Не сохранено:</b><ul>${errors.slice(0, 6).map(x => `<li>${x}</li>`).join("")}${errors.length > 6 ? `<li>…и ещё ${errors.length - 6}</li>` : ""}</ul>`;
-    return renderEditor();
-  }
-  const key = ED.key || `u-${Date.now().toString(36)}`;
-  saved.customDB[key] = { importedAt: Date.now(), db: d };
-  d.cats = {}; d.sections.forEach(sec => sec.levels.forEach(l => { if (saved.customCats[l.cat]) d.cats[l.cat] = saved.customCats[l.cat]; }));
-  DB[key] = d; saved.lang = key; store.save(saved);
-  ED = null; openSection = null;
-  if (visibleDicts().includes(key)) return renderMap();
-  saved.lang = visibleDicts()[0] || key; store.save(saved); renderDicts(); // словарь другой пары — вернуться к списку
+function createOwnDict(name, native, target) {
+  const key = `u-${Date.now().toString(36)}`;
+  const db = { name, native, target, sections: [{ title: uiTitle("Глава 1"), levels: [{ id: newLevelId("nouns"), title: uiTitle("Новая станция"), cat: "nouns", words: [] }] }] };
+  saved.customDB[key] = { importedAt: Date.now(), db };
+  DB[key] = db; saved.lang = key; saved.native = native; saved.target = target; store.save(saved);
+  openSection = 0; editMode = true; focusChapter = 0;
+  setDocLang(); renderMap();
 }
 
 /* ========= ЯЗЫК ИНТЕРФЕЙСА =========
@@ -1699,6 +1824,10 @@ function uiLang() {
 }
 
 const EN = {
+  "Главы, станции и слова вы добавите сами — прямо на карте.": "You'll add chapters, stations and words yourself — right on the map.", "Название": "Name", "Создать": "Create", "Сменить языковую пару": "Change language pair", "Языки не указаны": "Languages not set",
+  "Главы и станции можно менять: нажмите на карандаш вверху.": "You can change chapters and stations: tap the pencil at the top.", "Нажмите на станцию, чтобы изменить её название, ярлык и слова.": "Tap a station to change its name, label and words.", "Изменить главы и станции": "Edit chapters and stations", "Готово": "Done",
+  "Переименовать главу": "Rename chapter",
+  "Действия с главой": "Chapter actions", "Переименовать": "Rename", "Добавить станцию": "Add station", "Добавить главу после": "Add chapter after", "Переместить выше": "Move up", "Переместить ниже": "Move down", "Удалить главу": "Delete chapter", "Точно? Глава и её станции удалятся": "Sure? The chapter and its stations will be deleted", "Новая глава": "New chapter", "Ярлык станции": "Station label", "Ярлык": "Label", "+ Свой ярлык…": "+ Custom label…", "Название ярлыка": "Label name", "В станции пока нет слов.": "No words in this station yet.", "Удалить станцию": "Delete station", "Точно? Станция и её слова удалятся": "Sure? The station and its words will be deleted", "Это единственная станция — её нельзя удалить.": "This is the only station — it can't be deleted.", "Добавьте слова, чтобы начать": "Add words to start", "Впишите название ярлыка.": "Enter a label name.",
   "Произнести": "Pronounce",
   "Начать": "Start", "Новое слово": "New word", "Изменить слово": "Edit word", "Заполните оба поля.": "Fill in both fields.", "В станции должно остаться хотя бы одно слово.": "A station must keep at least one word.", "Сначала пройдите предыдущую станцию": "Finish the previous station first", "Несколько вариантов — через точку с запятой, например": "Several variants — separate with a semicolon, e.g.",
   // шапка, общие
@@ -1709,7 +1838,7 @@ const EN = {
   "с первого раза": "first try", "1 ошибка": "1 mistake", "2+ ошибки": "2+ mistakes", "всего слов": "words seen",
   "Русский": "Russian", "Английский": "English", "Норвежский": "Norwegian", "Японский": "Japanese",
   // карта и главы
-  "Экзамен": "Exam", "текущая": "current", "Добавить язык": "Add a language", "стартовый курс с базовыми словами для выбранной пары языков": "a starter course with basic words for the chosen language pair", "уже добавлен": "already added", "Добавится стартовый курс с базовыми словами. Его можно дополнить в редакторе или создать свой словарь.": "A starter course with basic words will be added. You can extend it in the editor or create your own dictionary.", "пройдена": "passed", "Экзамен не сдан": "Exam not passed", "Слова с ошибками вернутся в повторении": "Words with mistakes will come back in review", "закрыта": "locked", "Сдать": "Take", "Следующая": "Next", "Закрыта": "Locked",
+  "Экзамен": "Exam", "текущая": "current", "Добавить язык": "Add a language", "стартовый курс с базовыми словами для выбранной пары языков": "a starter course with basic words for the chosen language pair", "уже добавлен": "already added", "Добавится стартовый курс с базовыми словами. Его можно дополнять прямо на карте или создать свой словарь.": "A starter course with basic words will be added. You can extend it right on the map or create your own dictionary.", "пройдена": "passed", "Экзамен не сдан": "Exam not passed", "Слова с ошибками вернутся в повторении": "Words with mistakes will come back in review", "закрыта": "locked", "Сдать": "Take", "Следующая": "Next", "Закрыта": "Locked",
   "Основа": "Basics", "Каждый день": "Every day", "Люди и вещи": "People and things", "Числа": "Numbers",
   "Местоимения": "Pronouns", "Вопросы": "Questions", "Глаголы": "Verbs", "Глаголы · 2": "Verbs · 2",
   "Прилагательные": "Adjectives", "Наречия": "Adverbs", "Существительные": "Nouns", "Существительные · 2": "Nouns · 2",
@@ -1732,13 +1861,13 @@ const EN = {
   // урок
   "ошибок:": "mistakes:", "Слов с ошибкой": "Words with mistakes", "перевод": "translation", "Перевод": "Translation",
   "Проверить": "Check", "Дальше": "Next", "Показать перевод": "Show translation", "Не знаю": "Don't know", "Знаю": "Know",
-  "Не знал": "Didn't know", "Знал": "Knew", "Карточки": "Cards", "Ввод": "Typing", "Слушать": "Listen", "Стартовый курс: база и фразы, глаголы, прилагательные, наречия, существительные, числа": "Starter course: basics and phrases, verbs, adjectives, adverbs, nouns, numbers", "База": "Basics", "Главные глаголы": "Key verbs", "Внешность": "Appearance", "Цвета": "Colours", "Оценки и чувства": "Qualities and feelings", "Время": "Time", "Как часто и насколько": "How often and how much", "Дом": "Home", "Город": "Town", "Еда": "Food", "Стартовый курс: местоимения, вопросы, фразы, главные глаголы, существительные и числа": "Starter course: pronouns, questions, phrases, key verbs, nouns and numbers", "Первые шаги": "First steps", "Фразы": "Phrases", "Фразовые глаголы": "Phrasal verbs", "Семья и люди": "Family and people", "Дом и город": "Home and town", "Еда и время": "Food and time", "фразы": "phrases", "фразовые глаголы": "phrasal verbs", "Слово": "Word", "Перевод": "Translation", "Новый словарь": "New dictionary", "Загрузить словарь": "Upload a dictionary", "CSV-файл (Excel, Google Таблицы) — станет новым словарём": "a CSV file (Excel, Google Sheets) becomes a new dictionary", "Выберите словарь": "Choose a dictionary", "добавлен": "added", "Добавить словарь": "Add a dictionary", "выберите языки и готовый словарь: стартовый курс, NGSL-1500 и другие": "pick the languages and a ready-made dictionary: starter course, NGSL-1500 and more", "На следующем шаге выберите готовый словарь для этой пары.": "On the next step, choose a ready-made dictionary for this pair.", "Можно добавить несколько словарей — у каждого свой прогресс.": "You can add several dictionaries — each keeps its own progress.", "Пока нет ни одного словаря — добавьте первый.": "No dictionaries yet — add your first one.", "Стартовый курс: самые нужные слова — местоимения, вопросы, главные глаголы, числа": "Starter course: the most needed words — pronouns, questions, key verbs, numbers", "Самые частотные слова английского языка по списку NGSL": "The most frequent English words from the NGSL list", "Главная": "Home", "+ Добавить": "+ Add", "также": "also", "Добавить": "Add", "Добавить языковую пару": "Add a language pair", "стартовый курс ~150 слов: ещё один язык или другой родной": "starter course ~150 words: another language or another native one", "Создать свой словарь": "Create your own dictionary", "пустой словарь: главы, станции и слова — вручную или из CSV": "an empty dictionary: chapters, stations and words — by hand or from CSV", "Свои словари": "Your dictionaries", "Убрать пару": "Remove pair", "Убрать пару из списка? Прогресс сохранится": "Remove the pair from the list? Progress is kept", "Добавить пару": "Add pair", "Список словарей при запуске": "Dictionary list at start", "при открытии приложения сначала показывается список словарей": "the app opens with the dictionary list", "Открыть все уровни": "Unlock all levels", "все станции и главы доступны сразу, в любом порядке": "all stations and chapters are available at once, in any order", "Сменить направление": "Switch direction", "Голос": "Voice", "Прослушать": "Test", "Авто — голос по умолчанию": "Auto — default voice", "Нет голосов для этого языка на устройстве": "No voices for this language on this device", "Повторить": "Replay", "слово звучит вслух, «Знаю / Не знаю» — для иероглифов и произношения": "the word is spoken aloud, “Know / Don't know” — for kanji and pronunciation", "Нет голоса для этого языка на устройстве — показываю слово.": "No voice for this language on this device — showing the word instead.",
+  "Не знал": "Didn't know", "Знал": "Knew", "Карточки": "Cards", "Ввод": "Typing", "Слушать": "Listen", "Стартовый курс: база и фразы, глаголы, прилагательные, наречия, существительные, числа": "Starter course: basics and phrases, verbs, adjectives, adverbs, nouns, numbers", "База": "Basics", "Главные глаголы": "Key verbs", "Внешность": "Appearance", "Цвета": "Colours", "Оценки и чувства": "Qualities and feelings", "Время": "Time", "Как часто и насколько": "How often and how much", "Дом": "Home", "Город": "Town", "Еда": "Food", "Стартовый курс: местоимения, вопросы, фразы, главные глаголы, существительные и числа": "Starter course: pronouns, questions, phrases, key verbs, nouns and numbers", "Первые шаги": "First steps", "Фразы": "Phrases", "Фразовые глаголы": "Phrasal verbs", "Семья и люди": "Family and people", "Дом и город": "Home and town", "Еда и время": "Food and time", "фразы": "phrases", "фразовые глаголы": "phrasal verbs", "Слово": "Word", "Перевод": "Translation", "Новый словарь": "New dictionary", "Загрузить словарь": "Upload a dictionary", "CSV-файл (Excel, Google Таблицы) — станет новым словарём": "a CSV file (Excel, Google Sheets) becomes a new dictionary", "Выберите словарь": "Choose a dictionary", "добавлен": "added", "Добавить словарь": "Add a dictionary", "выберите языки и готовый словарь: стартовый курс, NGSL-1500 и другие": "pick the languages and a ready-made dictionary: starter course, NGSL-1500 and more", "На следующем шаге выберите готовый словарь для этой пары.": "On the next step, choose a ready-made dictionary for this pair.", "Можно добавить несколько словарей — у каждого свой прогресс.": "You can add several dictionaries — each keeps its own progress.", "Пока нет ни одного словаря — добавьте первый.": "No dictionaries yet — add your first one.", "Стартовый курс: самые нужные слова — местоимения, вопросы, главные глаголы, числа": "Starter course: the most needed words — pronouns, questions, key verbs, numbers", "Самые частотные слова английского языка по списку NGSL": "The most frequent English words from the NGSL list", "Главная": "Home", "+ Добавить": "+ Add", "также": "also", "Добавить": "Add", "Добавить языковую пару": "Add a language pair", "стартовый курс ~150 слов: ещё один язык или другой родной": "starter course ~150 words: another language or another native one", "Создать свой словарь": "Create your own dictionary", "пустой словарь: главы, станции и слова добавляются прямо на карте": "an empty dictionary: chapters, stations and words — by hand or from CSV", "Свои словари": "Your dictionaries", "Убрать пару": "Remove pair", "Убрать пару из списка? Прогресс сохранится": "Remove the pair from the list? Progress is kept", "Добавить пару": "Add pair", "Список словарей при запуске": "Dictionary list at start", "при открытии приложения сначала показывается список словарей": "the app opens with the dictionary list", "Открыть все уровни": "Unlock all levels", "все станции и главы доступны сразу, в любом порядке": "all stations and chapters are available at once, in any order", "Сменить направление": "Switch direction", "Голос": "Voice", "Прослушать": "Test", "Авто — голос по умолчанию": "Auto — default voice", "Нет голосов для этого языка на устройстве": "No voices for this language on this device", "Повторить": "Replay", "слово звучит вслух, «Знаю / Не знаю» — для иероглифов и произношения": "the word is spoken aloud, “Know / Don't know” — for kanji and pronunciation", "Нет голоса для этого языка на устройстве — показываю слово.": "No voice for this language on this device — showing the word instead.",
   // итоги
   "Тренировка завершена": "Training complete", "Экзамен сдан": "Exam passed", "Станция пройдена": "Station passed", "Ещё не пройдено": "Not passed yet",
   "Без ошибок будет 3 звезды": "No mistakes = 3 stars", "Все слова без ошибок": "All words without mistakes",
   "Нужно хотя бы 80%, чтобы открыть следующую станцию": "You need at least 80% to open the next station",
   "К карте": "To the map", "Дальше по линии": "Continue", "Ещё тренировка": "Train again", "Пройти ещё раз": "Play again", "Попробовать снова": "Try again",
-  "Повторение": "Review", "подряд без ошибок": "in a row", "стало зелёным": "turned green",
+  "Повторение": "Review", "подряд без ошибок": "in a row", "стало зелёным": "turned green", "стало жёлтым": "turned yellow",
   // настройки
   "Язык интерфейса": "Interface language", "Авто — как родной язык": "Auto — same as native language",
   "Языки": "Languages", "Родной": "Native", "Учу": "Learning", "Не выбраны": "Not chosen", "Сменить": "Change", "Словарь": "Dictionary",
@@ -1748,7 +1877,7 @@ const EN = {
   "Направление перевода": "Direction", "показ на родном, ответ на изучаемом": "shown in native, answer in target",
   "показ на изучаемом, ответ на родном": "shown in target, answer in native",
   "Отмывание кармы": "Clearing karma", "Жёлтое слово": "Yellow word", "Красное слово": "Red word",
-  "правильных ответов подряд, чтобы стало зелёным": "correct answers in a row to turn green", "Меньше": "Less", "Больше": "More",
+  "правильных ответов подряд, чтобы стало зелёным": "correct answers in a row to turn green", "правильных ответов подряд, чтобы стало жёлтым": "correct answers in a row to turn yellow", "Меньше": "Less", "Больше": "More",
   "Добавлять жёлтые в упражнения": "Add yellow words to lessons", "Добавлять красные в упражнения": "Add red words to lessons",
   "жёлтые слова подмешиваются в уроки текущей главы": "yellow words are mixed into lessons of the current chapter",
   "красные слова подмешиваются в уроки текущей главы": "red words are mixed into lessons of the current chapter",
@@ -1790,14 +1919,17 @@ const uiTables = () => (uiLang() === "no" ? { T: NO, L: NO_LOWER, P: NO_PATTERNS
   : { T: EN, L: EN_LOWER, P: EN_PATTERNS, F: EN_PHRASES });
 const tx = s => { const u = uiTables(); return u.T[s] ?? u.L[s] ?? trText(s) ?? s; };
 const EN_PATTERNS = [
+  [/^Как у станции — (.+)$/, (m, a) => `Same as station — ${tx(a)}`],
   [/^(\d+) слов$/, "$1 words"],
   [/^(\d+) слов · глав (\d+) · пройдено станций (\d+)\/(\d+)$/, "$1 words · $2 chapters · $3/$4 stations passed"],
   [/^Глава (\d+) · (.+)$/, (m, a, b) => `Chapter ${a} · ${tx(b)}`],
   [/^Нужно хотя бы (\d+)% слов без ошибки$/, "You need at least $1% of words without mistakes"],
+  [/^(d+) ошиб(ка|ки|ок)$/, (m, n) => `${n} ${n === "1" ? "mistake" : "mistakes"}`], [/^(d+) опечат(ка|ки|ок)$/, (m, n) => `${n} ${n === "1" ? "typo" : "typos"}`],
   [/^Глава (\d+)$/, "Chapter $1"],
   [/^(\d+) сл\.$/, "$1 w."], [/^(\d+) ст\. · (\d+) сл\.$/, "$1 st. · $2 w."],
   [/^повторение · (\d+)\/(\d+)$/, "review · $1/$2"],
   [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало зелёным$/, "Review word: answer it $1 times in a row without mistakes to turn it green"],
+  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало жёлтым$/, "Review word: answer it $1 times in a row without mistakes to turn it yellow"],
   [/^Начать · (\d+) слов$/, "Start · $1 words"],
   [/^Тренировка · (.+)$/, (m, a) => `Training · ${tx(a)}`],
   [/^Шаг (\d) из 2$/, "Step $1 of 2"],
@@ -1877,8 +2009,8 @@ function rerenderScreen() {
   setDocLang();
   if (screen === "lesson" && L) return next();
   if (screen === "dicts") return renderDicts();
-  if (screen === "editor" && ED) return renderEditor();
   if (screen === "onboard") return renderOnboarding(onbNative);
+  if (screen === "newdict") return renderNewDict();
   renderMap();
 }
 
@@ -1908,7 +2040,7 @@ function helpEN(dot) {
       <p>Each lesson of the current chapter mixes in up to ${REVIEW_MAX} words to clear, red ones first.
       Which ones — yellow, red or none — is set in Settings (now: ${reviewNow}).
       Such a word shows “review · 2/${saved.redeemYellow}” above it.
-      A yellow word turns green after ${saved.redeemYellow} correct answers in a row, a red one after ${saved.redeemRed}.
+      A red word turns yellow after ${saved.redeemRed} correct answers in a row, and a yellow one turns green after ${saved.redeemYellow}. Two real mistakes on a yellow word make it red again.
       A mistake resets the streak. These numbers can be changed in Settings.</p>
 
       <h3>Chapters and stations</h3>
@@ -1930,15 +2062,15 @@ function helpEN(dot) {
       (~150 words: pronouns, questions, key verbs, adjectives, adverbs, nouns and numbers). The interface follows your native language;
       you can change it in Settings → Interface language. Numbers can be typed as digits too: “seven” = 7.</p>
 
-      <h3>Custom labels</h3>
-      <p>In the editor, a station's category list has “＋ Custom label…” — for example “Phrases” or “Sayings”.
-      The label then appears in training next to verbs and nouns. In CSV, a new category is created from its name automatically.</p>
+      <h3>Labels</h3>
+      <p>Each station has a label (“Verbs”, “Phrases” or your own) — choose it on the station page, where “+ Custom label…” is too.
+      A single word can get its own label on the word page. The training filter works by labels. In CSV, a new category is created from its name automatically.</p>
 
-      <h3>Dictionaries and admin mode</h3>
-      <p>Choose the dictionary in Settings: the “Dictionary” list or the “All dictionaries” button. With more than one dictionary, the list opens at start
-      (can be turned off in Settings). Turn on “Admin mode” in Settings to create your own dictionaries and edit any of them:
-      chapters, stations with a category and words, order with arrows, deleting with a second tap. Edits to a built-in dictionary
-      are saved as your version and can be reset. Your dictionaries live in this browser — use CSV export and import to move them.</p>
+      <h3>Dictionaries, chapters and stations</h3>
+      <p>Everything is edited right on the map. At the bottom of an open chapter: “+ Station”, “Rename chapter” and “Delete chapter”; at the very bottom of the map: “+ Chapter”.
+      On a station page you can rename it (tap the name), change its label, and add, edit or delete words. Deleting takes a second tap.
+      Create your own dictionary with “+ Add” → “Create your own dictionary”; rename it in the dictionary list.
+      Edits to the starter course are saved as your version, which you can reset in Settings. Dictionaries live in this browser — use CSV export and import to move them.</p>
 
       <h3>“Cards” mode</h3>
       <p>For your phone on the go: no typing. Turn it on in Settings or with the button next to the progress bar in a lesson.
@@ -1960,6 +2092,10 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Главы, станции и слова вы добавите сами — прямо на карте.": "Kapitler, stasjoner og ord legger du til selv — direkte på kartet.", "Название": "Navn", "Создать": "Opprett", "Сменить языковую пару": "Bytt språkpar", "Языки не указаны": "Språk ikke valgt",
+  "Главы и станции можно менять: нажмите на карандаш вверху.": "Du kan endre kapitler og stasjoner: trykk på blyanten øverst.", "Нажмите на станцию, чтобы изменить её название, ярлык и слова.": "Trykk på en stasjon for å endre navn, etikett og ord.", "Изменить главы и станции": "Rediger kapitler og stasjoner", "Готово": "Ferdig",
+  "Переименовать главу": "Gi kapitlet nytt navn",
+  "Действия с главой": "Kapittelhandlinger", "Переименовать": "Gi nytt navn", "Добавить станцию": "Legg til stasjon", "Добавить главу после": "Legg til kapittel etter", "Переместить выше": "Flytt opp", "Переместить ниже": "Flytt ned", "Удалить главу": "Slett kapittel", "Точно? Глава и её станции удалятся": "Sikker? Kapittelet og stasjonene slettes", "Новая глава": "Nytt kapittel", "Ярлык станции": "Stasjonsetikett", "Ярлык": "Etikett", "+ Свой ярлык…": "+ Egen etikett…", "Название ярлыка": "Etikettnavn", "В станции пока нет слов.": "Ingen ord i denne stasjonen ennå.", "Удалить станцию": "Slett stasjon", "Точно? Станция и её слова удалятся": "Sikker? Stasjonen og ordene slettes", "Это единственная станция — её нельзя удалить.": "Dette er den eneste stasjonen — den kan ikke slettes.", "Добавьте слова, чтобы начать": "Legg til ord for å starte", "Впишите название ярлыка.": "Skriv inn et etikettnavn.",
   "Произнести": "Uttal",
   "Начать": "Start", "Новое слово": "Nytt ord", "Изменить слово": "Rediger ord", "Заполните оба поля.": "Fyll ut begge feltene.", "В станции должно остаться хотя бы одно слово.": "En stasjon må ha minst ett ord.", "Сначала пройдите предыдущую станцию": "Fullfør forrige stasjon først", "Несколько вариантов — через точку с запятой, например": "Flere varianter — skill med semikolon, f.eks.",
   "Тренировка": "Trening", "Как это работает": "Slik fungerer det", "Настройки": "Innstillinger", "Закрыть": "Lukk", "Выйти": "Avslutt",
@@ -1968,7 +2104,7 @@ const NO = {
   "Ошибся больше одного раза": "Feil mer enn én gang", "Всего встретилось слов": "Ord sett totalt",
   "с первого раза": "første forsøk", "1 ошибка": "1 feil", "2+ ошибки": "2+ feil", "всего слов": "ord sett",
   "Русский": "Russisk", "Английский": "Engelsk", "Норвежский": "Norsk", "Японский": "Japansk",
-  "Экзамен": "Eksamen", "текущая": "nåværende", "Добавить язык": "Legg til språk", "стартовый курс с базовыми словами для выбранной пары языков": "et startkurs med grunnleggende ord for valgt språkpar", "уже добавлен": "allerede lagt til", "Добавится стартовый курс с базовыми словами. Его можно дополнить в редакторе или создать свой словарь.": "Et startkurs med grunnleggende ord legges til. Du kan utvide det i redigeringen eller lage din egen ordbok.", "пройдена": "fullført", "Экзамен не сдан": "Eksamen ikke bestått", "Слова с ошибками вернутся в повторении": "Ord med feil kommer tilbake i repetisjonen", "закрыта": "låst", "Сдать": "Ta", "Следующая": "Neste", "Закрыта": "Låst",
+  "Экзамен": "Eksamen", "текущая": "nåværende", "Добавить язык": "Legg til språk", "стартовый курс с базовыми словами для выбранной пары языков": "et startkurs med grunnleggende ord for valgt språkpar", "уже добавлен": "allerede lagt til", "Добавится стартовый курс с базовыми словами. Его можно дополнять прямо на карте или создать свой словарь.": "Et startkurs med grunnleggende ord legges til. Du kan utvide det direkte på kartet eller lage din egen ordbok.", "пройдена": "fullført", "Экзамен не сдан": "Eksamen ikke bestått", "Слова с ошибками вернутся в повторении": "Ord med feil kommer tilbake i repetisjonen", "закрыта": "låst", "Сдать": "Ta", "Следующая": "Neste", "Закрыта": "Låst",
   "Основа": "Grunnlag", "Каждый день": "Hverdag", "Люди и вещи": "Folk og ting", "Числа": "Tall",
   "Местоимения": "Pronomen", "Вопросы": "Spørsmål", "Глаголы": "Verb", "Глаголы · 2": "Verb · 2",
   "Прилагательные": "Adjektiv", "Наречия": "Adverb", "Существительные": "Substantiv", "Существительные · 2": "Substantiv · 2",
@@ -1987,12 +2123,12 @@ const NO = {
   "Красные": "Røde", "Жёлтые": "Gule", "Зелёные": "Grønne", "Новые": "Nye", "Нет подходящих слов": "Ingen passende ord",
   "ошибок:": "feil:", "Слов с ошибкой": "Ord med feil", "перевод": "oversettelse", "Перевод": "Oversettelse",
   "Проверить": "Sjekk", "Дальше": "Neste", "Показать перевод": "Vis oversettelse", "Не знаю": "Kan ikke", "Знаю": "Kan",
-  "Не знал": "Kunne ikke", "Знал": "Kunne", "Карточки": "Kort", "Ввод": "Skriving", "Слушать": "Lytt", "Стартовый курс: база и фразы, глаголы, прилагательные, наречия, существительные, числа": "Startkurs: grunnlag og fraser, verb, adjektiv, adverb, substantiv, tall", "База": "Grunnlag", "Главные глаголы": "Viktige verb", "Внешность": "Utseende", "Цвета": "Farger", "Оценки и чувства": "Egenskaper og følelser", "Время": "Tid", "Как часто и насколько": "Hvor ofte og hvor mye", "Дом": "Hjem", "Город": "By", "Еда": "Mat", "Стартовый курс: местоимения, вопросы, фразы, главные глаголы, существительные и числа": "Startkurs: pronomen, spørsmål, fraser, viktige verb, substantiv og tall", "Первые шаги": "Første steg", "Фразы": "Fraser", "Фразовые глаголы": "Partikkelverb", "Семья и люди": "Familie og folk", "Дом и город": "Hjem og by", "Еда и время": "Mat og tid", "фразы": "fraser", "фразовые глаголы": "partikkelverb", "Слово": "Ord", "Перевод": "Oversettelse", "Новый словарь": "Ny ordbok", "Загрузить словарь": "Last opp ordbok", "CSV-файл (Excel, Google Таблицы) — станет новым словарём": "en CSV-fil (Excel, Google Regneark) blir en ny ordbok", "Выберите словарь": "Velg ordbok", "добавлен": "lagt til", "Добавить словарь": "Legg til ordbok", "выберите языки и готовый словарь: стартовый курс, NGSL-1500 и другие": "velg språk og en ferdig ordbok: startkurs, NGSL-1500 og flere", "На следующем шаге выберите готовый словарь для этой пары.": "I neste steg velger du en ferdig ordbok for dette paret.", "Можно добавить несколько словарей — у каждого свой прогресс.": "Du kan legge til flere ordbøker — hver har sin egen fremdrift.", "Пока нет ни одного словаря — добавьте первый.": "Ingen ordbøker ennå — legg til den første.", "Стартовый курс: самые нужные слова — местоимения, вопросы, главные глаголы, числа": "Startkurs: de mest nødvendige ordene — pronomen, spørsmål, viktige verb, tall", "Самые частотные слова английского языка по списку NGSL": "De vanligste engelske ordene fra NGSL-listen", "Главная": "Hjem", "+ Добавить": "+ Legg til", "также": "også", "Добавить": "Legg til", "Добавить языковую пару": "Legg til et språkpar", "стартовый курс ~150 слов: ещё один язык или другой родной": "startkurs ~150 ord: et nytt språk eller et annet morsmål", "Создать свой словарь": "Lag din egen ordbok", "пустой словарь: главы, станции и слова — вручную или из CSV": "en tom ordbok: kapitler, stasjoner og ord — for hånd eller fra CSV", "Свои словари": "Dine ordbøker", "Убрать пару": "Fjern paret", "Убрать пару из списка? Прогресс сохранится": "Fjerne paret fra listen? Fremdriften beholdes", "Добавить пару": "Legg til par", "Список словарей при запуске": "Ordbokliste ved oppstart", "при открытии приложения сначала показывается список словарей": "appen åpner med ordboklisten", "Открыть все уровни": "Lås opp alle nivåer", "все станции и главы доступны сразу, в любом порядке": "alle stasjoner og kapitler er tilgjengelige med en gang, i hvilken som helst rekkefølge", "Сменить направление": "Bytt retning", "Голос": "Stemme", "Прослушать": "Prøv", "Авто — голос по умолчанию": "Auto — standardstemme", "Нет голосов для этого языка на устройстве": "Ingen stemmer for dette språket på enheten", "Повторить": "Spill igjen", "слово звучит вслух, «Знаю / Не знаю» — для иероглифов и произношения": "ordet leses høyt, «Kan / Kan ikke» — for tegn og uttale", "Нет голоса для этого языка на устройстве — показываю слово.": "Ingen stemme for dette språket på enheten — viser ordet i stedet.",
+  "Не знал": "Kunne ikke", "Знал": "Kunne", "Карточки": "Kort", "Ввод": "Skriving", "Слушать": "Lytt", "Стартовый курс: база и фразы, глаголы, прилагательные, наречия, существительные, числа": "Startkurs: grunnlag og fraser, verb, adjektiv, adverb, substantiv, tall", "База": "Grunnlag", "Главные глаголы": "Viktige verb", "Внешность": "Utseende", "Цвета": "Farger", "Оценки и чувства": "Egenskaper og følelser", "Время": "Tid", "Как часто и насколько": "Hvor ofte og hvor mye", "Дом": "Hjem", "Город": "By", "Еда": "Mat", "Стартовый курс: местоимения, вопросы, фразы, главные глаголы, существительные и числа": "Startkurs: pronomen, spørsmål, fraser, viktige verb, substantiv og tall", "Первые шаги": "Første steg", "Фразы": "Fraser", "Фразовые глаголы": "Partikkelverb", "Семья и люди": "Familie og folk", "Дом и город": "Hjem og by", "Еда и время": "Mat og tid", "фразы": "fraser", "фразовые глаголы": "partikkelverb", "Слово": "Ord", "Перевод": "Oversettelse", "Новый словарь": "Ny ordbok", "Загрузить словарь": "Last opp ordbok", "CSV-файл (Excel, Google Таблицы) — станет новым словарём": "en CSV-fil (Excel, Google Regneark) blir en ny ordbok", "Выберите словарь": "Velg ordbok", "добавлен": "lagt til", "Добавить словарь": "Legg til ordbok", "выберите языки и готовый словарь: стартовый курс, NGSL-1500 и другие": "velg språk og en ferdig ordbok: startkurs, NGSL-1500 og flere", "На следующем шаге выберите готовый словарь для этой пары.": "I neste steg velger du en ferdig ordbok for dette paret.", "Можно добавить несколько словарей — у каждого свой прогресс.": "Du kan legge til flere ordbøker — hver har sin egen fremdrift.", "Пока нет ни одного словаря — добавьте первый.": "Ingen ordbøker ennå — legg til den første.", "Стартовый курс: самые нужные слова — местоимения, вопросы, главные глаголы, числа": "Startkurs: de mest nødvendige ordene — pronomen, spørsmål, viktige verb, tall", "Самые частотные слова английского языка по списку NGSL": "De vanligste engelske ordene fra NGSL-listen", "Главная": "Hjem", "+ Добавить": "+ Legg til", "также": "også", "Добавить": "Legg til", "Добавить языковую пару": "Legg til et språkpar", "стартовый курс ~150 слов: ещё один язык или другой родной": "startkurs ~150 ord: et nytt språk eller et annet morsmål", "Создать свой словарь": "Lag din egen ordbok", "пустой словарь: главы, станции и слова добавляются прямо на карте": "en tom ordbok: kapitler, stasjoner og ord — for hånd eller fra CSV", "Свои словари": "Dine ordbøker", "Убрать пару": "Fjern paret", "Убрать пару из списка? Прогресс сохранится": "Fjerne paret fra listen? Fremdriften beholdes", "Добавить пару": "Legg til par", "Список словарей при запуске": "Ordbokliste ved oppstart", "при открытии приложения сначала показывается список словарей": "appen åpner med ordboklisten", "Открыть все уровни": "Lås opp alle nivåer", "все станции и главы доступны сразу, в любом порядке": "alle stasjoner og kapitler er tilgjengelige med en gang, i hvilken som helst rekkefølge", "Сменить направление": "Bytt retning", "Голос": "Stemme", "Прослушать": "Prøv", "Авто — голос по умолчанию": "Auto — standardstemme", "Нет голосов для этого языка на устройстве": "Ingen stemmer for dette språket på enheten", "Повторить": "Spill igjen", "слово звучит вслух, «Знаю / Не знаю» — для иероглифов и произношения": "ordet leses høyt, «Kan / Kan ikke» — for tegn og uttale", "Нет голоса для этого языка на устройстве — показываю слово.": "Ingen stemme for dette språket på enheten — viser ordet i stedet.",
   "Тренировка завершена": "Trening fullført", "Экзамен сдан": "Eksamen bestått", "Станция пройдена": "Stasjon fullført", "Ещё не пройдено": "Ikke bestått ennå",
   "Без ошибок будет 3 звезды": "Uten feil = 3 stjerner", "Все слова без ошибок": "Alle ord uten feil",
   "Нужно хотя бы 80%, чтобы открыть следующую станцию": "Du trenger minst 80 % for å åpne neste stasjon",
   "К карте": "Til kartet", "Дальше по линии": "Fortsett", "Ещё тренировка": "Tren igjen", "Пройти ещё раз": "Spill igjen", "Попробовать снова": "Prøv igjen",
-  "Повторение": "Repetisjon", "подряд без ошибок": "på rad", "стало зелёным": "ble grønt",
+  "Повторение": "Repetisjon", "подряд без ошибок": "på rad", "стало зелёным": "ble grønt", "стало жёлтым": "ble gult",
   "Язык интерфейса": "Grensesnittspråk", "Авто — как родной язык": "Auto — samme som morsmål",
   "Языки": "Språk", "Родной": "Morsmål", "Учу": "Lærer", "Не выбраны": "Ikke valgt", "Сменить": "Bytt", "Словарь": "Ordbok",
   "Смена словаря закроет текущий урок.": "Bytte av ordbok avslutter leksjonen.",
@@ -2001,7 +2137,7 @@ const NO = {
   "Направление перевода": "Retning", "показ на родном, ответ на изучаемом": "vises på morsmål, svar på målspråk",
   "показ на изучаемом, ответ на родном": "vises på målspråk, svar på morsmål",
   "Отмывание кармы": "Rense karma", "Жёлтое слово": "Gult ord", "Красное слово": "Rødt ord",
-  "правильных ответов подряд, чтобы стало зелёным": "riktige svar på rad for å bli grønt", "Меньше": "Færre", "Больше": "Flere",
+  "правильных ответов подряд, чтобы стало зелёным": "riktige svar på rad for å bli grønt", "правильных ответов подряд, чтобы стало жёлтым": "riktige svar på rad for å bli gult", "Меньше": "Færre", "Больше": "Flere",
   "Добавлять жёлтые в упражнения": "Legg gule ord i leksjoner", "Добавлять красные в упражнения": "Legg røde ord i leksjoner",
   "жёлтые слова подмешиваются в уроки текущей главы": "gule ord blandes inn i leksjonene i nåværende kapittel",
   "красные слова подмешиваются в уроки текущей главы": "røde ord blandes inn i leksjonene i nåværende kapittel",
@@ -2036,14 +2172,17 @@ const NO = {
 };
 const NO_LOWER = { "глаголы": "verb", "прилагательные": "adjektiv", "существительные": "substantiv", "наречия": "adverb", "местоимения и вопросы": "pronomen og spørsmål", "числа": "tall", "все категории": "alle kategorier" };
 const NO_PATTERNS = [
+  [/^Как у станции — (.+)$/, (m, a) => `Som stasjonen — ${tx(a)}`],
   [/^(\d+) слов$/, "$1 ord"],
   [/^(\d+) слов · глав (\d+) · пройдено станций (\d+)\/(\d+)$/, "$1 ord · $2 kapitler · $3/$4 stasjoner fullført"],
   [/^Глава (\d+) · (.+)$/, (m, a, b) => `Kapittel ${a} · ${tx(b)}`],
   [/^Нужно хотя бы (\d+)% слов без ошибки$/, "Du trenger minst $1 % av ordene uten feil"],
+  [/^(d+) ошиб(ка|ки|ок)$/, "$1 feil"], [/^(d+) опечат(ка|ки|ок)$/, (m, n) => `${n} ${n === "1" ? "skrivefeil" : "skrivefeil"}`],
   [/^Глава (\d+)$/, "Kapittel $1"],
   [/^(\d+) сл\.$/, "$1 ord"], [/^(\d+) ст\. · (\d+) сл\.$/, "$1 st. · $2 ord"],
   [/^повторение · (\d+)\/(\d+)$/, "repetisjon · $1/$2"],
   [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало зелёным$/, "Repetisjonsord: svar riktig $1 ganger på rad for å gjøre det grønt"],
+  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало жёлтым$/, "Repetisjonsord: svar riktig $1 ganger på rad for å gjøre det gult"],
   [/^Начать · (\d+) слов$/, "Start · $1 ord"],
   [/^Тренировка · (.+)$/, (m, a) => `Trening · ${tx(a)}`],
   [/^Шаг (\d) из 2$/, "Steg $1 av 2"],
@@ -2110,7 +2249,7 @@ function helpNO(dot) {
       <p>Hver leksjon i nåværende kapittel blander inn opptil ${REVIEW_MAX} ord som skal renses, røde først.
       Hvilke — gule, røde eller ingen — velges i Innstillinger (nå: ${reviewNow}).
       Over et slikt ord står «repetisjon · 2/${saved.redeemYellow}».
-      Et gult ord blir grønt etter ${saved.redeemYellow} riktige svar på rad, et rødt etter ${saved.redeemRed}.
+      Et rødt ord blir gult etter ${saved.redeemRed} riktige svar på rad, og et gult blir grønt etter ${saved.redeemYellow}. To ekte feil på et gult ord gjør det rødt igjen.
       En feil nullstiller rekken. Tallene kan endres i Innstillinger.</p>
 
       <h3>Kapitler og stasjoner</h3>
@@ -2132,15 +2271,15 @@ function helpNO(dot) {
       (~150 ord: pronomen, spørsmål, viktige verb, adjektiv, adverb, substantiv og tall). Grensesnittet følger morsmålet;
       du kan endre det i Innstillinger → Grensesnittspråk. Tall kan også skrives med siffer: «sju» = 7.</p>
 
-      <h3>Egne etiketter</h3>
-      <p>I redigeringen har kategorilisten for en stasjon «＋ Egen etikett…» — for eksempel «Fraser» eller «Ordtak».
-      Etiketten vises da i trening ved siden av verb og substantiv. I CSV opprettes en ny kategori automatisk fra navnet.</p>
+      <h3>Etiketter</h3>
+      <p>Hver stasjon har en etikett («Verb», «Fraser» eller din egen) — velg den på stasjonssiden, der finnes også «+ Egen etikett…».
+      Et enkelt ord kan få sin egen etikett på ordsiden. Treningsfilteret bruker etikettene. I CSV opprettes en ny kategori automatisk fra navnet.</p>
 
-      <h3>Ordbøker og adminmodus</h3>
-      <p>Velg ordbok i Innstillinger: listen «Ordbok» eller knappen «Alle ordbøker». Med flere ordbøker vises listen ved oppstart
-      (kan slås av i Innstillinger). Slå på «Adminmodus» i Innstillinger for å lage egne ordbøker og redigere alle:
-      kapitler, stasjoner med kategori og ord, rekkefølge med piler, sletting med andre trykk. Endringer i en innebygd ordbok
-      lagres som din versjon og kan tilbakestilles. Dine ordbøker ligger i denne nettleseren — bruk CSV-eksport og -import for å flytte dem.</p>
+      <h3>Ordbøker, kapitler og stasjoner</h3>
+      <p>Alt redigeres direkte på kartet. Nederst i et åpent kapittel: «+ Stasjon», «Gi kapitlet nytt navn» og «Slett kapittel»; helt nederst på kartet: «+ Kapittel».
+      På stasjonssiden kan du gi den nytt navn (trykk på navnet), bytte etikett og legge til, endre eller slette ord. Sletting krever et ekstra trykk.
+      Lag din egen ordbok med «+ Legg til» → «Lag din egen ordbok»; gi den nytt navn i ordboklisten.
+      Endringer i startkurset lagres som din versjon, som kan tilbakestilles i Innstillinger. Ordbøkene ligger i denne nettleseren — bruk CSV-eksport og -import for å flytte dem.</p>
 
       <h3>Modusen «Kort»</h3>
       <p>For mobilen på farten: ingen skriving. Slå den på i Innstillinger eller med knappen ved fremdriftslinjen i en leksjon.
@@ -2162,6 +2301,10 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Главы, станции и слова вы добавите сами — прямо на карте.": "章・駅・単語は地図の上で自分で追加します。", "Название": "名前", "Создать": "作成", "Сменить языковую пару": "言語ペアを変更", "Языки не указаны": "言語が未設定",
+  "Главы и станции можно менять: нажмите на карандаш вверху.": "章と駅は変更できます：上の鉛筆をタップしてください。", "Нажмите на станцию, чтобы изменить её название, ярлык и слова.": "駅をタップすると名前・ラベル・単語を変更できます。", "Изменить главы и станции": "章と駅を編集", "Готово": "完了",
+  "Переименовать главу": "章の名前を変更",
+  "Действия с главой": "章の操作", "Переименовать": "名前を変更", "Добавить станцию": "駅を追加", "Добавить главу после": "後ろに章を追加", "Переместить выше": "上へ移動", "Переместить ниже": "下へ移動", "Удалить главу": "章を削除", "Точно? Глава и её станции удалятся": "本当に？章とその駅が削除されます", "Новая глава": "新しい章", "Ярлык станции": "駅のラベル", "Ярлык": "ラベル", "+ Свой ярлык…": "+ 自分のラベル…", "Название ярлыка": "ラベル名", "В станции пока нет слов.": "この駅にはまだ単語がありません。", "Удалить станцию": "駅を削除", "Точно? Станция и её слова удалятся": "本当に？駅とその単語が削除されます", "Это единственная станция — её нельзя удалить.": "唯一の駅なので削除できません。", "Добавьте слова, чтобы начать": "単語を追加すると始められます", "Впишите название ярлыка.": "ラベル名を入力してください。",
   "Произнести": "発音する",
   "Начать": "始める", "Новое слово": "新しい単語", "Изменить слово": "単語を編集", "Заполните оба поля.": "両方の欄を入力してください。", "В станции должно остаться хотя бы одно слово.": "駅には少なくとも1語必要です。", "Сначала пройдите предыдущую станцию": "先に前の駅を終えてください", "Несколько вариантов — через точку с запятой, например": "複数の訳はセミコロンで区切ります。例：",
   "Тренировка": "トレーニング", "Как это работает": "使い方", "Настройки": "設定", "Закрыть": "閉じる", "Выйти": "終了",
@@ -2170,7 +2313,7 @@ const JA = {
   "Ошибся больше одного раза": "2回以上間違えた", "Всего встретилось слов": "出会った単語の合計",
   "с первого раза": "一発正解", "1 ошибка": "ミス1回", "2+ ошибки": "ミス2回以上", "всего слов": "単語数",
   "Русский": "ロシア語", "Английский": "英語", "Норвежский": "ノルウェー語", "Японский": "日本語",
-  "Экзамен": "試験", "текущая": "学習中", "Добавить язык": "言語を追加", "стартовый курс с базовыми словами для выбранной пары языков": "選んだ言語ペアの基本単語のスターターコース", "уже добавлен": "追加済み", "Добавится стартовый курс с базовыми словами. Его можно дополнить в редакторе или создать свой словарь.": "基本単語のスターターコースが追加されます。エディターで単語を足したり、自分の辞書を作ったりできます。", "пройдена": "クリア", "Экзамен не сдан": "試験不合格", "Слова с ошибками вернутся в повторении": "間違えた単語は復習で出てきます", "закрыта": "ロック中", "Сдать": "受ける", "Следующая": "次へ", "Закрыта": "ロック",
+  "Экзамен": "試験", "текущая": "学習中", "Добавить язык": "言語を追加", "стартовый курс с базовыми словами для выбранной пары языков": "選んだ言語ペアの基本単語のスターターコース", "уже добавлен": "追加済み", "Добавится стартовый курс с базовыми словами. Его можно дополнять прямо на карте или создать свой словарь.": "基本単語のスターターコースが追加されます。地図の上で単語を足したり、自分の辞書を作ったりできます。", "пройдена": "クリア", "Экзамен не сдан": "試験不合格", "Слова с ошибками вернутся в повторении": "間違えた単語は復習で出てきます", "закрыта": "ロック中", "Сдать": "受ける", "Следующая": "次へ", "Закрыта": "ロック",
   "Основа": "基本", "Каждый день": "毎日", "Люди и вещи": "人と物", "Числа": "数字",
   "Местоимения": "代名詞", "Вопросы": "疑問詞", "Глаголы": "動詞", "Глаголы · 2": "動詞 · 2",
   "Прилагательные": "形容詞", "Наречия": "副詞", "Существительные": "名詞", "Существительные · 2": "名詞 · 2",
@@ -2189,12 +2332,12 @@ const JA = {
   "Красные": "赤", "Жёлтые": "黄", "Зелёные": "緑", "Новые": "新規", "Нет подходящих слов": "該当する単語がありません",
   "ошибок:": "ミス:", "Слов с ошибкой": "間違えた単語", "перевод": "訳", "Перевод": "訳",
   "Проверить": "確認", "Дальше": "次へ", "Показать перевод": "訳を見る", "Не знаю": "わからない", "Знаю": "わかる",
-  "Не знал": "わからなかった", "Знал": "わかった", "Карточки": "カード", "Ввод": "入力", "Слушать": "聞く", "Стартовый курс: база и фразы, глаголы, прилагательные, наречия, существительные, числа": "スターターコース：基本とフレーズ、動詞、形容詞、副詞、名詞、数字", "База": "基本", "Главные глаголы": "基本動詞", "Внешность": "見た目", "Цвета": "色", "Оценки и чувства": "評価と気持ち", "Время": "時間", "Как часто и насколько": "頻度と程度", "Дом": "家", "Город": "街", "Еда": "食べ物", "Стартовый курс: местоимения, вопросы, фразы, главные глаголы, существительные и числа": "スターターコース：代名詞、疑問詞、フレーズ、基本動詞、名詞、数字", "Первые шаги": "はじめの一歩", "Фразы": "フレーズ", "Фразовые глаголы": "句動詞", "Семья и люди": "家族と人", "Дом и город": "家と街", "Еда и время": "食べ物と時間", "фразы": "フレーズ", "фразовые глаголы": "句動詞", "Слово": "単語", "Перевод": "訳", "Новый словарь": "新しい辞書", "Загрузить словарь": "辞書を読み込む", "CSV-файл (Excel, Google Таблицы) — станет новым словарём": "CSV ファイル（Excel、Google スプレッドシート）が新しい辞書になります", "Выберите словарь": "辞書を選ぶ", "добавлен": "追加済み", "Добавить словарь": "辞書を追加", "выберите языки и готовый словарь: стартовый курс, NGSL-1500 и другие": "言語と既製の辞書を選ぶ：スターターコース、NGSL-1500 など", "На следующем шаге выберите готовый словарь для этой пары.": "次のステップで、このペア用の辞書を選びます。", "Можно добавить несколько словарей — у каждого свой прогресс.": "辞書は複数追加できます。進捗は辞書ごとに保存されます。", "Пока нет ни одного словаря — добавьте первый.": "辞書がまだありません。最初の辞書を追加してください。", "Стартовый курс: самые нужные слова — местоимения, вопросы, главные глаголы, числа": "スターターコース：最も必要な単語 — 代名詞、疑問詞、基本動詞、数字", "Самые частотные слова английского языка по списку NGSL": "NGSL リストによる最頻出の英単語", "Главная": "ホーム", "+ Добавить": "+ 追加", "также": "他に", "Добавить": "追加", "Добавить языковую пару": "言語ペアを追加", "стартовый курс ~150 слов: ещё один язык или другой родной": "スターターコース約150語：別の言語や別の母語で", "Создать свой словарь": "自分の辞書を作る", "пустой словарь: главы, станции и слова — вручную или из CSV": "空の辞書：章・ステーション・単語を手入力または CSV から", "Свои словари": "自作の辞書", "Убрать пару": "ペアを外す", "Убрать пару из списка? Прогресс сохранится": "このペアを一覧から外しますか？進捗は残ります", "Добавить пару": "ペアを追加", "Список словарей при запуске": "起動時に辞書一覧", "при открытии приложения сначала показывается список словарей": "起動すると最初に辞書一覧を表示", "Открыть все уровни": "すべてのレベルを解放", "все станции и главы доступны сразу, в любом порядке": "すべてのステーションと章を最初から好きな順番で学べます", "Сменить направление": "方向を切り替え", "Голос": "音声", "Прослушать": "試聴", "Авто — голос по умолчанию": "自動 — 既定の音声", "Нет голосов для этого языка на устройстве": "この端末にはこの言語の音声がありません", "Повторить": "もう一度聞く", "слово звучит вслух, «Знаю / Не знаю» — для иероглифов и произношения": "単語を読み上げ、「わかる／わからない」— 漢字と発音の練習に", "Нет голоса для этого языка на устройстве — показываю слово.": "この端末にはこの言語の音声がありません。単語を表示します。",
+  "Не знал": "わからなかった", "Знал": "わかった", "Карточки": "カード", "Ввод": "入力", "Слушать": "聞く", "Стартовый курс: база и фразы, глаголы, прилагательные, наречия, существительные, числа": "スターターコース：基本とフレーズ、動詞、形容詞、副詞、名詞、数字", "База": "基本", "Главные глаголы": "基本動詞", "Внешность": "見た目", "Цвета": "色", "Оценки и чувства": "評価と気持ち", "Время": "時間", "Как часто и насколько": "頻度と程度", "Дом": "家", "Город": "街", "Еда": "食べ物", "Стартовый курс: местоимения, вопросы, фразы, главные глаголы, существительные и числа": "スターターコース：代名詞、疑問詞、フレーズ、基本動詞、名詞、数字", "Первые шаги": "はじめの一歩", "Фразы": "フレーズ", "Фразовые глаголы": "句動詞", "Семья и люди": "家族と人", "Дом и город": "家と街", "Еда и время": "食べ物と時間", "фразы": "フレーズ", "фразовые глаголы": "句動詞", "Слово": "単語", "Перевод": "訳", "Новый словарь": "新しい辞書", "Загрузить словарь": "辞書を読み込む", "CSV-файл (Excel, Google Таблицы) — станет новым словарём": "CSV ファイル（Excel、Google スプレッドシート）が新しい辞書になります", "Выберите словарь": "辞書を選ぶ", "добавлен": "追加済み", "Добавить словарь": "辞書を追加", "выберите языки и готовый словарь: стартовый курс, NGSL-1500 и другие": "言語と既製の辞書を選ぶ：スターターコース、NGSL-1500 など", "На следующем шаге выберите готовый словарь для этой пары.": "次のステップで、このペア用の辞書を選びます。", "Можно добавить несколько словарей — у каждого свой прогресс.": "辞書は複数追加できます。進捗は辞書ごとに保存されます。", "Пока нет ни одного словаря — добавьте первый.": "辞書がまだありません。最初の辞書を追加してください。", "Стартовый курс: самые нужные слова — местоимения, вопросы, главные глаголы, числа": "スターターコース：最も必要な単語 — 代名詞、疑問詞、基本動詞、数字", "Самые частотные слова английского языка по списку NGSL": "NGSL リストによる最頻出の英単語", "Главная": "ホーム", "+ Добавить": "+ 追加", "также": "他に", "Добавить": "追加", "Добавить языковую пару": "言語ペアを追加", "стартовый курс ~150 слов: ещё один язык или другой родной": "スターターコース約150語：別の言語や別の母語で", "Создать свой словарь": "自分の辞書を作る", "пустой словарь: главы, станции и слова добавляются прямо на карте": "空の辞書：章・ステーション・単語を手入力または CSV から", "Свои словари": "自作の辞書", "Убрать пару": "ペアを外す", "Убрать пару из списка? Прогресс сохранится": "このペアを一覧から外しますか？進捗は残ります", "Добавить пару": "ペアを追加", "Список словарей при запуске": "起動時に辞書一覧", "при открытии приложения сначала показывается список словарей": "起動すると最初に辞書一覧を表示", "Открыть все уровни": "すべてのレベルを解放", "все станции и главы доступны сразу, в любом порядке": "すべてのステーションと章を最初から好きな順番で学べます", "Сменить направление": "方向を切り替え", "Голос": "音声", "Прослушать": "試聴", "Авто — голос по умолчанию": "自動 — 既定の音声", "Нет голосов для этого языка на устройстве": "この端末にはこの言語の音声がありません", "Повторить": "もう一度聞く", "слово звучит вслух, «Знаю / Не знаю» — для иероглифов и произношения": "単語を読み上げ、「わかる／わからない」— 漢字と発音の練習に", "Нет голоса для этого языка на устройстве — показываю слово.": "この端末にはこの言語の音声がありません。単語を表示します。",
   "Тренировка завершена": "トレーニング完了", "Экзамен сдан": "試験合格", "Станция пройдена": "ステーションクリア", "Ещё не пройдено": "まだクリアしていません",
   "Без ошибок будет 3 звезды": "ミスなしで星3つ", "Все слова без ошибок": "全問ミスなし",
   "Нужно хотя бы 80%, чтобы открыть следующую станцию": "次のステーションを開くには80%以上が必要です",
   "К карте": "マップへ", "Дальше по линии": "先へ進む", "Ещё тренировка": "もう一度トレーニング", "Пройти ещё раз": "もう一度", "Попробовать снова": "再挑戦",
-  "Повторение": "復習", "подряд без ошибок": "連続正解", "стало зелёным": "緑になった",
+  "Повторение": "復習", "подряд без ошибок": "連続正解", "стало зелёным": "緑になった", "стало жёлтым": "黄色になった",
   "Язык интерфейса": "表示言語", "Авто — как родной язык": "自動 — 母語と同じ",
   "Языки": "言語", "Родной": "母語", "Учу": "学習中", "Не выбраны": "未選択", "Сменить": "変更", "Словарь": "辞書",
   "Смена словаря закроет текущий урок.": "辞書を変えると現在のレッスンは終了します。",
@@ -2203,7 +2346,7 @@ const JA = {
   "Направление перевода": "出題の方向", "показ на родном, ответ на изучаемом": "母語で表示、学習言語で回答",
   "показ на изучаемом, ответ на родном": "学習言語で表示、母語で回答",
   "Отмывание кармы": "カルマの浄化", "Жёлтое слово": "黄色の単語", "Красное слово": "赤の単語",
-  "правильных ответов подряд, чтобы стало зелёным": "緑になるまでの連続正解数", "Меньше": "減らす", "Больше": "増やす",
+  "правильных ответов подряд, чтобы стало зелёным": "緑になるまでの連続正解数", "правильных ответов подряд, чтобы стало жёлтым": "黄色になるまでの連続正解数", "Меньше": "減らす", "Больше": "増やす",
   "Добавлять жёлтые в упражнения": "黄色の単語をレッスンに混ぜる", "Добавлять красные в упражнения": "赤の単語をレッスンに混ぜる",
   "жёлтые слова подмешиваются в уроки текущей главы": "黄色の単語が現在の章のレッスンに混ざります",
   "красные слова подмешиваются в уроки текущей главы": "赤の単語が現在の章のレッスンに混ざります",
@@ -2238,14 +2381,17 @@ const JA = {
 };
 const JA_LOWER = { "глаголы": "動詞", "прилагательные": "形容詞", "существительные": "名詞", "наречия": "副詞", "местоимения и вопросы": "代名詞と疑問詞", "числа": "数字", "все категории": "全カテゴリー" };
 const JA_PATTERNS = [
+  [/^Как у станции — (.+)$/, (m, a) => `駅と同じ — ${tx(a)}`],
   [/^(\d+) слов$/, "$1語"],
   [/^(\d+) слов · глав (\d+) · пройдено станций (\d+)\/(\d+)$/, "$1語 · $2章 · クリア $3/$4"],
   [/^Глава (\d+) · (.+)$/, (m, a, b) => `第${a}章 · ${tx(b)}`],
   [/^Нужно хотя бы (\d+)% слов без ошибки$/, "ミスなしの単語が$1%以上必要です"],
+  [/^(d+) ошиб(ка|ки|ок)$/, "ミス$1回"], [/^(d+) опечат(ка|ки|ок)$/, "タイプミス$1回"],
   [/^Глава (\d+)$/, "第$1章"],
   [/^(\d+) сл\.$/, "$1語"], [/^(\d+) ст\. · (\d+) сл\.$/, "$1駅 · $2語"],
   [/^повторение · (\d+)\/(\d+)$/, "復習 · $1/$2"],
   [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало зелёным$/, "復習中の単語：$1回連続で正解すると緑になります"],
+  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало жёлтым$/, "復習中の単語：$1回連続で正解すると黄色になります"],
   [/^Начать · (\d+) слов$/, "開始 · $1語"],
   [/^Тренировка · (.+)$/, (m, a) => `トレーニング · ${tx(a)}`],
   [/^Шаг (\d) из 2$/, "ステップ $1/2"],
@@ -2312,7 +2458,7 @@ function helpJA(dot) {
       <p>現在の章のレッスンには、浄化する単語が最大${REVIEW_MAX}語混ざります（赤が先）。
       黄・赤・なしのどれを混ぜるかは設定で選べます（現在：${reviewNow}）。
       その単語の上には「復習 · 2/${saved.redeemYellow}」と表示されます。
-      黄色の単語は${saved.redeemYellow}回、赤の単語は${saved.redeemRed}回連続で正解すると緑になります。
+      赤の単語は${saved.redeemRed}回連続で正解すると黄色に、黄色の単語は${saved.redeemYellow}回連続で正解すると緑になります。黄色の単語で本当のミスが2回になると、また赤に戻ります。
       ミスすると連続記録はリセットされます。回数は設定で変更できます。</p>
 
       <h3>章とステーション</h3>
@@ -2334,14 +2480,15 @@ function helpJA(dot) {
       表示言語は母語に合わせられ、設定 → 表示言語 で変更できます。数字は数字でも入力できます（「七」= 7）。
       日本語の単語は、漢字・かな・ローマ字のどれで答えても正解です（私 = わたし = watashi）。</p>
 
-      <h3>自分のラベル</h3>
-      <p>エディターでステーションのカテゴリー一覧から「＋ 自分のラベル…」を選べます（例：「フレーズ」「ことわざ」）。
-      ラベルはトレーニングにも表示されます。CSV では新しいカテゴリー名から自動で作成されます。</p>
+      <h3>ラベル</h3>
+      <p>駅にはラベル（「動詞」「フレーズ」や自分のラベル）があり、駅のページで選べます。「+ 自分のラベル…」もそこにあります。
+      単語ごとのラベルは単語のページで設定できます。トレーニングの絞り込みはラベルで行います。CSV では新しいカテゴリー名から自動で作成されます。</p>
 
-      <h3>辞書と管理者モード</h3>
-      <p>辞書は設定の「辞書」一覧か「すべての辞書」ボタンで選びます。辞書が複数ある場合は起動時に一覧が出ます（設定でオフにできます）。
-      設定で「管理者モード」をオンにすると、辞書の作成と編集ができます：章、カテゴリー付きステーション、単語、矢印で並べ替え、2回押しで削除。
-      内蔵辞書の編集はあなたの版として保存され、元に戻せます。自作の辞書はこのブラウザに保存されます。移すには CSV のエクスポートとインポートを使ってください。</p>
+      <h3>辞書・章・駅</h3>
+      <p>すべて地図の上で直接編集できます。開いた章の下に「+ 駅」「章の名前を変更」「章を削除」、地図のいちばん下に「+ 章」があります。
+      駅のページでは名前の変更（名前をタップ）、ラベルの変更、単語の追加・編集・削除ができます。削除は2回押しです。
+      自分の辞書は「+ 追加」→「自分の辞書を作る」で作成し、辞書一覧で名前を変更できます。
+      スターターコースの編集はあなたの版として保存され、設定で元に戻せます。辞書はこのブラウザに保存されます。移すには CSV のエクスポートとインポートを使ってください。</p>
 
       <h3>「カード」モード</h3>
       <p>外出先のスマホ向け：入力不要です。設定か、レッスンの進捗バー横のボタンで切り替えます。
@@ -2420,7 +2567,7 @@ function openSettings() {
       <div class="toggles">
         ${[["redeemYellow", "y", "Жёлтое слово"], ["redeemRed", "r", "Красное слово"]].map(([k, c, label]) => `
         <div class="stepper-row">
-          <span><b><span class="hdot" style="--k:var(${c === "y" ? "--gold" : "--bad"})"></span>${label}</b><small>правильных ответов подряд, чтобы стало зелёным</small></span>
+          <span><b><span class="hdot" style="--k:var(${c === "y" ? "--gold" : "--bad"})"></span>${label}</b><small>${c === "y" ? "правильных ответов подряд, чтобы стало зелёным" : "правильных ответов подряд, чтобы стало жёлтым"}</small></span>
           <div class="stepper" data-key="${k}">
             <button data-d="-1" aria-label="Меньше">−</button>
             <output aria-live="polite">${saved[k]}</output>
@@ -2469,19 +2616,11 @@ function openSettings() {
       ${saved.customDB?.[saved.lang] && BUILTIN_DB[saved.lang] ? `<button class="btn ghost" id="db-builtin">Вернуть встроенную базу</button>` : ""}
       <div id="db-out" class="db-out" aria-live="polite"></div>
 
-      <h3>Режим админа</h3>
       <div class="toggles">
-        <button class="toggle" role="switch" data-key="admin" aria-checked="${saved.admin}">
-          <span><b>Режим админа</b><small>создание и редактирование словарей: главы, станции, слова</small></span><i></i>
-        </button>
         <button class="toggle" role="switch" data-key="pickOnStart" aria-checked="${saved.pickOnStart}">
           <span><b>Список словарей при запуске</b><small>при открытии приложения сначала показывается список словарей</small></span><i></i>
         </button>
       </div>
-      ${saved.admin ? `<div class="db-actions">
-        <button class="btn ghost" id="adm-edit">Редактировать словарь</button>
-        <button class="btn ghost" id="adm-new">Новый словарь</button>
-      </div>` : ""}
 
       <h3>Прогресс</h3>
       <button class="btn ghost" id="set-reset">Сбросить прогресс и счётчики</button>
@@ -2539,8 +2678,6 @@ function openSettings() {
   };
   sheet.querySelector("#set-dicts").onclick = () => { close(); renderDicts(); };
   sheet.querySelector("#set-ui").onchange = e => { saved.uiLang = e.target.value; store.save(saved); close(); rerenderScreen(); openSettings(); };
-  sheet.querySelector("#adm-edit")?.addEventListener("click", () => { close(); openEditor(saved.lang); });
-  sheet.querySelector("#adm-new")?.addEventListener("click", () => { close(); openEditor(null); });
   const reset = sheet.querySelector("#set-reset");
   reset.onclick = () => {
     if (reset.dataset.confirm) { saved.progress = {}; saved.wordStats = {}; store.save(saved); close(); renderMap(); }
@@ -2577,7 +2714,7 @@ function openHelp() {
       Какие подмешивать — жёлтые, красные или никакие — выбирается в настройках
       (сейчас: ${reviewColors().length ? reviewColors().map(c => c === "y" ? "жёлтые" : "красные").join(" и ") : "не подмешиваются"}).
       Над таким словом написано «повторение · 2/${saved.redeemYellow}».
-      Жёлтое слово станет зелёным после ${saved.redeemYellow}, красное — после ${saved.redeemRed} правильных ответов подряд.
+      Красное слово после ${saved.redeemRed} правильных ответов подряд станет жёлтым, а жёлтое после ${saved.redeemYellow} — зелёным. Если на жёлтом слове снова набрать 2 настоящие ошибки, оно опять станет красным.
       Ошибка обнуляет серию. Эти числа меняются в настройках.</p>
 
       <h3>Главы и станции</h3>
@@ -2600,16 +2737,16 @@ function openHelp() {
       (~150 слов: местоимения, вопросы, главные глаголы, прилагательные, наречия, существительные и числа). Сменить языки — в настройках.
       Числа можно вписывать и цифрами: «семь» = 7.</p>
 
-      <h3>Свои метки</h3>
-      <p>В редакторе у станции в списке категорий есть «＋ Своя метка…» — например «Фразы» или «Афоризмы».
-      Метка появится в тренировке рядом с глаголами и существительными. В CSV новая категория по названию создаётся сама.</p>
+      <h3>Ярлыки</h3>
+      <p>У станции есть ярлык («Глаголы», «Фразы» или свой) — он выбирается на странице станции, там же «+ Свой ярлык…».
+      У отдельного слова можно поставить свой ярлык на странице слова. По ярлыкам работает фильтр в тренировке. В CSV новая категория по названию создаётся сама.</p>
 
-      <h3>Словари и режим админа</h3>
-      <p>Словарь выбирается в настройках: список «Словарь» или кнопка «Все словари». Если словарей больше одного, список открывается при запуске
-      (выключается в настройках). Включите в настройках «Режим админа», чтобы создавать свои словари и редактировать любые:
-      главы, станции с категорией и слова, порядок стрелками, удаление — по второму нажатию. Правки встроенного словаря
-      сохраняются как ваша версия, её можно сбросить кнопкой «Вернуть встроенный вариант». Свои словари хранятся в этом браузере —
-      для переноса используйте экспорт и импорт CSV.</p>
+      <h3>Словари, главы и станции</h3>
+      <p>Всё правится прямо на карте. Внизу открытой главы — «+ Станция», «Переименовать главу» и «Удалить главу», в самом низу карты — «+ Глава».
+      На странице станции можно переименовать её (нажмите на название), сменить ярлык, добавить, изменить и удалить слова.
+      Удаление — по второму нажатию. Свой словарь создаётся через «+ Добавить» → «Создать свой словарь», переименовать его можно в списке словарей.
+      Правки стартового курса сохраняются как ваша версия, её можно сбросить в настройках («Вернуть встроенную базу»).
+      Словари хранятся в этом браузере — для переноса используйте экспорт и импорт CSV.</p>
 
       <h3>Режим «Карточки»</h3>
       <p>Для телефона в дороге: ничего не нужно печатать. Включается в настройках или кнопкой справа от полоски прогресса в уроке.
@@ -2732,7 +2869,7 @@ function renderLesson() {
       </button>
     </div>
     <div class="prompt-area">
-      ${L.review.has(en) ? `<div class="rev ${cat(ws[en])}" title="Слово на повторении: ответьте ${redeemFor(ws[en])} раз подряд без ошибок, чтобы оно стало зелёным">повторение · ${ws[en].s || 0}/${redeemFor(ws[en])}</div>` : ""}
+      ${L.review.has(en) ? `<div class="rev ${cat(ws[en])}" title="Слово на повторении: ответьте ${redeemFor(ws[en])} раз подряд без ошибок, чтобы оно стало ${cat(ws[en]) === "r" ? "жёлтым" : "зелёным"}">повторение · ${ws[en].s || 0}/${redeemFor(ws[en])}</div>` : ""}
       ${cards
         ? `<div class="card-word">${listen
             ? `<button class="play-btn" id="play" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button>
@@ -2771,7 +2908,11 @@ function recordCorrect(en) {
   // в тренировке верный ответ продвигает серию, только если это включено в настройках
   if (L.node.type !== "train" || saved.trainRedeem) {
     w.s = (w.s || 0) + 1; // серия правильных ответов подряд
-    if ((w.m > 0 || w.ty > 0) && !w.g && w.s >= redeemFor(w)) w.g = true; // карма отмыта
+    // карма отмывается ступенями: красное → жёлтое (как после одной ошибки), жёлтое → зелёное
+    if ((w.m > 0 || w.ty > 0) && !w.g && w.s >= redeemFor(w)) {
+      if (w.m >= 2) { w.m = 1; w.ty = 0; w.s = 0; (L.toYellow ||= new Set()).add(en); } // ещё одна грубая ошибка — и снова красное
+      else w.g = true;
+    }
   }
   store.save(saved);
 }
@@ -2902,8 +3043,14 @@ function renderResult() {
   const passed = isExam ? pct >= EXAM_PASS_PCT : !isTrain && levelDone(node);
   if (isExam && passed) prog()[examKey(pack().sections[node.si])] = true;
   store.save(saved);
-  // категория слова в этом уроке: опечатки дают максимум жёлтый
-  const lcat = id => { const m = L.missCount[id] || 0, t = L.typoCount[id] || 0; return m >= 2 ? "r" : (m === 1 || t > 0) ? "y" : "g"; };
+  // цвет слова в итогах: без ошибок в этом уроке — зелёный; с ошибкой — общая карма слова
+  // (слово, уже красное по прошлым урокам, остаётся красным и после одной новой ошибки)
+  const lcat = id => {
+    const m = L.missCount[id] || 0, t = L.typoCount[id] || 0;
+    if (!m && !t) return "g";
+    const own = m >= 2 ? "r" : "y", real = cat(wstats()[id]);
+    return real === "r" ? "r" : own;
+  };
   const mc = node.words.map(([e]) => lcat(wid(e)));
   const lessonCounters = counterRow(
     mc.filter(c => c === "g").length, mc.filter(c => c === "y").length, mc.filter(c => c === "r").length, node.words.length, true);
@@ -2912,7 +3059,7 @@ function renderResult() {
       <div class="wordlist">
         <div class="wl-head"><span>Повторение</span><span>подряд без ошибок</span></div>
         ${L.reviewWords.map(([e, ru]) => { const w = ws[wid(e)], c = cat(w);
-          return `<div><span class="cnt ${c}" data-notr>${e.replace(/\|/g, ", ")}</span><span>${c === "g" ? "стало зелёным" : `${w.s || 0}/${redeemFor(w)}`}</span></div>`; }).join("")}
+          return `<div><span class="cnt ${c}" data-notr>${e.replace(/\|/g, ", ")}</span><span>${c === "g" ? "стало зелёным" : L.toYellow && L.toYellow.has(wid(e)) ? "стало жёлтым" : `${w.s || 0}/${redeemFor(w)}`}</span></div>`; }).join("")}
       </div>` : "";
   app.innerHTML = `
     ${headerBar()}
