@@ -342,6 +342,38 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .add-opt small { font-size: 13px; color: var(--muted); line-height: 1.35; }
 .add-chev { width: 20px; height: 20px; flex: none; fill: var(--muted); }
 .add-msg { margin-top: 12px; }
+/* окно станции: список слов и правка слова */
+.st-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-head small { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.st-head h2 { overflow-wrap: anywhere; }
+.sheet ul.st-words { margin-top: 14px; gap: 0; border: 1px solid var(--rule); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.sheet ul.st-words li { display: block; }
+.sheet ul.st-words li + li { border-top: 1px solid var(--rule); }
+.st-word { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; text-align: left; cursor: pointer;
+  background: transparent; border: 0; color: var(--fg); font: inherit; }
+.st-word:hover { background: color-mix(in srgb, var(--l2) 7%, transparent); }
+.st-word:focus-visible { outline: 2px solid var(--l2); outline-offset: -2px; }
+.st-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--k); flex: none; }
+.st-dot.new { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.st-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.st-txt b { font: 500 16px var(--display); overflow-wrap: anywhere; }
+.st-txt small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.st-pen { width: 16px; height: 16px; flex: none; fill: var(--muted); opacity: .6; }
+.st-word:hover .st-pen { opacity: 1; fill: var(--l2); }
+.st-add { width: 100%; margin-top: 8px; }
+.st-foot { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom, 0px)); margin: 8px -20px calc(-24px - env(safe-area-inset-bottom, 0px));
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--rule); }
+.st-card { --c: var(--l2); }
+.sheet.shown .st-card { animation: none; } /* переход список ↔ правка — без повторной анимации */
+.btn.st-go { width: 100%; }
+.st-back svg { transform: rotate(180deg); }
+.sheet h2.st-edit-title { flex: 1; font-size: 18px; }
+.st-form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.st-form .ed-field { margin: 0; }
+.sheet p.st-hint { margin: 0; font-size: 13px; }
+.sheet p.st-err { margin: 0; color: var(--bad); font-size: 13px; font-weight: 600; }
+.st-form .ed-actions { margin-top: 4px; }
+.btn.st-del { width: 100%; }
 .add-msg ul { margin: 6px 0 0; padding-left: 18px; color: var(--bad); font-size: 13px; }
 .dict-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 10px 10px; }
 .dict-tools .btn { font-size: 13px; padding: 10px 6px; }
@@ -748,9 +780,123 @@ function renderMap() {
   });
 
   app.querySelectorAll(".stop").forEach(b => b.onclick = () => {
-    if (b.classList.contains("locked")) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
-    startLesson(nodes[+b.dataset.i]);
+    const n = nodes[+b.dataset.i];
+    if (n.type === "exam" && b.classList.contains("locked")) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
+    n.type === "exam" ? startLesson(n) : openStation(+b.dataset.i);
   });
+}
+
+/* ========= СТАНЦИЯ: список слов, «Начать» и правка слова ========= */
+function openStation(i) {
+  const n0 = buildNodes()[i];
+  const si = n0.si, li = buildNodes().slice(0, i).filter(n => n.si === si && n.type === "level").length;
+  const level = () => pack().sections[si].levels[li];
+  let view = "list", delArmed = false; // view: "list" | номер слова | "new"
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); app.querySelector(`.stop[data-i="${i}"]`)?.focus(); };
+  const onKey = e => { if (e.key === "Escape") view === "list" ? close() : (view = "list", draw()); };
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  document.addEventListener("keydown", onKey);
+  const dotColor = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)" };
+  const langName = k => (k && LANGS[k] ? LANGS[k].name : "");
+
+  const draw = focusSel => {
+    const lv = level(), ws = wstats();
+    const { locked } = mapState();
+    if (view === "list") {
+      sheet.innerHTML = `
+        <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="st-title">
+          <div class="sheet-head">
+            <div class="st-head"><small><span>Глава ${si + 1}</span> · <span>${lv.words.length} слов</span></small><h2 id="st-title">${esc(lv.title)}</h2></div>
+            <button class="icon-btn" id="st-close" aria-label="Закрыть">${svg("close")}</button>
+          </div>
+          <ul class="st-words">
+            ${lv.words.map(([t, nat], wi) => {
+              const c = cat(ws[wid(t)]);
+              return `<li><button class="st-word" data-wi="${wi}" aria-label="Изменить слово">
+                <span class="st-dot ${c ? "" : "new"}" style="--k:${dotColor[c] || "var(--muted)"}"></span>
+                <span class="st-txt" data-notr><b>${esc(t.split("|").join(" · "))}</b><small>${esc(nat.split("|").join(" · "))}</small></span>
+                ${svg("pen", "st-pen")}
+              </button></li>`;
+            }).join("")}
+          </ul>
+          <button class="ed-add st-add" id="st-add">+ Слово</button>
+          <div class="st-foot"><button class="btn st-go" id="st-go" ${locked[i] ? "disabled" : ""}>${locked[i] ? "Сначала пройдите предыдущую станцию" : `Начать · ${lv.words.length} слов`}</button></div>
+        </div>`;
+      sheet.querySelector("#st-close").onclick = close;
+      sheet.querySelector("#st-go").onclick = () => { close(); startLesson(buildNodes()[i]); };
+      sheet.querySelector("#st-add").onclick = () => { view = "new"; delArmed = false; draw("#w-t"); };
+      sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { view = +b.dataset.wi; delArmed = false; draw("#w-t"); });
+    } else {
+      const isNew = view === "new", w = isNew ? ["", ""] : lv.words[view];
+      const d = pack();
+      sheet.innerHTML = `
+        <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="st-title">
+          <div class="sheet-head">
+            <button class="icon-btn st-back" id="st-back" aria-label="Назад">${svg("chev")}</button>
+            <h2 id="st-title" class="st-edit-title">${isNew ? "Новое слово" : "Изменить слово"}</h2>
+            <button class="icon-btn" id="st-close" aria-label="Закрыть">${svg("close")}</button>
+          </div>
+          <form class="st-form" id="st-form" novalidate>
+            <label class="ed-field">${langName(d.target) || "Слово"}<input class="ed-in" id="w-t" value="${esc(synToUI(w[0]))}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="ed-field">${langName(d.native) || "Перевод"}<input class="ed-in" id="w-n" value="${esc(synToUI(w[1]))}" autocomplete="off" spellcheck="false"></label>
+            <p class="st-hint">Несколько вариантов — через точку с запятой, например <b data-notr>say; tell</b>.</p>
+            <p class="st-err" id="st-err" role="alert" hidden></p>
+            <div class="ed-actions">
+              <button type="button" class="btn ghost" id="st-cancel">Отмена</button>
+              <button type="submit" class="btn">Сохранить</button>
+            </div>
+            ${isNew ? "" : `<button type="button" class="btn ghost dict-danger st-del ${delArmed ? "confirm" : ""}" id="st-del">${delArmed ? "Точно?" : "Удалить слово"}</button>`}
+          </form>
+        </div>`;
+      const back = () => { view = "list"; draw(); };
+      sheet.querySelector("#st-close").onclick = close;
+      sheet.querySelector("#st-back").onclick = back;
+      sheet.querySelector("#st-cancel").onclick = back;
+      const err = t => { const e = sheet.querySelector("#st-err"); e.textContent = t; e.hidden = false; };
+      sheet.querySelector("#st-form").onsubmit = e => {
+        e.preventDefault();
+        const t = synFromUI(sheet.querySelector("#w-t").value), nat = synFromUI(sheet.querySelector("#w-n").value);
+        if (!t || !nat) return err("Заполните оба поля.");
+        changeStationWord(si, li, isNew ? null : view, [t, nat]);
+        back();
+      };
+      sheet.querySelector("#st-del")?.addEventListener("click", () => {
+        if (level().words.length <= 1) return err("В станции должно остаться хотя бы одно слово.");
+        if (!delArmed) { delArmed = true; return draw(); }
+        changeStationWord(si, li, view, null);
+        back();
+      });
+    }
+    if (!sheet.isConnected) { document.body.appendChild(sheet); setTimeout(() => sheet.classList.add("shown"), 300); }
+    (focusSel ? sheet.querySelector(focusSel) : sheet.querySelector("#st-close"))?.focus();
+  };
+  draw();
+}
+
+/* изменить, добавить (wi = null) или удалить (word = null) слово станции.
+   Словарь сохраняется как ваш вариант (встроенный стартовый курс остаётся, к нему можно вернуться в редакторе).
+   Если изменилось само слово, его статистика переходит к новому написанию. */
+function changeStationWord(si, li, wi, word) {
+  const db = JSON.parse(JSON.stringify(pack()));
+  const words = db.sections[si].levels[li].words;
+  const oldId = wi != null ? wid(words[wi][0]) : null;
+  if (!word) words.splice(wi, 1);
+  else if (wi == null) words.push(word);
+  else words[wi] = word;
+  if (oldId) {
+    const used = id => db.sections.some(s => s.levels.some(l => l.words.some(([t]) => wid(t) === id)));
+    const ws = wstats(), newId = word && wid(word[0]);
+    if (!used(oldId) && ws[oldId]) {
+      if (newId && !ws[newId]) ws[newId] = ws[oldId];
+      delete ws[oldId];
+    }
+  }
+  saved.customDB[saved.lang] = { importedAt: Date.now(), db };
+  DB[saved.lang] = db;
+  store.save(saved);
+  renderMap();
 }
 
 /* ========= ШАПКА (видна всегда: на карте, в уроке и в итогах) ========= */
@@ -1527,6 +1673,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Начать": "Start", "Новое слово": "New word", "Изменить слово": "Edit word", "Заполните оба поля.": "Fill in both fields.", "В станции должно остаться хотя бы одно слово.": "A station must keep at least one word.", "Сначала пройдите предыдущую станцию": "Finish the previous station first", "Несколько вариантов — через точку с запятой, например": "Several variants — separate with a semicolon, e.g.",
   // шапка, общие
   "Тренировка": "Training", "Как это работает": "How it works", "Настройки": "Settings", "Закрыть": "Close", "Выйти": "Exit",
   "Сменить словарь": "Change dictionary", "Все словари": "All dictionaries", "сменить": "change", "Назад": "Back", "скоро": "soon",
@@ -1786,6 +1933,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Начать": "Start", "Новое слово": "Nytt ord", "Изменить слово": "Rediger ord", "Заполните оба поля.": "Fyll ut begge feltene.", "В станции должно остаться хотя бы одно слово.": "En stasjon må ha minst ett ord.", "Сначала пройдите предыдущую станцию": "Fullfør forrige stasjon først", "Несколько вариантов — через точку с запятой, например": "Flere varianter — skill med semikolon, f.eks.",
   "Тренировка": "Trening", "Как это работает": "Slik fungerer det", "Настройки": "Innstillinger", "Закрыть": "Lukk", "Выйти": "Avslutt",
   "Сменить словарь": "Bytt ordbok", "Все словари": "Alle ordbøker", "сменить": "bytt", "Назад": "Tilbake", "скоро": "snart",
   "Вписал с первого раза и ни разу не ошибся": "Riktig første gang, aldri feil", "Ошибся один раз": "Feil én gang",
@@ -1986,6 +2134,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Начать": "始める", "Новое слово": "新しい単語", "Изменить слово": "単語を編集", "Заполните оба поля.": "両方の欄を入力してください。", "В станции должно остаться хотя бы одно слово.": "駅には少なくとも1語必要です。", "Сначала пройдите предыдущую станцию": "先に前の駅を終えてください", "Несколько вариантов — через точку с запятой, например": "複数の訳はセミコロンで区切ります。例：",
   "Тренировка": "トレーニング", "Как это работает": "使い方", "Настройки": "設定", "Закрыть": "閉じる", "Выйти": "終了",
   "Сменить словарь": "辞書を変更", "Все словари": "すべての辞書", "сменить": "変更", "Назад": "戻る", "скоро": "近日公開",
   "Вписал с первого раза и ни разу не ошибся": "一度で正解、間違いなし", "Ошибся один раз": "1回間違えた",
