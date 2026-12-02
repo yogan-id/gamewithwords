@@ -80,6 +80,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   border: 1px solid var(--rule); background: var(--surface); font: 700 15px var(--display);
 }
 .seg button small { font: 500 12px var(--body); color: var(--muted); text-align: center; }
+.seg.seg4 { grid-template-columns: 1fr 1fr; }
+.reveal.sayable { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+.reveal.sayable:active { transform: scale(.98); }
+.reveal.sayable:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.reveal.said { animation: said .5s ease-out; }
+@keyframes said { 0% { filter: brightness(1.25); } 100% { filter: none; } }
+.word-read { margin-top: 6px; font-size: 18px; color: var(--muted); text-align: center; letter-spacing: .02em; }
 .seg button[aria-checked="true"] { border: 2px solid var(--l2); padding: 11px 7px; }
 .toggles { display: flex; flex-direction: column; gap: 8px; }
 .db-status b { color: var(--fg); }
@@ -810,6 +817,30 @@ const pack = () => DB[saved.lang];
 const prog = () => (saved.progress[saved.lang] ||= {});
 
 const wid = en => en.split("|")[0]; // id слова = первый английский вариант
+/* Японская запись. У японских слов в базе рядом лежат иероглифы, кана и ромадзи: 食べる|たべる|taberu.
+   saved.jaScript: "kanji" — как в базе (иероглифы, если есть), "kanjiRead" — иероглифы и мелко чтение,
+   "kana" — только кана, "romaji" — только латиница. Засчитывается любой вариант, как и раньше. */
+const jaKind = v => /[\u3400-\u9fff々〆]/.test(v) ? "kanji" : /[\u3040-\u30ff]/.test(v) ? "kana" : /[a-z]/i.test(v) ? "romaji" : "";
+const jaMode = () => saved.jaScript || "kanji";
+/* варианты для показа: в режимах «кана» и «ромадзи» — сначала (и по возможности только) нужная запись */
+function showVariants(all, code) {
+  const v = String(all ?? "").split("|");
+  const m = jaMode();
+  if (code !== "ja" || (m !== "kana" && m !== "romaji")) return v;
+  const order = m === "romaji" ? ["romaji", "kana", "kanji"] : ["kana", "romaji", "kanji"];
+  const same = v.filter(x => jaKind(x) === m);
+  if (same.length) return same;
+  const rank = x => { const i = order.indexOf(jaKind(x)); return i < 0 ? 9 : i; };
+  return v.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+}
+/* чтение под иероглифами (режим «иероглифы + чтение»): первая кана после основного варианта */
+function jaReading(all, code) {
+  if (code !== "ja" || jaMode() !== "kanjiRead") return "";
+  const v = String(all ?? "").split("|");
+  if (jaKind(v[0]) !== "kanji") return "";
+  const kana = v.find(x => jaKind(x) === "kana"), rom = v.find(x => jaKind(x) === "romaji");
+  return [kana, rom].filter(Boolean).join(" · ");
+}
 /* синонимы: в файлах базы — через "|", в редакторе и CSV — через «;» (принимаются оба знака) */
 const synToUI = s => String(s ?? "").split("|").join("; ");
 const synFromUI = s => String(s ?? "").split(/[;|]/).map(x => x.trim()).filter(Boolean).join("|");
@@ -1152,7 +1183,7 @@ function openStation(i) {
               const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
               return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${bad ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" title="Изменить слово">
-                  <span class="st-txt"><b data-notr>${esc(t.split("|").join(" · "))}</b><small><span data-notr>${esc(nat.split("|").join(", "))}</span>${own}</small>${bad ? wordKarma(st) : ""}</span>
+                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b><small><span data-notr>${esc(showVariants(nat, pack().native || saved.native).join(", "))}</span>${own}</small>${bad ? wordKarma(st) : ""}</span>
                 </button>
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
             }).join("")}
@@ -2063,6 +2094,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Японская запись": "Japanese script", "иероглифы": "kanji", "с чтением": "with reading", "азбука кана": "kana", "латиница": "Latin letters", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "What to show in Japanese words. Any answer counts: kanji, kana or romaji.",
   "Глава с AI": "Chapter with AI", "Нужен ключ Anthropic API": "An Anthropic API key is needed", "Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».": "Create a key at console.anthropic.com (API Keys) and paste it in Settings, under “AI”.", "Открыть настройки": "Open Settings", "О чём глава?": "What is the chapter about?", "Например: глаголы движения": "For example: verbs of motion", "Глаголы движения": "Verbs of motion", "В аэропорту": "At the airport", "Еда и кафе": "Food and cafés", "Работа и офис": "Work and office", "Эмоции и чувства": "Emotions and feelings", "Станций": "Stations", "Слов в станции": "Words per station", "Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic.": "Model: Claude Opus 5.5. One chapter costs about $0.03–0.10 from your Anthropic account.", "Генерирую… обычно до минуты": "Generating… usually under a minute", "Сгенерировать": "Generate", "Убрать станцию": "Remove station", "Другой вариант": "Another version", "Добавить главу": "Add chapter", "Ключ Anthropic API для кнопки «Глава с AI». Хранится только на этом устройстве, расходы — по тарифам Anthropic.": "Anthropic API key for the “Chapter with AI” button. It's stored only on this device; usage is billed at Anthropic's rates.", "Ключ сохранён": "Key saved", "Ключ Anthropic API": "Anthropic API key", "Удалить ключ": "Delete key", "Вставьте ключ.": "Paste the key.", "Ключ Anthropic начинается с sk-ant-.": "An Anthropic key starts with sk-ant-.", "Напишите, о чём должна быть глава.": "Write what the chapter should be about.", "AI отказался выполнить этот запрос. Попробуйте сформулировать тему иначе.": "The AI declined this request. Try wording the topic differently.", "Ответ получился слишком длинным. Уменьшите число станций или слов.": "The answer was too long. Use fewer stations or words.", "AI не вернул ни одного слова. Попробуйте ещё раз.": "The AI returned no words. Try again.", "Ключ не подошёл. Проверьте его в настройках.": "The key didn't work. Check it in Settings.", "У ключа нет доступа к этой модели.": "This key has no access to the model.", "Слишком много запросов подряд. Подождите минуту и попробуйте снова.": "Too many requests in a row. Wait a minute and try again.", "На счёте Anthropic закончились деньги — пополните баланс в консоли.": "Your Anthropic balance is empty — top it up in the console.", "Сервис AI сейчас перегружен. Попробуйте чуть позже.": "The AI service is busy right now. Try again a bit later.", "Нет связи с сервисом AI. Проверьте интернет.": "Can't reach the AI service. Check your internet.", "AI вернул ответ в неожиданном виде. Попробуйте ещё раз.": "The AI returned an unexpected answer. Try again.", "Не удалось загрузить AI. Проверьте интернет.": "Couldn't load the AI. Check your internet.",
   "Прохождение": "Passing", "слов без ошибки в уроке, чтобы открылась следующая": "of words without mistakes in a lesson to open the next one", "слов без ошибки, чтобы сдать экзамен главы": "of words without mistakes to pass the chapter exam",
   "Переименовать станцию": "Rename station",
@@ -2337,6 +2369,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Японская запись": "Japansk skrift", "иероглифы": "kanji", "с чтением": "med lesing", "азбука кана": "kana", "латиница": "latinske bokstaver", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "Hva som vises i japanske ord. Alle svar godtas: kanji, kana eller romaji.",
   "Глава с AI": "Kapittel med AI", "Нужен ключ Anthropic API": "Du trenger en Anthropic API-nøkkel", "Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».": "Lag en nøkkel på console.anthropic.com (API Keys) og lim den inn i Innstillinger under «AI».", "Открыть настройки": "Åpne innstillinger", "О чём глава?": "Hva handler kapitlet om?", "Например: глаголы движения": "For eksempel: bevegelsesverb", "Глаголы движения": "Bevegelsesverb", "В аэропорту": "På flyplassen", "Еда и кафе": "Mat og kafé", "Работа и офис": "Jobb og kontor", "Эмоции и чувства": "Følelser", "Станций": "Stasjoner", "Слов в станции": "Ord per stasjon", "Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic.": "Modell: Claude Opus 5.5. Ett kapittel koster omtrent $0.03–0.10 fra Anthropic-kontoen din.", "Генерирую… обычно до минуты": "Genererer … vanligvis under ett minutt", "Сгенерировать": "Generer", "Убрать станцию": "Fjern stasjon", "Другой вариант": "En annen versjon", "Добавить главу": "Legg til kapittel", "Ключ Anthropic API для кнопки «Глава с AI». Хранится только на этом устройстве, расходы — по тарифам Anthropic.": "Anthropic API-nøkkel for knappen «Kapittel med AI». Lagres bare på denne enheten; bruk faktureres etter Anthropics priser.", "Ключ сохранён": "Nøkkel lagret", "Ключ Anthropic API": "Anthropic API-nøkkel", "Удалить ключ": "Slett nøkkel", "Вставьте ключ.": "Lim inn nøkkelen.", "Ключ Anthropic начинается с sk-ant-.": "En Anthropic-nøkkel begynner med sk-ant-.", "Напишите, о чём должна быть глава.": "Skriv hva kapitlet skal handle om.", "AI отказался выполнить этот запрос. Попробуйте сформулировать тему иначе.": "AI-en avslo forespørselen. Prøv å formulere temaet annerledes.", "Ответ получился слишком длинным. Уменьшите число станций или слов.": "Svaret ble for langt. Bruk færre stasjoner eller ord.", "AI не вернул ни одного слова. Попробуйте ещё раз.": "AI-en returnerte ingen ord. Prøv igjen.", "Ключ не подошёл. Проверьте его в настройках.": "Nøkkelen virket ikke. Sjekk den i Innstillinger.", "У ключа нет доступа к этой модели.": "Nøkkelen har ikke tilgang til modellen.", "Слишком много запросов подряд. Подождите минуту и попробуйте снова.": "For mange forespørsler på rad. Vent et minutt og prøv igjen.", "На счёте Anthropic закончились деньги — пополните баланс в консоли.": "Anthropic-saldoen er tom — fyll på i konsollen.", "Сервис AI сейчас перегружен. Попробуйте чуть позже.": "AI-tjenesten er opptatt nå. Prøv igjen litt senere.", "Нет связи с сервисом AI. Проверьте интернет.": "Får ikke kontakt med AI-tjenesten. Sjekk internett.", "AI вернул ответ в неожиданном виде. Попробуйте ещё раз.": "AI-en ga et uventet svar. Prøv igjen.", "Не удалось загрузить AI. Проверьте интернет.": "Kunne ikke laste AI. Sjekk internett.",
   "Прохождение": "Bestått", "слов без ошибки в уроке, чтобы открылась следующая": "av ordene uten feil i leksjonen for å åpne neste", "слов без ошибки, чтобы сдать экзамен главы": "av ordene uten feil for å bestå kapitteleksamen",
   "Переименовать станцию": "Gi stasjonen nytt navn",
@@ -2552,6 +2585,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Японская запись": "日本語の表記", "иероглифы": "漢字", "с чтением": "読み付き", "азбука кана": "かな", "латиница": "ローマ字", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "日本語の単語の表示方法です。答えは漢字・かな・ローマ字のどれでも正解になります。",
   "Глава с AI": "AIで章を作成", "Нужен ключ Anthropic API": "Anthropic APIキーが必要です", "Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».": "console.anthropic.com（API Keys）でキーを作成し、設定の「AI」に貼り付けてください。", "Открыть настройки": "設定を開く", "О чём глава?": "章のテーマは？", "Например: глаголы движения": "例：移動の動詞", "Глаголы движения": "移動の動詞", "В аэропорту": "空港で", "Еда и кафе": "食べ物とカフェ", "Работа и офис": "仕事とオフィス", "Эмоции и чувства": "感情と気持ち", "Станций": "駅の数", "Слов в станции": "1駅あたりの単語数", "Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic.": "モデル：Claude Opus 5.5。1章あたり約$0.03〜0.10がAnthropicのアカウントから請求されます。", "Генерирую… обычно до минуты": "生成中…通常1分以内", "Сгенерировать": "生成する", "Убрать станцию": "駅を外す", "Другой вариант": "別の案", "Добавить главу": "章を追加", "Ключ Anthropic API для кнопки «Глава с AI». Хранится только на этом устройстве, расходы — по тарифам Anthropic.": "「AIで章を作成」ボタン用のAnthropic APIキー。この端末にのみ保存され、料金はAnthropicの料金表に従います。", "Ключ сохранён": "キー保存済み", "Ключ Anthropic API": "Anthropic APIキー", "Удалить ключ": "キーを削除", "Вставьте ключ.": "キーを貼り付けてください。", "Ключ Anthropic начинается с sk-ant-.": "Anthropicのキーは sk-ant- で始まります。", "Напишите, о чём должна быть глава.": "章のテーマを書いてください。", "AI отказался выполнить этот запрос. Попробуйте сформулировать тему иначе.": "AIがこの依頼を断りました。テーマを言い換えてみてください。", "Ответ получился слишком длинным. Уменьшите число станций или слов.": "回答が長すぎます。駅や単語の数を減らしてください。", "AI не вернул ни одного слова. Попробуйте ещё раз.": "AIが単語を返しませんでした。もう一度お試しください。", "Ключ не подошёл. Проверьте его в настройках.": "キーが無効です。設定で確認してください。", "У ключа нет доступа к этой модели.": "このキーではモデルを利用できません。", "Слишком много запросов подряд. Подождите минуту и попробуйте снова.": "リクエストが多すぎます。1分ほど待ってから再試行してください。", "На счёте Anthropic закончились деньги — пополните баланс в консоли.": "Anthropicの残高がありません。コンソールでチャージしてください。", "Сервис AI сейчас перегружен. Попробуйте чуть позже.": "AIサービスが混雑しています。少し後で再試行してください。", "Нет связи с сервисом AI. Проверьте интернет.": "AIサービスに接続できません。インターネットを確認してください。", "AI вернул ответ в неожиданном виде. Попробуйте ещё раз.": "AIの回答が想定外の形式でした。もう一度お試しください。", "Не удалось загрузить AI. Проверьте интернет.": "AIを読み込めませんでした。インターネットを確認してください。",
   "Прохождение": "クリア", "слов без ошибки в уроке, чтобы открылась следующая": "次の駅が開くために必要な、ミスなしの単語の割合", "слов без ошибки, чтобы сдать экзамен главы": "章の試験に合格するために必要な、ミスなしの単語の割合",
   "Переименовать станцию": "駅の名前を変更",
@@ -2820,6 +2854,14 @@ function openSettings() {
         <button role="radio" data-rev="1" aria-checked="${saved.reverse}">${pairCodes()[1]} → ${pairCodes()[0]}<small>показ на изучаемом, ответ на родном</small></button>
       </div>
 
+      ${[pack().native || saved.native, pack().target || saved.target].includes("ja") ? `
+      <h3>Японская запись</h3>
+      <div class="seg seg4" role="radiogroup" aria-label="Японская запись">
+        ${[["kanji", "漢字", "иероглифы"], ["kanjiRead", "漢字 + かな", "с чтением"], ["kana", "かな", "азбука кана"], ["romaji", "rōmaji", "латиница"]].map(([k, big, small]) =>
+          `<button role="radio" data-ja="${k}" aria-checked="${jaMode() === k}"><span data-notr>${big}</span><small>${small}</small></button>`).join("")}
+      </div>
+      <p class="ai-set-note">Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.</p>` : ""}
+
       <h3>AI</h3>
       <p class="ai-set-note">Ключ Anthropic API для кнопки «Глава с AI». Хранится только на этом устройстве, расходы — по тарифам Anthropic.</p>
       <form class="ai-key-row" id="ai-key-form">
@@ -2920,6 +2962,11 @@ function openSettings() {
     sheet.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-checked", x === b));
     if (screen === "lesson") next(); // текущее слово сразу покажется в новом режиме
   });
+  sheet.querySelectorAll("[data-ja]").forEach(b => b.onclick = () => {
+    saved.jaScript = b.dataset.ja; store.save(saved);
+    sheet.querySelectorAll("[data-ja]").forEach(x => x.setAttribute("aria-checked", x === b));
+    if (screen === "lesson") next(); // текущее слово сразу покажется в новой записи
+  });
   sheet.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => {
     saved.reverse = b.dataset.rev === "1"; store.save(saved);
     sheet.querySelectorAll("[data-rev]").forEach(x => x.setAttribute("aria-checked", x === b));
@@ -3001,6 +3048,14 @@ function openHelp() {
         <li>${dot("var(--bad)")}<span><b>Красный</b> — больше 1 ошибки (опечатки в красный не переводят)</span></li>
         <li>${dot("var(--muted)")}<span><b>Серый</b> — сколько всего разных слов встретилось</span></li>
       </ul>
+
+      ${[pack().native || saved.native, pack().target || saved.target].includes("ja") ? `
+      <h3>Японская запись</h3>
+      <div class="seg seg4" role="radiogroup" aria-label="Японская запись">
+        ${[["kanji", "漢字", "иероглифы"], ["kanjiRead", "漢字 + かな", "с чтением"], ["kana", "かな", "азбука кана"], ["romaji", "rōmaji", "латиница"]].map(([k, big, small]) =>
+          `<button role="radio" data-ja="${k}" aria-checked="${jaMode() === k}"><span data-notr>${big}</span><small>${small}</small></button>`).join("")}
+      </div>
+      <p class="ai-set-note">Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.</p>` : ""}
 
       <h3>AI</h3>
       <p class="ai-set-note">Ключ Anthropic API для кнопки «Глава с AI». Хранится только на этом устройстве, расходы — по тарифам Anthropic.</p>
@@ -3149,8 +3204,11 @@ function renderLesson() {
   screen = "lesson";
   const [enAll, ru] = L.queue[0];
   const en = wid(enAll);
-  const askWord = saved.reverse ? en : ru.split("|")[0];
-  const answers = (saved.reverse ? ru : enAll).split("|");
+  const natCode = pack().native || saved.native, tgtCode0 = pack().target || saved.target;
+  const askAll = saved.reverse ? enAll : ru, askCode = saved.reverse ? tgtCode0 : natCode;
+  const askWord = showVariants(askAll, askCode)[0];
+  const askRead = jaReading(askAll, askCode);
+  const answers = showVariants(saved.reverse ? ru : enAll, saved.reverse ? natCode : tgtCode0);
   const ws = wstats();
   if (!ws[en]) { ws[en] = { m: 0, ok: false }; store.save(saved); } // слово попалось на глаза
   const pct = Math.round(L.correct / L.total * 100);
@@ -3161,7 +3219,7 @@ function renderLesson() {
   const dirNow = saved.reverse ? `${pc1}→${pc0}` : `${pc0}→${pc1}`, dirNext = saved.reverse ? `${pc0}→${pc1}` : `${pc1}→${pc0}`;
   // в режиме «Слушать» всегда звучит слово изучаемого языка; перевод — на родном
   const tgtCode = pack().target || saved.target, tgtText = enAll.split("|")[0];
-  const revealText = listen ? revealHTML(enAll.split("|"), ru.split("|")) : revealHTML(answers);
+  const revealText = listen ? revealHTML(showVariants(enAll, tgtCode), showVariants(ru, natCode)) : revealHTML(answers);
   app.innerHTML = `
     ${headerBar()}
     <div class="lesson-top">
@@ -3182,8 +3240,8 @@ function renderLesson() {
             ? `<button class="play-btn" id="play" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button>
                <p class="play-note" id="play-note" hidden>Нет голоса для этого языка на устройстве — показываю слово.</p>
                <div class="word" id="heard" data-notr hidden>${esc(tgtText)}</div>`
-            : `<div class="word" data-notr>${askWord}</div>`}<div class="reveal" id="reveal" data-notr hidden></div></div>`
-        : `<div class="word" data-notr>${askWord}</div>
+            : `<div class="word" data-notr>${askWord}</div>${askRead ? `<div class="word-read" data-notr>${esc(askRead)}</div>` : ""}`}<div class="reveal" id="reveal" data-notr hidden></div></div>`
+        : `<div class="word" data-notr>${askWord}</div>${askRead ? `<div class="word-read" data-notr>${esc(askRead)}</div>` : ""}
            <input class="answer" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(answerLangName())}" data-notr>`}
     </div>
     ${cards
@@ -3258,7 +3316,8 @@ function checkAnswer(val) {
   const word = L.queue.shift();
   const [enAll, ru] = word;
   const en = wid(enAll);
-  const accepted = (saved.reverse ? ru : enAll).split("|"); // любой из вариантов через | засчитывается
+  const accepted = showVariants(saved.reverse ? ru : enAll, saved.reverse ? (pack().native || saved.native) : (pack().target || saved.target))
+    .concat((saved.reverse ? ru : enAll).split("|")).filter((x, i, a) => a.indexOf(x) === i); // любой вариант засчитывается; первым — в выбранной записи
   if (accepted.some(a => norm(a) === norm(val))) { recordCorrect(en); next(); return; } // верно — сразу дальше
   // опечатка = одна лишняя/пропущенная/неверная буква или две соседние переставлены
   const near = accepted.find(a => isTypo(norm(a), norm(val)));
@@ -3305,7 +3364,20 @@ function wireCards(revealText) {
   const reveal = document.getElementById("reveal"), box = document.getElementById("card-actions");
   // высота блока кнопок фиксируется, чтобы при смене кнопок слово не прыгало
   box.style.minHeight = box.offsetHeight + "px";
-  const show = cls => { reveal.innerHTML = revealText; reveal.className = "reveal " + cls; reveal.hidden = false; fitReveal(); };
+  // слово изучаемого языка звучит, когда открывается перевод (в «Слушать» оно уже звучит и есть своя кнопка)
+  const tgt = pack().target || saved.target, say = word[0].split("|")[0];
+  const sayIt = () => { if (canSpeak()) speak(say, tgt); };
+  const withSay = saved.mode === "cards" && canSpeak();
+  const show = cls => {
+    reveal.innerHTML = revealText;
+    reveal.className = "reveal " + cls + (withSay ? " sayable" : ""); reveal.hidden = false; fitReveal();
+    if (withSay) {
+      reveal.setAttribute("role", "button"); reveal.tabIndex = 0;
+      reveal.setAttribute("aria-label", "Произнести ещё раз"); reveal.title = "Нажмите — произнести ещё раз (R)";
+      reveal.onclick = () => { sayIt(); reveal.classList.remove("said"); void reveal.offsetWidth; reveal.classList.add("said"); };
+      sayIt(); // вызов внутри нажатия — браузер разрешает звук
+    }
+  };
   const toNext = () => {
     box.innerHTML = `<button class="btn bad" id="go">Дальше</button>`;
     const go = document.getElementById("go"); go.onclick = next; go.focus();
@@ -3328,7 +3400,7 @@ function wireCards(revealText) {
 /* клавиши для карточек на компьютере: → / Enter — знаю (дальше), ← — не знаю, пробел или ↓ — показать перевод */
 addEventListener("keydown", e => {
   if (screen !== "lesson" || !["cards", "listen"].includes(saved.mode) || e.repeat || document.querySelector(".sheet")) return;
-  if (e.key === "r" || e.key === "R" || e.key === "к" || e.key === "К") { const p = document.getElementById("play"); if (p) { e.preventDefault(); p.click(); } return; }
+  if (e.key === "r" || e.key === "R" || e.key === "к" || e.key === "К") { const p = document.getElementById("play") || document.querySelector(".reveal.sayable"); if (p) { e.preventDefault(); p.click(); } return; }
   const click = id => { const b = document.getElementById(id); if (b) { e.preventDefault(); b.click(); return true; } return false; };
   if (e.key === "ArrowRight" || e.key === "Enter") click("go") || click("know2") || click("know");
   else if (e.key === "ArrowLeft") click("dont2") || click("dont");
@@ -3382,7 +3454,7 @@ function renderResult() {
       ${lessonCounters}
       <div class="wordlist">
         ${node.words.map(([e, ru]) => { const c = lcat(wid(e));
-          return `<div data-notr><span class="cnt ${c}">${e.replace(/\|/g, ", ")}</span><span>${ru.replace(/\|/g, ", ")}</span></div>`; }).join("")}
+          return `<div data-notr><span class="cnt ${c}">${showVariants(e, pack().target || saved.target).join(", ")}</span><span>${showVariants(ru, pack().native || saved.native).join(", ")}</span></div>`; }).join("")}
       </div>
       ${reviewList}
       <button class="btn" id="home">${isTrain ? "К карте" : passed ? "Дальше по линии" : "К карте"}</button>
