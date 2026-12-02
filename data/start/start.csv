@@ -1,187 +1,193 @@
 Глава;Станция;Категория;ru;en;no;ja;uk;fi
-База;Местоимения;pron;я;I;jeg;私|わたし|watashi|僕|ぼく|boku;я;minä|mä
-База;Местоимения;pron;ты|вы;you;du|dere;あなた|anata|君|きみ|kimi;ти|ви;sinä|te
+База;Местоимения;pron;я;I;jeg;私|わたし|watashi;я;minä
+База;Местоимения;pron;ты;you;du;あなた|anata;ти;sinä
 База;Местоимения;pron;он;he;han;彼|かれ|kare;він;hän (mies)|hän
 База;Местоимения;pron;она;she;hun;彼女|かのじょ|kanojo;вона;hän (nainen)|hän
-База;Местоимения;pron;оно|это;it;den|det;それ|sore;воно|це;se|tämä
+База;Местоимения;pron;оно;it;den;それ|sore;воно;se
 База;Местоимения;pron;мы;we;vi;私たち|わたしたち|watashitachi;ми;me
 База;Местоимения;pron;они;they;de;彼ら|かれら|karera;вони;he
-База;Местоимения;pron;мой|моя|моё|мои;my;min|mitt|mine;私の|わたしの|watashi no;мій|моя|моє|мої;minun
-База;Местоимения;pron;этот|эта|это;this;denne|dette|disse;これ|kore|この|kono;цей|ця|це;tämä
-База;Местоимения;pron;тот|та|то;that;den der|det der;あれ|are|あの|ano;той|та|те;tuo|se
-База;Местоимения;pron;здесь|тут|сюда;here;her;ここ|koko;тут|сюди;täällä|tänne
-База;Местоимения;pron;там|туда;there;der;そこ|soko|あそこ|asoko;там|туди;siellä|tuolla|sinne
-База;Вопросы;pron;что|какой;what;hva;何|なに|nani|なん|nan;що|який;mikä|mitä
+База;Местоимения;pron;мой;my;min;私の|わたしの|watashi no;мій;minun
+База;Местоимения;pron;этот;this;denne;これ|kore;цей;tämä
+База;Местоимения;pron;тот;that;den der;あれ|are;той;tuo
+База;Местоимения;pron;здесь;here;her;ここ|koko;тут;täällä
+База;Местоимения;pron;там;there;der;そこ|soko;там;siellä
+База;Вопросы;pron;что;what;hva;何|なに|nani;що;mikä
 База;Вопросы;pron;кто;who;hvem;誰|だれ|dare;хто;kuka
-База;Вопросы;pron;где|куда;where;hvor;どこ|doko;де|куди;missä|minne
+База;Вопросы;pron;где;where;hvor;どこ|doko;де;missä
 База;Вопросы;pron;когда;when;når;いつ|itsu;коли;milloin
-База;Вопросы;pron;почему|зачем;why;hvorfor;なぜ|naze|どうして|doushite;чому|навіщо;miksi
-База;Вопросы;pron;как;how;hvordan;どう|dou|どうやって|douyatte;як;miten|kuinka
-База;Вопросы;pron;который|какой;which;hvilken|hvilket|hvilke;どれ|dore|どの|dono;котрий|який;kumpi|mikä
-База;Вопросы;pron;сколько;how much|how many;hvor mye|hvor mange;いくら|ikura|いくつ|ikutsu;скільки;kuinka paljon|kuinka monta|paljonko
-База;Фразы;phr;привет|здравствуйте;hello|hi;hei|hallo;こんにちは|konnichiwa;привіт|добрий день|вітаю;hei|moi|terve
-База;Фразы;phr;пока;bye;ha det;じゃあね|jaa ne|バイバイ|baibai;бувай|па;moikka|heippa
+База;Вопросы;pron;почему;why;hvorfor;なぜ|naze;чому;miksi
+База;Вопросы;pron;как;how;hvordan;どう|dou;як;miten
+База;Вопросы;pron;который;which;hvilken;どれ|dore;котрий;kumpi
+База;Вопросы;pron;сколько;how much;hvor mye;いくら|ikura;скільки;kuinka paljon
+База;Фразы;phr;привет;hello;hei;こんにちは|konnichiwa;привіт;hei
+База;Фразы;phr;пока;bye;ha det;じゃあね|jaa ne;бувай;moikka
 База;Фразы;phr;до свидания;goodbye;ha det bra;さようなら|sayounara;до побачення;näkemiin
-База;Фразы;phr;как дела?|как ты?|как вы?;how are you?;hvordan går det?|hvordan har du det?;元気ですか|げんきですか|genki desu ka;як справи?|як ти?|як ви?;mitä kuuluu?
-База;Фразы;phr;спасибо;thank you|thanks;takk|tusen takk;ありがとう|arigatou|ありがとうございます|arigatou gozaimasu;дякую;kiitos
-База;Фразы;phr;пожалуйста;please;vær så snill|vennligst;お願いします|おねがいします|onegaishimasu|ください|kudasai;будь ласка;ole kiltti|ole hyvä
-База;Фразы;phr;не за что;you're welcome;vær så god|bare hyggelig;どういたしまして|douitashimashite;нема за що;ei kestä|eipä kestä
-База;Фразы;phr;извините|простите;sorry|excuse me;unnskyld;すみません|sumimasen|ごめんなさい|gomennasai;вибачте|пробачте;anteeksi
-База;Фразы;phr;да;yes;ja;はい|hai;так;kyllä|joo
+База;Фразы;phr;как дела?;how are you?;hvordan går det?;元気ですか|げんきですか|genki desu ka;як справи?;mitä kuuluu?
+База;Фразы;phr;спасибо;thank you;takk;ありがとう|arigatou;дякую;kiitos
+База;Фразы;phr;пожалуйста;please;vær så snill;お願いします|おねがいします|onegaishimasu;будь ласка;ole kiltti
+База;Фразы;phr;не за что;you're welcome;vær så god;どういたしまして|douitashimashite;нема за що;ei kestä
+База;Фразы;phr;извините;sorry;unnskyld;すみません|sumimasen;вибачте;anteeksi
+База;Фразы;phr;да;yes;ja;はい|hai;так;kyllä
 База;Фразы;phr;нет;no;nei;いいえ|iie;ні;ei
-База;Фразы;phr;хорошо|ладно;okay|ok|all right;ok|greit;大丈夫|だいじょうぶ|daijoubu|いいですよ|ii desu yo;добре|гаразд;okei|hyvä on|selvä
-База;Фразы;phr;доброе утро;good morning;god morgen;おはよう|ohayou|おはようございます|ohayou gozaimasu;доброго ранку|добрий ранок;hyvää huomenta
+База;Фразы;phr;хорошо;okay;ok;大丈夫|だいじょうぶ|daijoubu;добре;okei
+База;Фразы;phr;доброе утро;good morning;god morgen;おはよう|ohayou;доброго ранку;hyvää huomenta
 База;Фразы;phr;добрый вечер;good evening;god kveld;こんばんは|konbanwa;добрий вечір;hyvää iltaa
-База;Фразы;phr;спокойной ночи;good night;god natt;おやすみ|oyasumi|おやすみなさい|oyasuminasai;на добраніч;hyvää yötä
-База;Фразы;phr;меня зовут;my name is;jeg heter;私の名前は|わたしのなまえは|watashi no namae wa;мене звати;nimeni on|minun nimeni on
-База;Фразы;phr;приятно познакомиться;nice to meet you;hyggelig å treffe deg|hyggelig å møte deg;はじめまして|hajimemashite|よろしくお願いします|yoroshiku onegaishimasu;приємно познайомитися;hauska tutustua
-База;Фразы;phr;я не понимаю;I don't understand|I do not understand;jeg forstår ikke;わかりません|wakarimasen;я не розумію;en ymmärrä
-Глаголы;Главные глаголы;verbs;быть;be;være;いる|iru|ある|aru|です|desu;бути;olla
+База;Фразы;phr;спокойной ночи;good night;god natt;おやすみ|oyasumi;на добраніч;hyvää yötä
+База;Фразы;phr;меня зовут;my name is;jeg heter;私の名前は|わたしのなまえは|watashi no namae wa;мене звати;nimeni on
+База;Фразы;phr;приятно познакомиться;nice to meet you;hyggelig å treffe deg;はじめまして|hajimemashite;приємно познайомитися;hauska tutustua
+База;Фразы;phr;я не понимаю;I don't understand;jeg forstår ikke;わかりません|wakarimasen;я не розумію;en ymmärrä
+Глаголы;Главные глаголы;verbs;быть;be;være;いる|iru;бути;olla
 Глаголы;Главные глаголы;verbs;иметь;have;ha;持つ|もつ|motsu;мати;omistaa
-Глаголы;Главные глаголы;verbs;делать|сделать;do;gjøre;する|suru;робити|зробити;tehdä
-Глаголы;Главные глаголы;verbs;идти|ходить|ехать|ездить;go;gå|dra;行く|いく|iku;йти|іти|ходити|їхати|їздити;mennä|kulkea|ajaa
-Глаголы;Главные глаголы;verbs;приходить|прийти|приезжать|приехать;come;komme;来る|くる|kuru;приходити|прийти|приїжджати|приїхати;tulla
-Глаголы;Главные глаголы;verbs;хотеть;want;ville|vil|ønske;欲しい|ほしい|hoshii;хотіти;haluta
-Глаголы;Главные глаголы;verbs;нравиться|любить;like|love;like|elske;好き|すき|suki;подобатися|любити;tykätä|pitää|rakastaa
-Глаголы;Главные глаголы;verbs;знать;know;vite|kjenne;知る|しる|shiru|知っている|しっている|shitteiru;знати;tietää|tuntea
-Глаголы;Главные глаголы;verbs;думать|считать;think;tenke|tro|synes;思う|おもう|omou|考える|かんがえる|kangaeru;думати|вважати;ajatella|luulla
-Глаголы;Главные глаголы;verbs;видеть|увидеть;see;se;見る|みる|miru;бачити|побачити;nähdä
-Глаголы;Главные глаголы;verbs;сказать|рассказать;say|tell;si|fortelle;言う|いう|iu;сказати|розповісти;sanoa|kertoa
-Глаголы;Главные глаголы;verbs;давать|дать;give;gi;あげる|ageru|くれる|kureru;давати|дати;antaa
-Глаголы;Глаголы;verbs;брать|взять;take;ta;取る|とる|toru;брати|взяти;ottaa
-Глаголы;Глаголы;verbs;мочь|уметь;can;kunne|kan;できる|dekiru;могти|вміти;voida|osata
-Глаголы;Глаголы;verbs;нуждаться|нужно|надо;need;trenge|behøve;必要|ひつよう|hitsuyou;потребувати|треба|потрібно;tarvita
-Глаголы;Глаголы;verbs;есть|кушать;eat;spise;食べる|たべる|taberu;їсти;syödä
+Глаголы;Главные глаголы;verbs;делать;do;gjøre;する|suru;робити;tehdä
+Глаголы;Главные глаголы;verbs;идти;go;gå;行く|いく|iku;йти;mennä
+Глаголы;Главные глаголы;verbs;приходить;come;komme;来る|くる|kuru;приходити;tulla
+Глаголы;Главные глаголы;verbs;хотеть;want;ville;欲しい|ほしい|hoshii;хотіти;haluta
+Глаголы;Главные глаголы;verbs;нравиться;like;like;好き|すき|suki;подобатися;tykätä
+Глаголы;Главные глаголы;verbs;любить;love;elske;愛する|あいする|aisuru;любити;rakastaa
+Глаголы;Главные глаголы;verbs;знать;know;vite;知る|しる|shiru;знати;tietää
+Глаголы;Главные глаголы;verbs;думать;think;tenke;思う|おもう|omou;думати;ajatella
+Глаголы;Главные глаголы;verbs;видеть;see;se;見る|みる|miru;бачити;nähdä
+Глаголы;Главные глаголы;verbs;сказать;say;si;言う|いう|iu;сказати;sanoa
+Глаголы;Главные глаголы;verbs;рассказать;tell;fortelle;伝える|つたえる|tsutaeru;розповісти;kertoa
+Глаголы;Главные глаголы;verbs;давать;give;gi;あげる|ageru;давати;antaa
+Глаголы;Глаголы;verbs;брать;take;ta;取る|とる|toru;брати;ottaa
+Глаголы;Глаголы;verbs;мочь;can;kunne;できる|dekiru;могти;voida
+Глаголы;Глаголы;verbs;нуждаться;need;trenge;必要|ひつよう|hitsuyou;потребувати;tarvita
+Глаголы;Глаголы;verbs;есть;eat;spise;食べる|たべる|taberu;їсти;syödä
 Глаголы;Глаголы;verbs;пить;drink;drikke;飲む|のむ|nomu;пити;juoda
 Глаголы;Глаголы;verbs;спать;sleep;sove;寝る|ねる|neru;спати;nukkua
-Глаголы;Глаголы;verbs;работать;work;jobbe|arbeide;働く|はたらく|hataraku;працювати;työskennellä|tehdä töitä
-Глаголы;Глаголы;verbs;жить;live;bo|leve;住む|すむ|sumu|生きる|いきる|ikiru;жити;asua|elää
-Глаголы;Глаголы;verbs;говорить|разговаривать;speak|talk;snakke|prate;話す|はなす|hanasu;говорити|розмовляти;puhua
-Глаголы;Глаголы;verbs;понимать|понять;understand;forstå;分かる|わかる|wakaru|理解する|りかいする|rikai suru;розуміти|зрозуміти;ymmärtää
-Глаголы;Глаголы;verbs;покупать|купить;buy;kjøpe;買う|かう|kau;купувати|купити;ostaa
-Глаголы;Глаголы;verbs;помогать|помочь;help;hjelpe;手伝う|てつだう|tetsudau|助ける|たすける|tasukeru;допомагати|допомогти;auttaa
-Прилагательные;Внешность;adj;большой;big|large;stor;大きい|おおきい|ookii;великий;iso|suuri
-Прилагательные;Внешность;adj;маленький|небольшой;small|little;liten|små;小さい|ちいさい|chiisai;маленький|невеликий;pieni
-Прилагательные;Внешность;adj;высокий;tall|high;høy;背が高い|せがたかい|se ga takai;високий;korkea|pitkä
-Прилагательные;Внешность;adj;короткий|низкий;short;kort|lav;短い|みじかい|mijikai|低い|ひくい|hikui;короткий|низький;lyhyt|matala
-Прилагательные;Внешность;adj;длинный|долгий;long;lang;長い|ながい|nagai;довгий;pitkä
-Прилагательные;Внешность;adj;худой|тонкий;thin|slim;tynn|slank;痩せた|やせた|yaseta|細い|ほそい|hosoi;худий|тонкий;laiha|ohut
-Прилагательные;Внешность;adj;толстый|полный;fat;tykk|feit;太った|ふとった|futotta|太い|ふとい|futoi;товстий|повний;lihava
-Прилагательные;Внешность;adj;красивый;beautiful|pretty;vakker|pen;きれい|kirei|美しい|うつくしい|utsukushii;красивий|гарний;kaunis
+Глаголы;Глаголы;verbs;работать;work;jobbe;働く|はたらく|hataraku;працювати;työskennellä
+Глаголы;Глаголы;verbs;жить;live;bo;住む|すむ|sumu;жити;asua
+Глаголы;Глаголы;verbs;говорить;speak;snakke;話す|はなす|hanasu;говорити;puhua
+Глаголы;Глаголы;verbs;разговаривать;talk;prate;おしゃべりする|oshaberi suru;розмовляти;jutella
+Глаголы;Глаголы;verbs;понимать;understand;forstå;分かる|わかる|wakaru;розуміти;ymmärtää
+Глаголы;Глаголы;verbs;покупать;buy;kjøpe;買う|かう|kau;купувати;ostaa
+Глаголы;Глаголы;verbs;помогать;help;hjelpe;手伝う|てつだう|tetsudau;допомагати;auttaa
+Прилагательные;Внешность;adj;большой;big;stor;大きい|おおきい|ookii;великий;iso
+Прилагательные;Внешность;adj;маленький;small;liten;小さい|ちいさい|chiisai;маленький;pieni
+Прилагательные;Внешность;adj;высокий;tall;høy;背が高い|せがたかい|se ga takai;високий;korkea
+Прилагательные;Внешность;adj;короткий;short;kort;短い|みじかい|mijikai;короткий;lyhyt
+Прилагательные;Внешность;adj;длинный;long;lang;長い|ながい|nagai;довгий;pitkä
+Прилагательные;Внешность;adj;худой;thin;tynn;痩せた|やせた|yaseta;худий;laiha
+Прилагательные;Внешность;adj;толстый;fat;tykk;太った|ふとった|futotta;товстий;lihava
+Прилагательные;Внешность;adj;красивый;beautiful;vakker;きれい|kirei;красивий;kaunis
 Прилагательные;Внешность;adj;молодой;young;ung;若い|わかい|wakai;молодий;nuori
 Прилагательные;Внешность;adj;старый;old;gammel;古い|ふるい|furui;старий;vanha
-Прилагательные;Цвета;adj;красный;red;rød;赤い|あかい|akai|赤|あか|aka;червоний;punainen
-Прилагательные;Цвета;adj;синий|голубой;blue;blå;青い|あおい|aoi|青|あお|ao;синій|блакитний;sininen
+Прилагательные;Цвета;adj;красный;red;rød;赤い|あかい|akai;червоний;punainen
+Прилагательные;Цвета;adj;синий;blue;blå;青い|あおい|aoi;синій;sininen
 Прилагательные;Цвета;adj;зелёный;green;grønn;緑|みどり|midori;зелений;vihreä
-Прилагательные;Цвета;adj;жёлтый;yellow;gul;黄色|きいろ|kiiro|黄色い|きいろい|kiiroi;жовтий;keltainen
-Прилагательные;Цвета;adj;чёрный;black;svart;黒い|くろい|kuroi|黒|くろ|kuro;чорний;musta
-Прилагательные;Цвета;adj;белый;white;hvit;白い|しろい|shiroi|白|しろ|shiro;білий;valkoinen
-Прилагательные;Цвета;adj;серый;grey|gray;grå;灰色|はいいろ|haiiro|グレー|guree;сірий;harmaa
+Прилагательные;Цвета;adj;жёлтый;yellow;gul;黄色|きいろ|kiiro;жовтий;keltainen
+Прилагательные;Цвета;adj;чёрный;black;svart;黒い|くろい|kuroi;чорний;musta
+Прилагательные;Цвета;adj;белый;white;hvit;白い|しろい|shiroi;білий;valkoinen
+Прилагательные;Цвета;adj;серый;grey;grå;灰色|はいいろ|haiiro;сірий;harmaa
 Прилагательные;Цвета;adj;коричневый;brown;brun;茶色|ちゃいろ|chairo;коричневий;ruskea
-Прилагательные;Цвета;adj;оранжевый;orange;oransje;オレンジ|orenji|オレンジ色|オレンジいろ|orenji iro;помаранчевий|оранжевий;oranssi
-Прилагательные;Цвета;adj;розовый;pink;rosa;ピンク|pinku;рожевий;vaaleanpunainen|pinkki
-Прилагательные;Оценки и чувства;adj;хороший;good|fine|nice;god|bra|fin;いい|ii|良い|よい|yoi;добрий|хороший;hyvä
-Прилагательные;Оценки и чувства;adj;плохой;bad;dårlig;悪い|わるい|warui;поганий;huono|paha
+Прилагательные;Цвета;adj;оранжевый;orange;oransje;オレンジ|orenji;помаранчевий;oranssi
+Прилагательные;Цвета;adj;розовый;pink;rosa;ピンク|pinku;рожевий;vaaleanpunainen
+Прилагательные;Оценки и чувства;adj;хороший;good;god;いい|ii;добрий;hyvä
+Прилагательные;Оценки и чувства;adj;приятный;nice;hyggelig;素敵|すてき|suteki;приємний;mukava
+Прилагательные;Оценки и чувства;adj;плохой;bad;dårlig;悪い|わるい|warui;поганий;huono
 Прилагательные;Оценки и чувства;adj;новый;new;ny;新しい|あたらしい|atarashii;новий;uusi
-Прилагательные;Оценки и чувства;adj;горячий|жаркий;hot;varm|het;暑い|あつい|atsui|熱い;гарячий|спекотний;kuuma
-Прилагательные;Оценки и чувства;adj;холодный;cold;kald;寒い|さむい|samui|冷たい|つめたい|tsumetai;холодний;kylmä
+Прилагательные;Оценки и чувства;adj;горячий;hot;varm;暑い|あつい|atsui;гарячий;kuuma
+Прилагательные;Оценки и чувства;adj;холодный;cold;kald;寒い|さむい|samui;холодний;kylmä
 Прилагательные;Оценки и чувства;adj;дорогой;expensive;dyr;高い|たかい|takai;дорогий;kallis
 Прилагательные;Оценки и чувства;adj;дешёвый;cheap;billig;安い|やすい|yasui;дешевий;halpa
-Прилагательные;Оценки и чувства;adj;лёгкий|простой;easy|simple;lett|enkel;簡単|かんたん|kantan|易しい|やさしい|yasashii;легкий|простий;helppo|yksinkertainen
-Прилагательные;Оценки и чувства;adj;трудный|сложный;difficult|hard;vanskelig;難しい|むずかしい|muzukashii;важкий|складний;vaikea
-Прилагательные;Оценки и чувства;adj;счастливый|радостный;happy|glad;glad|lykkelig;嬉しい|うれしい|ureshii|幸せ|しあわせ|shiawase;щасливий|радісний;onnellinen|iloinen
-Прилагательные;Оценки и чувства;adj;усталый;tired;trøtt|sliten;疲れた|つかれた|tsukareta;втомлений;väsynyt
-Прилагательные;Оценки и чувства;adj;интересный;interesting;interessant;面白い|おもしろい|omoshiroi;цікавий;kiinnostava|mielenkiintoinen
-Наречия;Время;adv;сейчас|теперь;now;nå;今|いま|ima;зараз|тепер;nyt
-Наречия;Время;adv;позже|потом;later;senere|seinere;後で|あとで|ato de;пізніше|потім;myöhemmin
+Прилагательные;Оценки и чувства;adj;лёгкий;easy;lett;易しい|やさしい|yasashii;легкий;helppo
+Прилагательные;Оценки и чувства;adj;простой;simple;enkel;簡単|かんたん|kantan;простий;yksinkertainen
+Прилагательные;Оценки и чувства;adj;трудный;difficult;vanskelig;難しい|むずかしい|muzukashii;важкий;vaikea
+Прилагательные;Оценки и чувства;adj;счастливый;happy;glad;嬉しい|うれしい|ureshii;щасливий;onnellinen
+Прилагательные;Оценки и чувства;adj;усталый;tired;trøtt;疲れた|つかれた|tsukareta;втомлений;väsynyt
+Прилагательные;Оценки и чувства;adj;интересный;interesting;interessant;面白い|おもしろい|omoshiroi;цікавий;kiinnostava
+Наречия;Время;adv;сейчас;now;nå;今|いま|ima;зараз;nyt
+Наречия;Время;adv;позже;later;senere;後で|あとで|ato de;пізніше;myöhemmin
 Наречия;Время;adv;сегодня;today;i dag;今日|きょう|kyou;сьогодні;tänään
-Наречия;Время;adv;завтра;tomorrow;i morgen;明日|あした|ashita|あす|asu;завтра;huomenna
+Наречия;Время;adv;завтра;tomorrow;i morgen;明日|あした|ashita;завтра;huomenna
 Наречия;Время;adv;вчера;yesterday;i går;昨日|きのう|kinou;вчора;eilen
-Наречия;Время;adv;уже;already;allerede;もう|mou|すでに|sudeni;вже|уже;jo
-Наречия;Время;adv;скоро;soon;snart;もうすぐ|mou sugu|すぐ|sugu;скоро|незабаром;pian|kohta
-Наречия;Как часто и насколько;adv;очень;very;veldig|svært;とても|totemo;дуже;hyvin|tosi|erittäin
+Наречия;Время;adv;уже;already;allerede;もう|mou;вже;jo
+Наречия;Время;adv;скоро;soon;snart;もうすぐ|mou sugu;скоро;pian
+Наречия;Как часто и насколько;adv;очень;very;veldig;とても|totemo;дуже;hyvin
 Наречия;Как часто и насколько;adv;всегда;always;alltid;いつも|itsumo;завжди;aina
-Наречия;Как часто и насколько;adv;никогда;never;aldri;決して|けっして|kesshite|一度も|いちども|ichido mo;ніколи;ei koskaan|koskaan
-Наречия;Как часто и насколько;adv;часто;often;ofte;よく|yoku|しばしば|shibashiba;часто;usein
-Наречия;Как часто и насколько;adv;иногда;sometimes;noen ganger|av og til;時々|ときどき|tokidoki;іноді|інколи;joskus
-Наречия;Как часто и насколько;adv;тоже|также;also|too;også;も|mo;теж|також;myös
-Наречия;Как часто и насколько;adv;только;only|just;bare|kun;だけ|dake|しか|shika;тільки|лише;vain|ainoastaan
-Наречия;Как часто и насколько;adv;снова|опять|ещё раз;again;igjen;もう一度|もういちど|mou ichido|また|mata;знову|ще раз;taas|uudelleen
-Существительные;Семья и люди;nouns;мама|мать;mother|mom|mum;mor|mamma;母|はは|haha|お母さん|おかあさん|okaasan;мама|мати;äiti
-Существительные;Семья и люди;nouns;папа|отец;father|dad;far|pappa;父|ちち|chichi|お父さん|おとうさん|otousan;тато|батько;isä
-Существительные;Семья и люди;nouns;семья;family;familie;家族|かぞく|kazoku;сім'я|родина;perhe
-Существительные;Семья и люди;nouns;ребёнок;child|kid;barn;子供|こども|kodomo;дитина;lapsi
-Существительные;Семья и люди;nouns;брат;brother;bror;兄|あに|ani|弟|おとうと|otouto|お兄さん|おにいさん|oniisan;брат;veli
-Существительные;Семья и люди;nouns;сестра;sister;søster;姉|あね|ane|妹|いもうと|imouto|お姉さん|おねえさん|oneesan;сестра;sisko|sisar
-Существительные;Семья и люди;nouns;друг|подруга;friend;venn|venninne;友達|ともだち|tomodachi;друг|подруга;ystävä|kaveri
-Существительные;Семья и люди;nouns;мужчина;man;mann;男|おとこ|otoko|男性|だんせい|dansei;чоловік;mies
-Существительные;Семья и люди;nouns;женщина;woman;kvinne|dame;女|おんな|onna|女性|じょせい|josei;жінка;nainen
-Существительные;Семья и люди;nouns;человек;person|human;person|menneske;人|ひと|hito;людина;ihminen|henkilö
-Существительные;Семья и люди;nouns;люди;people;folk|mennesker;人々|ひとびと|hitobito|人たち|ひとたち|hitotachi;люди;ihmiset
-Существительные;Семья и люди;nouns;имя|название;name;navn;名前|なまえ|namae;ім'я|назва;nimi
-Существительные;Дом;nouns;дом;house|home;hus|hjem;家|いえ|ie|うち|uchi;дім|будинок;talo|koti
+Наречия;Как часто и насколько;adv;никогда;never;aldri;決して|けっして|kesshite;ніколи;ei koskaan
+Наречия;Как часто и насколько;adv;часто;often;ofte;よく|yoku;часто;usein
+Наречия;Как часто и насколько;adv;иногда;sometimes;noen ganger;時々|ときどき|tokidoki;іноді;joskus
+Наречия;Как часто и насколько;adv;тоже;also;også;も|mo;теж;myös
+Наречия;Как часто и насколько;adv;только;only;bare;だけ|dake;тільки;vain
+Наречия;Как часто и насколько;adv;снова;again;igjen;もう一度|もういちど|mou ichido;знову;taas
+Существительные;Семья и люди;nouns;мама;mother;mor;母|はは|haha;мама;äiti
+Существительные;Семья и люди;nouns;папа;father;far;父|ちち|chichi;тато;isä
+Существительные;Семья и люди;nouns;семья;family;familie;家族|かぞく|kazoku;сім'я;perhe
+Существительные;Семья и люди;nouns;ребёнок;child;barn;子供|こども|kodomo;дитина;lapsi
+Существительные;Семья и люди;nouns;брат;brother;bror;兄|あに|ani;брат;veli
+Существительные;Семья и люди;nouns;сестра;sister;søster;姉|あね|ane;сестра;sisko
+Существительные;Семья и люди;nouns;друг;friend;venn;友達|ともだち|tomodachi;друг;ystävä
+Существительные;Семья и люди;nouns;мужчина;man;mann;男|おとこ|otoko;чоловік;mies
+Существительные;Семья и люди;nouns;женщина;woman;kvinne;女|おんな|onna;жінка;nainen
+Существительные;Семья и люди;nouns;человек;person;person;人|ひと|hito;людина;ihminen
+Существительные;Семья и люди;nouns;люди;people;folk;人々|ひとびと|hitobito;люди;ihmiset
+Существительные;Семья и люди;nouns;имя;name;navn;名前|なまえ|namae;ім'я;nimi
+Существительные;Дом;nouns;дом (здание)|дом;house;hus;家|いえ|ie;будинок;talo
+Существительные;Дом;nouns;дом (родной)|дом;home;hjem;うち|uchi;дім;koti
 Существительные;Дом;nouns;комната;room;rom;部屋|へや|heya;кімната;huone
-Существительные;Дом;nouns;дверь;door;dør;ドア|doa|扉|とびら|tobira;двері;ovi
+Существительные;Дом;nouns;дверь;door;dør;ドア|doa;двері;ovi
 Существительные;Дом;nouns;окно;window;vindu;窓|まど|mado;вікно;ikkuna
-Существительные;Дом;nouns;стол;table;bord;テーブル|teeburu|机|つくえ|tsukue;стіл;pöytä
+Существительные;Дом;nouns;стол;table;bord;テーブル|teeburu;стіл;pöytä
 Существительные;Дом;nouns;кровать;bed;seng;ベッド|beddo;ліжко;sänky
-Существительные;Дом;nouns;кухня;kitchen;kjøkken;台所|だいどころ|daidokoro|キッチン|kicchin;кухня;keittiö
-Существительные;Дом;nouns;туалет;toilet|bathroom|restroom;toalett|do;トイレ|toire;туалет;vessa|wc|kylpyhuone
+Существительные;Дом;nouns;кухня;kitchen;kjøkken;台所|だいどころ|daidokoro;кухня;keittiö
+Существительные;Дом;nouns;туалет;toilet;toalett;トイレ|toire;туалет;vessa
 Существительные;Город;nouns;улица;street;gate;通り|とおり|toori;вулиця;katu
-Существительные;Город;nouns;город;city|town;by;町|まち|machi|都市|とし|toshi;місто;kaupunki
-Существительные;Город;nouns;магазин;shop|store;butikk;店|みせ|mise;магазин|крамниця;kauppa
-Существительные;Город;nouns;вокзал|станция;station;stasjon;駅|えき|eki;вокзал|станція;asema
-Существительные;Город;nouns;автобус;bus;buss;バス|basu;автобус;bussi|linja-auto
-Существительные;Город;nouns;машина|автомобиль;car;bil;車|くるま|kuruma;машина|автомобіль;auto
-Существительные;Город;nouns;деньги;money;penger;お金|おかね|okane;гроші;raha|rahaa
+Существительные;Город;nouns;город;city;by;町|まち|machi;місто;kaupunki
+Существительные;Город;nouns;магазин;shop;butikk;店|みせ|mise;магазин;kauppa
+Существительные;Город;nouns;вокзал;station;stasjon;駅|えき|eki;вокзал;asema
+Существительные;Город;nouns;автобус;bus;buss;バス|basu;автобус;bussi
+Существительные;Город;nouns;машина;car;bil;車|くるま|kuruma;машина;auto
+Существительные;Город;nouns;деньги;money;penger;お金|おかね|okane;гроші;raha
 Существительные;Город;nouns;больница;hospital;sykehus;病院|びょういん|byouin;лікарня;sairaala
 Существительные;Еда;nouns;вода;water;vann;水|みず|mizu;вода;vesi
-Существительные;Еда;nouns;еда|пища;food;mat;食べ物|たべもの|tabemono|ご飯|ごはん|gohan;їжа;ruoka
+Существительные;Еда;nouns;еда;food;mat;食べ物|たべもの|tabemono;їжа;ruoka
 Существительные;Еда;nouns;хлеб;bread;brød;パン|pan;хліб;leipä
 Существительные;Еда;nouns;кофе;coffee;kaffe;コーヒー|koohii;кава;kahvi
-Существительные;Еда;nouns;чай;tea;te;お茶|おちゃ|ocha|茶|ちゃ|cha;чай;tee
-Существительные;Еда;nouns;молоко;milk;melk;牛乳|ぎゅうにゅう|gyuunyuu|ミルク|miruku;молоко;maito
+Существительные;Еда;nouns;чай;tea;te;お茶|おちゃ|ocha;чай;tee
+Существительные;Еда;nouns;молоко;milk;melk;牛乳|ぎゅうにゅう|gyuunyuu;молоко;maito
 Существительные;Еда;nouns;мясо;meat;kjøtt;肉|にく|niku;м'ясо;liha
 Существительные;Еда;nouns;яблоко;apple;eple;りんご|ringo;яблуко;omena
 Существительные;Время;nouns;время;time;tid;時間|じかん|jikan;час;aika
-Существительные;Время;nouns;день;day;dag;日|ひ|hi|にち|nichi;день;päivä
+Существительные;Время;nouns;день;day;dag;日|ひ|hi;день;päivä
 Существительные;Время;nouns;неделя;week;uke;週|しゅう|shuu;тиждень;viikko
-Существительные;Время;nouns;месяц;month;måned;月|つき|tsuki|ヶ月|かげつ|kagetsu;місяць;kuukausi
-Существительные;Время;nouns;год;year;år;年|とし|toshi|ねん|nen;рік;vuosi
+Существительные;Время;nouns;месяц;month;måned;月|つき|tsuki;місяць;kuukausi
+Существительные;Время;nouns;год;year;år;年|とし|toshi;рік;vuosi
 Существительные;Время;nouns;утро;morning;morgen;朝|あさ|asa;ранок;aamu
-Существительные;Время;nouns;вечер;evening;kveld;夕方|ゆうがた|yuugata|晩|ばん|ban;вечір;ilta
+Существительные;Время;nouns;вечер;evening;kveld;夕方|ゆうがた|yuugata;вечір;ilta
 Существительные;Время;nouns;ночь;night;natt;夜|よる|yoru;ніч;yö
-Числа;Числа 0–10;nums;ноль|нуль|0;zero|0;null|0;零|ゼロ|れい|zero|rei|0;нуль|0;nolla|0
-Числа;Числа 0–10;nums;один|одна|одно|1;one|1;en|ett|én|1;一|いち|ichi|1;один|одна|одне|1;yksi|1
-Числа;Числа 0–10;nums;два|две|2;two|2;to|2;二|に|ni|2;два|дві|2;kaksi|2
+Числа;Числа 0–10;nums;ноль|0;zero|0;null|0;零|ゼロ|zero|0;нуль|0;nolla|0
+Числа;Числа 0–10;nums;один|1;one|1;en|1;一|いち|ichi|1;один|1;yksi|1
+Числа;Числа 0–10;nums;два|2;two|2;to|2;二|に|ni|2;два|2;kaksi|2
 Числа;Числа 0–10;nums;три|3;three|3;tre|3;三|さん|san|3;три|3;kolme|3
-Числа;Числа 0–10;nums;четыре|4;four|4;fire|4;四|よん|し|yon|shi|4;чотири|4;neljä|4
+Числа;Числа 0–10;nums;четыре|4;four|4;fire|4;四|よん|yon|4;чотири|4;neljä|4
 Числа;Числа 0–10;nums;пять|5;five|5;fem|5;五|ご|go|5;п'ять|5;viisi|5
 Числа;Числа 0–10;nums;шесть|6;six|6;seks|6;六|ろく|roku|6;шість|6;kuusi|6
-Числа;Числа 0–10;nums;семь|7;seven|7;sju|syv|7;七|なな|しち|nana|shichi|7;сім|7;seitsemän|7
+Числа;Числа 0–10;nums;семь|7;seven|7;sju|7;七|なな|nana|7;сім|7;seitsemän|7
 Числа;Числа 0–10;nums;восемь|8;eight|8;åtte|8;八|はち|hachi|8;вісім|8;kahdeksan|8
-Числа;Числа 0–10;nums;девять|9;nine|9;ni|9;九|きゅう|く|kyuu|ku|9;дев'ять|9;yhdeksän|9
+Числа;Числа 0–10;nums;девять|9;nine|9;ni|9;九|きゅう|kyuu|9;дев'ять|9;yhdeksän|9
 Числа;Числа 0–10;nums;десять|10;ten|10;ti|10;十|じゅう|juu|10;десять|10;kymmenen|10
 Числа;Числа 11–20;nums;одиннадцать|11;eleven|11;elleve|11;十一|じゅういち|juuichi|11;одинадцять|11;yksitoista|11
 Числа;Числа 11–20;nums;двенадцать|12;twelve|12;tolv|12;十二|じゅうに|juuni|12;дванадцять|12;kaksitoista|12
 Числа;Числа 11–20;nums;тринадцать|13;thirteen|13;tretten|13;十三|じゅうさん|juusan|13;тринадцять|13;kolmetoista|13
-Числа;Числа 11–20;nums;четырнадцать|14;fourteen|14;fjorten|14;十四|じゅうよん|じゅうし|juuyon|juushi|14;чотирнадцять|14;neljätoista|14
+Числа;Числа 11–20;nums;четырнадцать|14;fourteen|14;fjorten|14;十四|じゅうよん|juuyon|14;чотирнадцять|14;neljätoista|14
 Числа;Числа 11–20;nums;пятнадцать|15;fifteen|15;femten|15;十五|じゅうご|juugo|15;п'ятнадцять|15;viisitoista|15
 Числа;Числа 11–20;nums;шестнадцать|16;sixteen|16;seksten|16;十六|じゅうろく|juuroku|16;шістнадцять|16;kuusitoista|16
-Числа;Числа 11–20;nums;семнадцать|17;seventeen|17;sytten|17;十七|じゅうなな|じゅうしち|juunana|juushichi|17;сімнадцять|17;seitsemäntoista|17
+Числа;Числа 11–20;nums;семнадцать|17;seventeen|17;sytten|17;十七|じゅうなな|juunana|17;сімнадцять|17;seitsemäntoista|17
 Числа;Числа 11–20;nums;восемнадцать|18;eighteen|18;atten|18;十八|じゅうはち|juuhachi|18;вісімнадцять|18;kahdeksantoista|18
-Числа;Числа 11–20;nums;девятнадцать|19;nineteen|19;nitten|19;十九|じゅうきゅう|じゅうく|juukyuu|juuku|19;дев'ятнадцять|19;yhdeksäntoista|19
-Числа;Числа 11–20;nums;двадцать|20;twenty|20;tjue|tyve|20;二十|にじゅう|nijuu|20;двадцять|20;kaksikymmentä|20
-Числа;Десятки и больше;nums;тридцать|30;thirty|30;tretti|tredve|30;三十|さんじゅう|sanjuu|30;тридцять|30;kolmekymmentä|30
+Числа;Числа 11–20;nums;девятнадцать|19;nineteen|19;nitten|19;十九|じゅうきゅう|juukyuu|19;дев'ятнадцять|19;yhdeksäntoista|19
+Числа;Числа 11–20;nums;двадцать|20;twenty|20;tjue|20;二十|にじゅう|nijuu|20;двадцять|20;kaksikymmentä|20
+Числа;Десятки и больше;nums;тридцать|30;thirty|30;tretti|30;三十|さんじゅう|sanjuu|30;тридцять|30;kolmekymmentä|30
 Числа;Десятки и больше;nums;сорок|40;forty|40;førti|40;四十|よんじゅう|yonjuu|40;сорок|40;neljäkymmentä|40
 Числа;Десятки и больше;nums;пятьдесят|50;fifty|50;femti|50;五十|ごじゅう|gojuu|50;п'ятдесят|50;viisikymmentä|50
 Числа;Десятки и больше;nums;шестьдесят|60;sixty|60;seksti|60;六十|ろくじゅう|rokujuu|60;шістдесят|60;kuusikymmentä|60
 Числа;Десятки и больше;nums;семьдесят|70;seventy|70;sytti|70;七十|ななじゅう|nanajuu|70;сімдесят|70;seitsemänkymmentä|70
 Числа;Десятки и больше;nums;восемьдесят|80;eighty|80;åtti|80;八十|はちじゅう|hachijuu|80;вісімдесят|80;kahdeksankymmentä|80
 Числа;Десятки и больше;nums;девяносто|90;ninety|90;nitti|90;九十|きゅうじゅう|kyuujuu|90;дев'яносто|90;yhdeksänkymmentä|90
-Числа;Десятки и больше;nums;сто|100;hundred|one hundred|a hundred|100;hundre|ett hundre|100;百|ひゃく|hyaku|100;сто|100;sata|100
-Числа;Десятки и больше;nums;тысяча|1000;thousand|one thousand|a thousand|1000;tusen|ett tusen|1000;千|せん|sen|1000;тисяча|1000;tuhat|1000
-Числа;Десятки и больше;nums;миллион|1000000;million|one million|a million|1000000;million|en million|én million|1000000;百万|ひゃくまん|hyakuman|1000000;мільйон|1000000;miljoona|1000000
+Числа;Десятки и больше;nums;сто|100;hundred|100;hundre|100;百|ひゃく|hyaku|100;сто|100;sata|100
+Числа;Десятки и больше;nums;тысяча|1000;thousand|1000;tusen|1000;千|せん|sen|1000;тисяча|1000;tuhat|1000
+Числа;Десятки и больше;nums;миллион|1000000;million|1000000;million|1000000;百万|ひゃくまん|hyakuman|1000000;мільйон|1000000;miljoona|1000000
 Короткие фразы на каждый день;Дома и в быту;phr;Я дома;I'm home;Jeg er hjemme;ただいま|tadaima;Я вдома;Olen kotona
 Короткие фразы на каждый день;Дома и в быту;phr;Я устал;I'm tired;Jeg er trøtt;疲れました|つかれました|tsukaremashita;Я втомився;Olen väsynyt
 Короткие фразы на каждый день;Дома и в быту;phr;Я голоден;I'm hungry;Jeg er sulten;お腹が空きました|おなかがすきました|onaka ga sukimashita;Я голодний;Minulla on nälkä
