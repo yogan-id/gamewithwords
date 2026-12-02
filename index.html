@@ -310,6 +310,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sec.editing .dot { border-color: var(--c); }
 .stop.add-stop .dot { border-style: dashed; border-width: 3px; border-color: var(--l2); background: var(--bg); }
 .stop.add-stop .stop-name { color: var(--l2); font-size: 15px; }
+.stop.ai-stop .dot { border-color: var(--train); }
+.stop.ai-stop .stop-name { color: var(--train); display: inline-flex; align-items: center; gap: 6px; }
+.stop.ai-stop .stop-name svg { width: 16px; height: 16px; fill: currentColor; }
 .stop.add-stop:hover { background: color-mix(in srgb, var(--l2) 7%, transparent); }
 
 /* stations */
@@ -948,6 +951,10 @@ function renderMap() {
         <button class="stop add-stop" data-si="${si}">
           <span class="dot"></span>
           <span class="stop-text"><span class="stop-name">+ Станция</span></span>
+        </button>
+        <button class="stop add-stop ai-stop" data-ai-si="${si}">
+          <span class="dot"></span>
+          <span class="stop-text"><span class="stop-name">${svg("spark")}Станция с AI</span></span>
         </button>`;
     let added = false;
     secNodes.forEach(({ n, i }) => {
@@ -1003,7 +1010,8 @@ function renderMap() {
 
   if (!editMode) return;
   app.querySelectorAll(".stop-open").forEach(b => b.onclick = () => openStation(+b.dataset.i));
-  app.querySelectorAll(".add-stop").forEach(b => b.onclick = () => addStation(+b.dataset.si));
+  app.querySelectorAll(".add-stop:not(.ai-stop)").forEach(b => b.onclick = () => addStation(+b.dataset.si));
+  app.querySelectorAll(".ai-stop").forEach(b => b.onclick = () => openAiChapter({ si: +b.dataset.aiSi }));
   document.getElementById("add-chapter").onclick = addChapter;
   document.getElementById("ai-chapter").onclick = openAiChapter;
   app.querySelectorAll("[data-ren]").forEach(b => b.onclick = e => { e.stopPropagation(); armDel = null; renaming = b.dataset.ren; renderMap(); });
@@ -1936,7 +1944,7 @@ function aiSchema(catKeys) {
   }, ["chapter", "stations"]);
 }
 
-async function aiGenerateChapter(topic, nStations, nWords) {
+async function aiGenerateChapter(topic, nStations, nWords, ctx = null) {
   const Anthropic = await loadAiSdk();
   const d = pack(), native = d.native || saved.native, target = d.target || saved.target;
   const lang = k => (LANGS[k] ? `${LANGS[k].self} (${k})` : k);
@@ -1957,8 +1965,8 @@ Group words into stations by meaning. Pick each station's label from these keys:
 Do not repeat words the learner already has.`,
     messages: [{
       role: "user",
-      content: `Topic: ${topic}
-Make ${nStations} stations with ${nWords} words each.
+      content: `${ctx ? `This goes into the existing chapter "${ctx.chapter}". Its stations already are: ${ctx.stations.join(", ") || "none"}. Make a new station that fits this chapter and does not repeat them.\n` : ""}Topic: ${topic || (ctx ? "choose a useful topic that fits the chapter" : "")}
+Make ${nStations} ${nStations === 1 ? "station" : "stations"} with ${nWords} words each.
 Words already in the dictionary (skip them): ${existing.join(", ") || "none"}`
     }]
   });
@@ -1993,11 +2001,12 @@ function aiErrorText(e) {
 }
 
 /* страница «Глава с AI»: тема → генерация → просмотр → «Добавить главу» */
-function openAiChapter() {
+function openAiChapter(opts = {}) {
+  const si = opts.si, isSt = si != null; // «Станция с AI»: одна станция в главу si
   const sheet = document.createElement("div");
   sheet.className = "sheet st-page";
   document.body.classList.add("no-scroll");
-  const st = { topic: "", nSt: 3, nW: 10, busy: false, result: null, err: "" };
+  const st = { topic: "", nSt: isSt ? 1 : 3, nW: 10, busy: false, result: null, err: "" };
   const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); renderMap(); };
   const onKey = e => { if (e.key === "Escape" && !st.busy) close(); };
   document.addEventListener("keydown", onKey);
@@ -2014,8 +2023,8 @@ function openAiChapter() {
       <div class="sheet-card st-card ai-card" role="dialog" aria-modal="true" aria-labelledby="ai-title">
         <div class="st-top">
           <button class="icon-btn st-back" id="ai-close" aria-label="Назад">${svg("chev")}</button>
-          <div class="st-head"><h2 id="ai-title">Глава с AI</h2>
-            <p class="st-sub"><span>${esc(pairLabel(pack()) || "")}</span></p></div>
+          <div class="st-head"><h2 id="ai-title">${isSt ? "Станция с AI" : "Глава с AI"}</h2>
+            <p class="st-sub"><span>${isSt ? esc(pack().sections[si].title) : esc(pairLabel(pack()) || "")}</span></p></div>
         </div>
         ${!hasKey ? `
           <div class="st-empty ai-nokey">
@@ -2025,24 +2034,24 @@ function openAiChapter() {
           </div>`
         : !r ? `
           <form class="st-form" id="ai-form" novalidate>
-            <label class="ed-field">О чём глава?<textarea class="ed-in ai-topic" id="ai-topic" rows="3" placeholder="Например: глаголы движения">${esc(st.topic)}</textarea></label>
-            <div class="ai-ideas">${ideas.map(t => `<button type="button" class="chip-btn" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>
-            <div class="toggles">${stepper("nSt", 1, 6, 1, "Станций")}${stepper("nW", 5, 20, 5, "Слов в станции")}</div>
+            <label class="ed-field">${isSt ? "О чём станция?" : "О чём глава?"}<textarea class="ed-in ai-topic" id="ai-topic" rows="3" placeholder="${isSt ? "Можно оставить пустым — AI подберёт тему под главу" : "Например: глаголы движения"}">${esc(st.topic)}</textarea></label>
+            ${isSt ? "" : `<div class="ai-ideas">${ideas.map(t => `<button type="button" class="chip-btn" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
+            <div class="toggles">${isSt ? "" : stepper("nSt", 1, 6, 1, "Станций")}${stepper("nW", 5, 20, 5, isSt ? "Слов" : "Слов в станции")}</div>
             ${st.err ? `<p class="st-err" role="alert">${esc(st.err)}</p>` : ""}
-            <p class="st-hint">Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic.</p>
+            <p class="st-hint">${isSt ? "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic." : "Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic."}</p>
             <div class="st-foot"><button type="submit" class="btn ai-go" ${st.busy ? "disabled" : ""}>${st.busy ? `<span class="ai-spin" aria-hidden="true"></span>Генерирую… обычно до минуты` : `${svg("spark")}<span>Сгенерировать</span>`}</button></div>
           </form>`
         : `
-          <label class="ed-field ai-ch">Название главы<input class="ed-in" id="ai-ch" value="${esc(r.chapter)}"></label>
+          ${isSt ? "" : `<label class="ed-field ai-ch">Название главы<input class="ed-in" id="ai-ch" value="${esc(r.chapter)}"></label>`}
           ${r.stations.map((s, i) => `
             <section class="ai-st">
               <div class="ai-st-head"><b>${esc(s.title)}</b><small>${esc(catName(s.cat))} · ${s.words.length} слов</small>
-                <button class="minus" data-drop="${i}" aria-label="Убрать станцию" title="Убрать станцию">${svg("trash")}</button></div>
+                ${isSt ? "" : `<button class="minus" data-drop="${i}" aria-label="Убрать станцию" title="Убрать станцию">${svg("trash")}</button>`}</div>
               <ul class="ai-words">${s.words.map(([w, t]) => `<li><b data-notr>${esc(w.split("|").join(" · "))}</b><span data-notr>${esc(joinVariants(t.split("|")))}</span></li>`).join("")}</ul>
             </section>`).join("")}
           <div class="st-foot ai-foot">
             <button class="btn ghost" id="ai-again">Другой вариант</button>
-            <button class="btn" id="ai-add" ${r.stations.length ? "" : "disabled"}>Добавить главу</button>
+            <button class="btn" id="ai-add" ${r.stations.length ? "" : "disabled"}>${isSt ? "Добавить станцию" : "Добавить главу"}</button>
           </div>`}
       </div>`;
     sheet.querySelector("#ai-close").onclick = () => { if (!st.busy) close(); };
@@ -2060,9 +2069,10 @@ function openAiChapter() {
       form.onsubmit = async e => {
         e.preventDefault();
         if (st.busy) return;
-        if (!st.topic.trim()) { st.err = "Напишите, о чём должна быть глава."; return draw(); }
+        if (!isSt && !st.topic.trim()) { st.err = "Напишите, о чём должна быть глава."; return draw(); }
         st.busy = true; st.err = ""; draw();
-        try { st.result = await aiGenerateChapter(st.topic.trim(), st.nSt, st.nW); }
+        const ctx = isSt ? { chapter: pack().sections[si].title, stations: pack().sections[si].levels.map(l => l.title) } : null;
+        try { st.result = await aiGenerateChapter(st.topic.trim(), st.nSt, st.nW, ctx); if (isSt) st.result.stations = st.result.stations.slice(0, 1); }
         catch (err) { st.err = aiErrorText(err); }
         st.busy = false; draw();
       };
@@ -2071,11 +2081,17 @@ function openAiChapter() {
     sheet.querySelectorAll("[data-drop]").forEach(b => b.onclick = () => { st.result.stations.splice(+b.dataset.drop, 1); draw(); });
     sheet.querySelector("#ai-again")?.addEventListener("click", () => { st.result = null; draw(); });
     sheet.querySelector("#ai-add")?.addEventListener("click", () => {
+      const toLevel = s => ({ id: newLevelId(s.cat), title: s.title, cat: s.cat, words: s.words });
+      if (isSt) {
+        editDB(db => { db.sections[si].levels.push(...st.result.stations.map(toLevel)); });
+        close();
+        return app.querySelector(`.sec[data-si="${si}"]`)?.scrollIntoView({ block: "start" });
+      }
       const title = sheet.querySelector("#ai-ch").value.trim() || st.result.chapter;
       editDB(db => { db.sections.push({ title, levels: st.result.stations.map(s => ({ id: newLevelId(s.cat), title: s.title, cat: s.cat, words: s.words })) }); });
-      const si = pack().sections.length - 1;
+      const newSi = pack().sections.length - 1;
       close();
-      app.querySelector(`.sec[data-si="${si}"]`)?.scrollIntoView({ block: "start" });
+      app.querySelector(`.sec[data-si="${newSi}"]`)?.scrollIntoView({ block: "start" });
     });
   };
   document.body.appendChild(sheet);
@@ -2098,6 +2114,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Станция с AI": "Station with AI", "О чём станция?": "What is the station about?", "Можно оставить пустым — AI подберёт тему под главу": "You can leave it empty — the AI will pick a topic that fits the chapter", "Слов": "Words", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "Model: Claude Opus 5.5. One station costs about $0.01–0.04 from your Anthropic account.",
   "Украинский": "Ukrainian", "Финский": "Finnish",
   "Короткие фразы на каждый день": "Short everyday phrases", "Дома и в быту": "At home", "В магазине и в городе": "In shops and around town", "Общение и вежливость": "Talking and politeness",
   "Японская запись": "Japanese script", "иероглифы": "kanji", "с чтением": "with reading", "азбука кана": "kana", "латиница": "Latin letters", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "What to show in Japanese words. Any answer counts: kanji, kana or romaji.",
@@ -2375,6 +2392,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Станция с AI": "Stasjon med AI", "О чём станция?": "Hva handler stasjonen om?", "Можно оставить пустым — AI подберёт тему под главу": "Kan stå tomt — AI-en velger et tema som passer kapitlet", "Слов": "Ord", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "Modell: Claude Opus 5.5. Én stasjon koster omtrent $0.01–0.04 fra Anthropic-kontoen din.",
   "Украинский": "Ukrainsk", "Финский": "Finsk",
   "Короткие фразы на каждый день": "Korte hverdagsfraser", "Дома и в быту": "Hjemme", "В магазине и в городе": "I butikken og i byen", "Общение и вежливость": "Samtale og høflighet",
   "Японская запись": "Japansk skrift", "иероглифы": "kanji", "с чтением": "med lesing", "азбука кана": "kana", "латиница": "latinske bokstaver", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "Hva som vises i japanske ord. Alle svar godtas: kanji, kana eller romaji.",
@@ -2593,6 +2611,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Станция с AI": "AIで駅を作成", "О чём станция?": "駅のテーマは？", "Можно оставить пустым — AI подберёт тему под главу": "空欄でもOK — AIが章に合うテーマを選びます", "Слов": "単語数", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "モデル：Claude Opus 5.5。1駅あたり約$0.01〜0.04がAnthropicのアカウントから請求されます。",
   "Украинский": "ウクライナ語", "Финский": "フィンランド語",
   "Короткие фразы на каждый день": "毎日の短いフレーズ", "Дома и в быту": "家で", "В магазине и в городе": "店と街で", "Общение и вежливость": "会話と礼儀",
   "Японская запись": "日本語の表記", "иероглифы": "漢字", "с чтением": "読み付き", "азбука кана": "かな", "латиница": "ローマ字", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "日本語の単語の表示方法です。答えは漢字・かな・ローマ字のどれでも正解になります。",
