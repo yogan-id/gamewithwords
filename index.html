@@ -833,6 +833,8 @@ function showVariants(all, code) {
   const rank = x => { const i = order.indexOf(jaKind(x)); return i < 0 ? 9 : i; };
   return v.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
 }
+/* варианты одной строкой: отдельные слова — через запятую, фразы и предложения — через « · » */
+const joinVariants = v => v.join(v.length > 1 && v.some(x => /[.!?。？！,]|\s/.test(x.trim())) ? " · " : ", ");
 /* чтение под иероглифами (режим «иероглифы + чтение»): первая кана после основного варианта */
 function jaReading(all, code) {
   if (code !== "ja" || jaMode() !== "kanjiRead") return "";
@@ -1183,7 +1185,7 @@ function openStation(i) {
               const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
               return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${bad ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" title="Изменить слово">
-                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b><small><span data-notr>${esc(showVariants(nat, pack().native || saved.native).join(", "))}</span>${own}</small>${bad ? wordKarma(st) : ""}</span>
+                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b><small><span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>${own}</small>${bad ? wordKarma(st) : ""}</span>
                 </button>
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
             }).join("")}
@@ -1315,7 +1317,7 @@ const refreshHeader = () => { const el = document.getElementById("hdr-counters")
 
 /* ========= ТРЕНИРОВКА: отдельно по категории и цвету слов ========= */
 // категория уровня берётся из его id: "s1-verbs" → "verbs". Новая категория (например "adv") — новый ключ здесь.
-const CATS = { verbs: "Глаголы", adj: "Прилагательные", nouns: "Существительные", adv: "Наречия", pron: "Местоимения и вопросы", nums: "Числа", phr: "Фразы", phv: "Фразовые глаголы", other: "Другое" };
+const CATS = { verbs: "Глаголы", adj: "Прилагательные", nouns: "Существительные", adv: "Наречия", pron: "Местоимения и вопросы", nums: "Числа", phr: "Фразы", other: "Другое" };
 /* свои метки (например «Фразы», «Афоризмы»): ключ → название; хранятся в браузере и внутри словарей, где используются */
 saved.customCats ||= {};
 const allCats = () => Object.assign({}, CATS, saved.customCats);
@@ -1454,6 +1456,8 @@ Object.entries(saved.customDB).forEach(([k, v]) => {
   DB[k] = v.db;
   Object.entries(v.db.cats || {}).forEach(([ck, name]) => { saved.customCats[ck] ||= name; });
 });
+if (Object.values(saved.customDB).some(v => v && v.db && v.db.sections.some(sec => sec.levels.some(l => l.cat === "phv" || l.words.some(w => w[2] === "phv")))))
+  saved.customCats.phv ||= "Фразовые глаголы";
 if (!saved.stationFlags) {
   Object.entries(DB).forEach(([k, d]) => {
     const ws = (saved.wordStats || {})[k] || {}, pr = (saved.progress[k] ||= {});
@@ -1471,7 +1475,6 @@ const CAT_ALIASES = {
   pron: ["pron", "pronoun", "pronouns", "местоимения и вопросы", "местоимения", "местоимение", "вопросы"],
   nums: ["nums", "numbers", "number", "числа", "число", "цифры"],
   phr: ["phr", "phrases", "phrase", "фразы", "фраза"],
-  phv: ["phv", "phrasal verbs", "фразовые глаголы", "фразовый глагол"],
   other: ["other", "другое", "прочее", "annet"]
 };
 const catFromText = s => {
@@ -1924,8 +1927,8 @@ function aiSchema(catKeys) {
         words: {
           type: "array",
           items: obj({
-            word: { type: "string", description: "Word or phrase in the target language; up to 2 synonyms separated by '; '" },
-            translation: { type: "string", description: "Translation in the native language; up to 3 variants separated by '; '" }
+            word: { type: "string", description: "Word or phrase in the target language. For a single word, up to 2 synonyms separated by '; '. For a phrase or sentence, exactly one version." },
+            translation: { type: "string", description: "Translation in the native language. For a single word, up to 3 variants separated by '; '. For a phrase or sentence, exactly one translation." }
           }, ["word", "translation"])
         }
       }, ["title", "label", "words"])
@@ -1949,6 +1952,7 @@ async function aiGenerateChapter(topic, nStations, nWords) {
     system: `You build chapters for a vocabulary trainer app. The learner's native language is ${lang(native)}; they are learning ${lang(target)}.
 Write chapter and station titles in the native language. "word" is in the target language, "translation" in the native language.
 Use dictionary forms (infinitive without "to" for English verbs), everyday frequent vocabulary, and accurate, natural translations.
+Phrases and sentences get exactly one version and one translation: no synonyms, no alternatives. Start them with a capital letter.
 Group words into stations by meaning. Pick each station's label from these keys: ${cats.map(([k, v]) => `${k} = ${v}`).join(", ")}.
 Do not repeat words the learner already has.`,
     messages: [{
@@ -2034,7 +2038,7 @@ function openAiChapter() {
             <section class="ai-st">
               <div class="ai-st-head"><b>${esc(s.title)}</b><small>${esc(catName(s.cat))} · ${s.words.length} слов</small>
                 <button class="minus" data-drop="${i}" aria-label="Убрать станцию" title="Убрать станцию">${svg("trash")}</button></div>
-              <ul class="ai-words">${s.words.map(([w, t]) => `<li><b data-notr>${esc(w.split("|").join(" · "))}</b><span data-notr>${esc(t.split("|").join(", "))}</span></li>`).join("")}</ul>
+              <ul class="ai-words">${s.words.map(([w, t]) => `<li><b data-notr>${esc(w.split("|").join(" · "))}</b><span data-notr>${esc(joinVariants(t.split("|")))}</span></li>`).join("")}</ul>
             </section>`).join("")}
           <div class="st-foot ai-foot">
             <button class="btn ghost" id="ai-again">Другой вариант</button>
@@ -2094,6 +2098,8 @@ function uiLang() {
 }
 
 const EN = {
+  "Украинский": "Ukrainian", "Финский": "Finnish",
+  "Короткие фразы на каждый день": "Short everyday phrases", "Дома и в быту": "At home", "В магазине и в городе": "In shops and around town", "Общение и вежливость": "Talking and politeness",
   "Японская запись": "Japanese script", "иероглифы": "kanji", "с чтением": "with reading", "азбука кана": "kana", "латиница": "Latin letters", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "What to show in Japanese words. Any answer counts: kanji, kana or romaji.",
   "Глава с AI": "Chapter with AI", "Нужен ключ Anthropic API": "An Anthropic API key is needed", "Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».": "Create a key at console.anthropic.com (API Keys) and paste it in Settings, under “AI”.", "Открыть настройки": "Open Settings", "О чём глава?": "What is the chapter about?", "Например: глаголы движения": "For example: verbs of motion", "Глаголы движения": "Verbs of motion", "В аэропорту": "At the airport", "Еда и кафе": "Food and cafés", "Работа и офис": "Work and office", "Эмоции и чувства": "Emotions and feelings", "Станций": "Stations", "Слов в станции": "Words per station", "Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic.": "Model: Claude Opus 5.5. One chapter costs about $0.03–0.10 from your Anthropic account.", "Генерирую… обычно до минуты": "Generating… usually under a minute", "Сгенерировать": "Generate", "Убрать станцию": "Remove station", "Другой вариант": "Another version", "Добавить главу": "Add chapter", "Ключ Anthropic API для кнопки «Глава с AI». Хранится только на этом устройстве, расходы — по тарифам Anthropic.": "Anthropic API key for the “Chapter with AI” button. It's stored only on this device; usage is billed at Anthropic's rates.", "Ключ сохранён": "Key saved", "Ключ Anthropic API": "Anthropic API key", "Удалить ключ": "Delete key", "Вставьте ключ.": "Paste the key.", "Ключ Anthropic начинается с sk-ant-.": "An Anthropic key starts with sk-ant-.", "Напишите, о чём должна быть глава.": "Write what the chapter should be about.", "AI отказался выполнить этот запрос. Попробуйте сформулировать тему иначе.": "The AI declined this request. Try wording the topic differently.", "Ответ получился слишком длинным. Уменьшите число станций или слов.": "The answer was too long. Use fewer stations or words.", "AI не вернул ни одного слова. Попробуйте ещё раз.": "The AI returned no words. Try again.", "Ключ не подошёл. Проверьте его в настройках.": "The key didn't work. Check it in Settings.", "У ключа нет доступа к этой модели.": "This key has no access to the model.", "Слишком много запросов подряд. Подождите минуту и попробуйте снова.": "Too many requests in a row. Wait a minute and try again.", "На счёте Anthropic закончились деньги — пополните баланс в консоли.": "Your Anthropic balance is empty — top it up in the console.", "Сервис AI сейчас перегружен. Попробуйте чуть позже.": "The AI service is busy right now. Try again a bit later.", "Нет связи с сервисом AI. Проверьте интернет.": "Can't reach the AI service. Check your internet.", "AI вернул ответ в неожиданном виде. Попробуйте ещё раз.": "The AI returned an unexpected answer. Try again.", "Не удалось загрузить AI. Проверьте интернет.": "Couldn't load the AI. Check your internet.",
   "Прохождение": "Passing", "слов без ошибки в уроке, чтобы открылась следующая": "of words without mistakes in a lesson to open the next one", "слов без ошибки, чтобы сдать экзамен главы": "of words without mistakes to pass the chapter exam",
@@ -2369,6 +2375,8 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Украинский": "Ukrainsk", "Финский": "Finsk",
+  "Короткие фразы на каждый день": "Korte hverdagsfraser", "Дома и в быту": "Hjemme", "В магазине и в городе": "I butikken og i byen", "Общение и вежливость": "Samtale og høflighet",
   "Японская запись": "Japansk skrift", "иероглифы": "kanji", "с чтением": "med lesing", "азбука кана": "kana", "латиница": "latinske bokstaver", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "Hva som vises i japanske ord. Alle svar godtas: kanji, kana eller romaji.",
   "Глава с AI": "Kapittel med AI", "Нужен ключ Anthropic API": "Du trenger en Anthropic API-nøkkel", "Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».": "Lag en nøkkel på console.anthropic.com (API Keys) og lim den inn i Innstillinger under «AI».", "Открыть настройки": "Åpne innstillinger", "О чём глава?": "Hva handler kapitlet om?", "Например: глаголы движения": "For eksempel: bevegelsesverb", "Глаголы движения": "Bevegelsesverb", "В аэропорту": "På flyplassen", "Еда и кафе": "Mat og kafé", "Работа и офис": "Jobb og kontor", "Эмоции и чувства": "Følelser", "Станций": "Stasjoner", "Слов в станции": "Ord per stasjon", "Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic.": "Modell: Claude Opus 5.5. Ett kapittel koster omtrent $0.03–0.10 fra Anthropic-kontoen din.", "Генерирую… обычно до минуты": "Genererer … vanligvis under ett minutt", "Сгенерировать": "Generer", "Убрать станцию": "Fjern stasjon", "Другой вариант": "En annen versjon", "Добавить главу": "Legg til kapittel", "Ключ Anthropic API для кнопки «Глава с AI». Хранится только на этом устройстве, расходы — по тарифам Anthropic.": "Anthropic API-nøkkel for knappen «Kapittel med AI». Lagres bare på denne enheten; bruk faktureres etter Anthropics priser.", "Ключ сохранён": "Nøkkel lagret", "Ключ Anthropic API": "Anthropic API-nøkkel", "Удалить ключ": "Slett nøkkel", "Вставьте ключ.": "Lim inn nøkkelen.", "Ключ Anthropic начинается с sk-ant-.": "En Anthropic-nøkkel begynner med sk-ant-.", "Напишите, о чём должна быть глава.": "Skriv hva kapitlet skal handle om.", "AI отказался выполнить этот запрос. Попробуйте сформулировать тему иначе.": "AI-en avslo forespørselen. Prøv å formulere temaet annerledes.", "Ответ получился слишком длинным. Уменьшите число станций или слов.": "Svaret ble for langt. Bruk færre stasjoner eller ord.", "AI не вернул ни одного слова. Попробуйте ещё раз.": "AI-en returnerte ingen ord. Prøv igjen.", "Ключ не подошёл. Проверьте его в настройках.": "Nøkkelen virket ikke. Sjekk den i Innstillinger.", "У ключа нет доступа к этой модели.": "Nøkkelen har ikke tilgang til modellen.", "Слишком много запросов подряд. Подождите минуту и попробуйте снова.": "For mange forespørsler på rad. Vent et minutt og prøv igjen.", "На счёте Anthropic закончились деньги — пополните баланс в консоли.": "Anthropic-saldoen er tom — fyll på i konsollen.", "Сервис AI сейчас перегружен. Попробуйте чуть позже.": "AI-tjenesten er opptatt nå. Prøv igjen litt senere.", "Нет связи с сервисом AI. Проверьте интернет.": "Får ikke kontakt med AI-tjenesten. Sjekk internett.", "AI вернул ответ в неожиданном виде. Попробуйте ещё раз.": "AI-en ga et uventet svar. Prøv igjen.", "Не удалось загрузить AI. Проверьте интернет.": "Kunne ikke laste AI. Sjekk internett.",
   "Прохождение": "Bestått", "слов без ошибки в уроке, чтобы открылась следующая": "av ordene uten feil i leksjonen for å åpne neste", "слов без ошибки, чтобы сдать экзамен главы": "av ordene uten feil for å bestå kapitteleksamen",
@@ -2585,6 +2593,8 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Украинский": "ウクライナ語", "Финский": "フィンランド語",
+  "Короткие фразы на каждый день": "毎日の短いフレーズ", "Дома и в быту": "家で", "В магазине и в городе": "店と街で", "Общение и вежливость": "会話と礼儀",
   "Японская запись": "日本語の表記", "иероглифы": "漢字", "с чтением": "読み付き", "азбука кана": "かな", "латиница": "ローマ字", "Что показывать в японских словах. Засчитывается любой вариант ответа: иероглифы, кана или ромадзи.": "日本語の単語の表示方法です。答えは漢字・かな・ローマ字のどれでも正解になります。",
   "Глава с AI": "AIで章を作成", "Нужен ключ Anthropic API": "Anthropic APIキーが必要です", "Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».": "console.anthropic.com（API Keys）でキーを作成し、設定の「AI」に貼り付けてください。", "Открыть настройки": "設定を開く", "О чём глава?": "章のテーマは？", "Например: глаголы движения": "例：移動の動詞", "Глаголы движения": "移動の動詞", "В аэропорту": "空港で", "Еда и кафе": "食べ物とカフェ", "Работа и офис": "仕事とオフィス", "Эмоции и чувства": "感情と気持ち", "Станций": "駅の数", "Слов в станции": "1駅あたりの単語数", "Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic.": "モデル：Claude Opus 5.5。1章あたり約$0.03〜0.10がAnthropicのアカウントから請求されます。", "Генерирую… обычно до минуты": "生成中…通常1分以内", "Сгенерировать": "生成する", "Убрать станцию": "駅を外す", "Другой вариант": "別の案", "Добавить главу": "章を追加", "Ключ Anthropic API для кнопки «Глава с AI». Хранится только на этом устройстве, расходы — по тарифам Anthropic.": "「AIで章を作成」ボタン用のAnthropic APIキー。この端末にのみ保存され、料金はAnthropicの料金表に従います。", "Ключ сохранён": "キー保存済み", "Ключ Anthropic API": "Anthropic APIキー", "Удалить ключ": "キーを削除", "Вставьте ключ.": "キーを貼り付けてください。", "Ключ Anthropic начинается с sk-ant-.": "Anthropicのキーは sk-ant- で始まります。", "Напишите, о чём должна быть глава.": "章のテーマを書いてください。", "AI отказался выполнить этот запрос. Попробуйте сформулировать тему иначе.": "AIがこの依頼を断りました。テーマを言い換えてみてください。", "Ответ получился слишком длинным. Уменьшите число станций или слов.": "回答が長すぎます。駅や単語の数を減らしてください。", "AI не вернул ни одного слова. Попробуйте ещё раз.": "AIが単語を返しませんでした。もう一度お試しください。", "Ключ не подошёл. Проверьте его в настройках.": "キーが無効です。設定で確認してください。", "У ключа нет доступа к этой модели.": "このキーではモデルを利用できません。", "Слишком много запросов подряд. Подождите минуту и попробуйте снова.": "リクエストが多すぎます。1分ほど待ってから再試行してください。", "На счёте Anthropic закончились деньги — пополните баланс в консоли.": "Anthropicの残高がありません。コンソールでチャージしてください。", "Сервис AI сейчас перегружен. Попробуйте чуть позже.": "AIサービスが混雑しています。少し後で再試行してください。", "Нет связи с сервисом AI. Проверьте интернет.": "AIサービスに接続できません。インターネットを確認してください。", "AI вернул ответ в неожиданном виде. Попробуйте ещё раз.": "AIの回答が想定外の形式でした。もう一度お試しください。", "Не удалось загрузить AI. Проверьте интернет.": "AIを読み込めませんでした。インターネットを確認してください。",
   "Прохождение": "クリア", "слов без ошибки в уроке, чтобы открылась следующая": "次の駅が開くために必要な、ミスなしの単語の割合", "слов без ошибки, чтобы сдать экзамен главы": "章の試験に合格するために必要な、ミスなしの単語の割合",
@@ -3167,7 +3177,7 @@ const MODES = ["type", "cards", "listen"]; // кнопка в уроке пер�
 const modeName = m => m === "cards" ? "Карточки" : m === "listen" ? "Слушать" : "Ввод";
 
 /* ----- озвучка: слово произносится голосом устройства (Web Speech API) ----- */
-const SPEECH_LANG = { ru: "ru-RU", en: "en-US", no: "nb-NO", ja: "ja-JP" };
+const SPEECH_LANG = { ru: "ru-RU", en: "en-US", no: "nb-NO", ja: "ja-JP", uk: "uk-UA", fi: "fi-FI" };
 const canSpeak = () => typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
 function voicesFor(code) {
   if (!canSpeak()) return [];
@@ -3186,6 +3196,7 @@ function voiceFor(code) {
 /* произнести текст; возвращает false, если голоса для языка нет */
 function speak(text, code) {
   if (!canSpeak()) return false;
+  text = String(text).replace(/\s*\([^)]*\)/g, "").trim() || text; // подсказки в скобках, например «hän (mies)», не читаются вслух
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = SPEECH_LANG[code] || code; u.rate = 0.85;
@@ -3348,7 +3359,7 @@ function revealHTML(variants, translations) {
   const seen = new Set([expandShort(main)]);
   const also = rest.filter(v => { const k = expandShort(v); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3);
   return `<span class="rv-main">${esc(main)}</span>`
-    + (translations ? `<span class="rv-tr">${esc(translations.slice(0, 2).join(", "))}</span>` : "")
+    + (translations ? `<span class="rv-tr">${esc(joinVariants(translations.slice(0, 2)))}</span>` : "")
     + (also.length ? `<span class="rv-also">${uiLang() === "ru" ? "также" : tx("также")}: ${esc(also.join(" · "))}</span>` : "");
 }
 /* длинная фраза не должна наезжать на кнопки: шрифт уменьшается, пока ответ не поместится над ними */
@@ -3454,7 +3465,7 @@ function renderResult() {
       ${lessonCounters}
       <div class="wordlist">
         ${node.words.map(([e, ru]) => { const c = lcat(wid(e));
-          return `<div data-notr><span class="cnt ${c}">${showVariants(e, pack().target || saved.target).join(", ")}</span><span>${showVariants(ru, pack().native || saved.native).join(", ")}</span></div>`; }).join("")}
+          return `<div data-notr><span class="cnt ${c}">${showVariants(e, pack().target || saved.target).join(", ")}</span><span>${joinVariants(showVariants(ru, pack().native || saved.native))}</span></div>`; }).join("")}
       </div>
       ${reviewList}
       <button class="btn" id="home">${isTrain ? "К карте" : passed ? "Дальше по линии" : "К карте"}</button>

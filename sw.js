@@ -1,6 +1,6 @@
 /* Офлайн-режим: файлы приложения берутся из кэша сразу, а в фоне обновляются из сети.
    Новая версия видна при следующем запуске. При больших изменениях можно поднять VERSION. */
-const VERSION = "gww-1";
+const VERSION = "gww-2";
 const CORE = ["./", "index.html", "words/start.js", "manifest.webmanifest",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png"];
 
