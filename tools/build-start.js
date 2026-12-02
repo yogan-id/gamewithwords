@@ -31,7 +31,7 @@ function parseCSV(text) {
   return rows.filter(r => r.some(x => x.trim() !== ""));
 }
 const clean = s => String(s || "").split(/[|;]/).map(x => x.trim()).filter(Boolean).join("|");
-const CATS = ["verbs", "adj", "nouns", "adv", "pron", "nums", "other", "phr"];
+const CATS = ["verbs", "adj", "nouns", "adv", "pron", "q", "nums", "other", "phr"];
 
 const langRows = parseCSV(fs.readFileSync(path.join(root, "data/start/languages.csv"), "utf8")).slice(1);
 const langs = Object.fromEntries(langRows.map(([code, name, self]) => [code.trim(), { name: name.trim(), self: self.trim() }]));

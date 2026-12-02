@@ -1325,7 +1325,7 @@ const refreshHeader = () => { const el = document.getElementById("hdr-counters")
 
 /* ========= ТРЕНИРОВКА: отдельно по категории и цвету слов ========= */
 // категория уровня берётся из его id: "s1-verbs" → "verbs". Новая категория (например "adv") — новый ключ здесь.
-const CATS = { verbs: "Глаголы", adj: "Прилагательные", nouns: "Существительные", adv: "Наречия", pron: "Местоимения и вопросы", nums: "Числа", phr: "Фразы", other: "Другое" };
+const CATS = { verbs: "Глаголы", adj: "Прилагательные", nouns: "Существительные", adv: "Наречия", pron: "Местоимения", q: "Вопросы", nums: "Числа", phr: "Фразы", other: "Другое" };
 /* свои метки (например «Фразы», «Афоризмы»): ключ → название; хранятся в браузере и внутри словарей, где используются */
 saved.customCats ||= {};
 const allCats = () => Object.assign({}, CATS, saved.customCats);
@@ -1464,6 +1464,16 @@ Object.entries(saved.customDB).forEach(([k, v]) => {
   DB[k] = v.db;
   Object.entries(v.db.cats || {}).forEach(([ck, name]) => { saved.customCats[ck] ||= name; });
 });
+if (!saved.qLabel) {
+  Object.keys(saved.progress || {}).forEach(k => {
+    const pr = saved.progress[k];
+    if (/^tpl-/.test(k) && !saved.customDB[k] && pr["st:s1-pron-2"]) { pr["st:s1-q-2"] = true; delete pr["st:s1-pron-2"]; }
+  });
+  Object.entries(saved.customDB).forEach(([k, v]) => {
+    if (/^tpl-/.test(k) && v && v.db) v.db.sections.forEach(sec => sec.levels.forEach(l => { if (l.cat === "pron" && l.title === "Вопросы") l.cat = "q"; }));
+  });
+  saved.qLabel = true; store.save(saved);
+}
 if (Object.values(saved.customDB).some(v => v && v.db && v.db.sections.some(sec => sec.levels.some(l => l.cat === "phv" || l.words.some(w => w[2] === "phv")))))
   saved.customCats.phv ||= "Фразовые глаголы";
 if (!saved.stationFlags) {
@@ -1480,7 +1490,8 @@ const CAT_ALIASES = {
   adj: ["adj", "adjective", "adjectives", "прилагательные", "прилагательное"],
   nouns: ["nouns", "noun", "существительные", "существительное"],
   adv: ["adv", "adverb", "adverbs", "наречия", "наречие"],
-  pron: ["pron", "pronoun", "pronouns", "местоимения и вопросы", "местоимения", "местоимение", "вопросы"],
+  pron: ["pron", "pronoun", "pronouns", "местоимения и вопросы", "местоимения", "местоимение"],
+  q: ["q", "question", "questions", "question words", "вопросы", "вопрос", "вопросительные слова"],
   nums: ["nums", "numbers", "number", "числа", "число", "цифры"],
   phr: ["phr", "phrases", "phrase", "фразы", "фраза"],
   other: ["other", "другое", "прочее", "annet"]

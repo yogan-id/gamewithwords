@@ -11,14 +11,14 @@
 База;Местоимения;pron;тот;that;den der;あれ|are;той;tuo
 База;Местоимения;pron;здесь;here;her;ここ|koko;тут;täällä
 База;Местоимения;pron;там;there;der;そこ|soko;там;siellä
-База;Вопросы;pron;что;what;hva;何|なに|nani;що;mikä
-База;Вопросы;pron;кто;who;hvem;誰|だれ|dare;хто;kuka
-База;Вопросы;pron;где;where;hvor;どこ|doko;де;missä
-База;Вопросы;pron;когда;when;når;いつ|itsu;коли;milloin
-База;Вопросы;pron;почему;why;hvorfor;なぜ|naze;чому;miksi
-База;Вопросы;pron;как;how;hvordan;どう|dou;як;miten
-База;Вопросы;pron;который;which;hvilken;どれ|dore;котрий;kumpi
-База;Вопросы;pron;сколько;how much;hvor mye;いくら|ikura;скільки;kuinka paljon
+База;Вопросы;q;что;what;hva;何|なに|nani;що;mikä
+База;Вопросы;q;кто;who;hvem;誰|だれ|dare;хто;kuka
+База;Вопросы;q;где;where;hvor;どこ|doko;де;missä
+База;Вопросы;q;когда;when;når;いつ|itsu;коли;milloin
+База;Вопросы;q;почему;why;hvorfor;なぜ|naze;чому;miksi
+База;Вопросы;q;как;how;hvordan;どう|dou;як;miten
+База;Вопросы;q;который;which;hvilken;どれ|dore;котрий;kumpi
+База;Вопросы;q;сколько;how much;hvor mye;いくら|ikura;скільки;kuinka paljon
 База;Фразы;phr;привет;hello;hei;こんにちは|konnichiwa;привіт;hei
 База;Фразы;phr;пока;bye;ha det;じゃあね|jaa ne;бувай;moikka
 База;Фразы;phr;до свидания;goodbye;ha det bra;さようなら|sayounara;до побачення;näkemiin
