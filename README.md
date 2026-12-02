@@ -10,7 +10,6 @@
 web/            приложение — один код для сайта, iPhone и Android (публикуется на GitHub Pages)
   index.html      сама игра
   words/start.js  стартовый курс (собирается из data/start, руками не править)
-  dicts/          готовые словари для загрузки через «+ Добавить → Загрузить словарь»
   icons/, manifest.webmanifest, sw.js   установка на телефон и офлайн-режим
 data/start/     таблицы стартового курса (Excel / Google Таблицы)
 tools/          build-start.js — сборка курса, make-icons.ps1 — иконки
