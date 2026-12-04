@@ -2320,10 +2320,10 @@ function renderAcct(box) {
     <p class="ai-set-note">Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.</p>
     <form class="acct-form" id="acct-form" novalidate>
       <input class="ed-in" id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Почта" value="${esc(a.email)}" ${a.sent ? "readonly" : ""}>
-      ${a.sent ? `<input class="ed-in" id="acct-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Код из письма" aria-label="Код из письма">` : ""}
-      <button type="submit" class="btn" ${a.busy ? "disabled" : ""}>${a.busy ? "Подождите…" : a.sent ? "Войти" : "Получить письмо"}</button>
+      ${a.sent ? `<input class="ed-in" id="acct-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Код из письма" aria-label="Код из письма" value="${esc(a.code || "")}">` : ""}
+      <button type="submit" class="btn" ${a.busy ? "disabled" : ""}>${a.busy ? "Подождите…" : a.sent ? "Войти" : "Получить код"}</button>
     </form>
-    ${a.sent ? `<p class="ai-set-note">Письмо отправлено на <b data-notr>${esc(a.email)}</b>. Введите код из письма или откройте ссылку из него на этом устройстве. <button class="link-btn" id="acct-again">Другая почта</button></p>` : ""}
+    ${a.sent ? `<p class="ai-set-note">Код отправлен на <b data-notr>${esc(a.email)}</b>. Введите его здесь — письмо можно открыть на любом устройстве. <button class="link-btn" id="acct-again">Другая почта</button></p>` : ""}
     ${a.err ? `<p class="st-err" role="alert">${esc(a.err)}</p>` : ""}`;
   box.querySelector("#acct-sync")?.addEventListener("click", () => syncNow());
   box.querySelector("#acct-out")?.addEventListener("click", async e => {
@@ -2335,14 +2335,20 @@ function renderAcct(box) {
   });
   box.querySelector("#acct-again")?.addEventListener("click", () => { acctStep = { email: "", sent: false, err: "", busy: false }; renderAcct(box); box.querySelector("#acct-email")?.focus(); });
   const form = box.querySelector("#acct-form");
+  // введённое запоминается сразу: пока первый раз грузится модуль входа, блок перерисовывается и поля создаются заново
+  const emailIn = box.querySelector("#acct-email"), codeIn = box.querySelector("#acct-code");
+  if (emailIn && !a.sent) emailIn.oninput = () => { a.email = emailIn.value; };
+  if (codeIn) codeIn.oninput = () => { a.code = codeIn.value; };
   if (form) form.onsubmit = async e => {
     e.preventDefault();
     if (a.busy) return;
     a.err = "";
+    if (emailIn && !a.sent) a.email = emailIn.value;
+    if (codeIn) a.code = codeIn.value;
     try {
       const sb = await sbClient();
       if (!a.sent) {
-        const email = box.querySelector("#acct-email").value.trim();
+        const email = (a.email || "").trim();
         if (!/^\S+@\S+\.\S+$/.test(email)) { a.err = "Проверьте адрес почты."; return renderAcct(box); }
         a.email = email; a.busy = true; renderAcct(box);
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
@@ -2350,7 +2356,7 @@ function renderAcct(box) {
         if (error) { a.err = /rate|seconds|limit/i.test(error.message) ? "Слишком часто. Подождите минуту и попробуйте снова." : "Не удалось отправить письмо: " + error.message; return renderAcct(box); }
         a.sent = true; renderAcct(box); box.querySelector("#acct-code")?.focus();
       } else {
-        const token = (box.querySelector("#acct-code").value || "").replace(/\s/g, "");
+        const token = (a.code || "").replace(/\s/g, "");
         if (!/^\d{6,10}$/.test(token)) { a.err = "Введите код из письма — только цифры."; return renderAcct(box); }
         a.busy = true; renderAcct(box);
         const { error } = await sb.auth.verifyOtp({ email: a.email, token, type: "email" });
@@ -2378,6 +2384,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Аккаунт": "Account", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "Sign in to keep your dictionaries and progress the same on all your devices.", "Получить код": "Get a code", "Войти": "Sign in", "Подождите…": "Please wait…", "Код из письма": "Code from the email", "Почта": "Email", "Код отправлен на": "The code was sent to", "Введите его здесь — письмо можно открыть на любом устройстве.": "Enter it here — you can open the email on any device.", "Другая почта": "Use another email", "Вы вошли как": "Signed in as", "Синхронизировать": "Sync now", "Точно выйти?": "Sign out?", "Синхронизация…": "Syncing…", "Не удалось синхронизировать": "Couldn't sync", "Синхронизировано только что": "Synced just now", "Нейросетевая озвучка:": "Neural voice:", "включена": "on", "нет доступа": "no access", "Проверьте адрес почты.": "Check the email address.", "Слишком часто. Подождите минуту и попробуйте снова.": "Too often. Wait a minute and try again.", "Введите код из письма — только цифры.": "Enter the code from the email — digits only.", "Код не подошёл или устарел. Запросите новое письмо.": "The code is wrong or expired. Request a new email.", "Нет связи с сервером входа. Проверьте интернет.": "Can't reach the sign-in server. Check your internet.",
   "Нейросетевой голос": "Neural voice", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "high-quality voice; each word downloads once and then plays offline",
   "Слова с AI": "Words with AI", "Какие слова добавить?": "Which words to add?", "Можно оставить пустым — AI добавит слова по теме станции": "You can leave it empty — the AI will add words on the station's topic", "Новые слова": "New words", "Убрать слово": "Remove word", "Добавить слова": "Add words", "Добавить слова с AI": "Add words with AI",
   "Станция с AI": "Station with AI", "О чём станция?": "What is the station about?", "Можно оставить пустым — AI подберёт тему под главу": "You can leave it empty — the AI will pick a topic that fits the chapter", "Слов": "Words", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "Model: Claude Opus 5.5. One station costs about $0.01–0.04 from your Anthropic account.",
@@ -2483,6 +2490,7 @@ const uiTables = () => (uiLang() === "no" ? { T: NO, L: NO_LOWER, P: NO_PATTERNS
   : { T: EN, L: EN_LOWER, P: EN_PATTERNS, F: EN_PHRASES });
 const tx = s => { const u = uiTables(); return u.T[s] ?? u.L[s] ?? trText(s) ?? s; };
 const EN_PATTERNS = [
+  [/^Синхронизировано (\d+) мин назад$/, "Synced $1 min ago"],
   [/^Начать · (\d+)$/, "Start · $1"],
   [/^Как у станции — (.+)$/, (m, a) => `Same as station — ${tx(a)}`],
   [/^(\d+) слов$/, "$1 words"],
@@ -2658,6 +2666,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Аккаунт": "Konto", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "Logg inn for å ha de samme ordbøkene og fremgangen på alle enhetene dine.", "Получить код": "Få en kode", "Войти": "Logg inn", "Подождите…": "Vent litt …", "Код из письма": "Kode fra e-posten", "Почта": "E-post", "Код отправлен на": "Koden ble sendt til", "Введите его здесь — письмо можно открыть на любом устройстве.": "Skriv den inn her — du kan åpne e-posten på hvilken som helst enhet.", "Другая почта": "Annen e-post", "Вы вошли как": "Logget inn som", "Синхронизировать": "Synkroniser", "Точно выйти?": "Logge ut?", "Синхронизация…": "Synkroniserer …", "Не удалось синхронизировать": "Kunne ikke synkronisere", "Синхронизировано только что": "Synkronisert akkurat nå", "Нейросетевая озвучка:": "Nevral stemme:", "включена": "på", "нет доступа": "ingen tilgang", "Проверьте адрес почты.": "Sjekk e-postadressen.", "Слишком часто. Подождите минуту и попробуйте снова.": "For ofte. Vent et minutt og prøv igjen.", "Введите код из письма — только цифры.": "Skriv inn koden fra e-posten — bare sifre.", "Код не подошёл или устарел. Запросите новое письмо.": "Koden er feil eller utløpt. Be om en ny e-post.", "Нет связи с сервером входа. Проверьте интернет.": "Får ikke kontakt med innloggingsserveren. Sjekk internett.",
   "Нейросетевой голос": "Nevral stemme", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "stemme i høy kvalitet; hvert ord lastes ned én gang og spilles så av uten nett",
   "Слова с AI": "Ord med AI", "Какие слова добавить?": "Hvilke ord vil du legge til?", "Можно оставить пустым — AI добавит слова по теме станции": "Kan stå tomt — AI-en legger til ord om stasjonens tema", "Новые слова": "Nye ord", "Убрать слово": "Fjern ord", "Добавить слова": "Legg til ord", "Добавить слова с AI": "Legg til ord med AI",
   "Станция с AI": "Stasjon med AI", "О чём станция?": "Hva handler stasjonen om?", "Можно оставить пустым — AI подберёт тему под главу": "Kan stå tomt — AI-en velger et tema som passer kapitlet", "Слов": "Ord", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "Modell: Claude Opus 5.5. Én stasjon koster omtrent $0.01–0.04 fra Anthropic-kontoen din.",
@@ -2748,6 +2757,7 @@ const NO = {
 };
 const NO_LOWER = { "глаголы": "verb", "прилагательные": "adjektiv", "существительные": "substantiv", "наречия": "adverb", "местоимения и вопросы": "pronomen og spørsmål", "числа": "tall", "все категории": "alle kategorier" };
 const NO_PATTERNS = [
+  [/^Синхронизировано (\d+) мин назад$/, "Synkronisert for $1 min siden"],
   [/^Начать · (\d+)$/, "Start · $1"],
   [/^Как у станции — (.+)$/, (m, a) => `Som stasjonen — ${tx(a)}`],
   [/^(\d+) слов$/, "$1 ord"],
@@ -2879,6 +2889,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Аккаунт": "アカウント", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "ログインすると、辞書と進み具合がすべての端末で同じになります。", "Получить код": "コードを受け取る", "Войти": "ログイン", "Подождите…": "お待ちください…", "Код из письма": "メールのコード", "Почта": "メール", "Код отправлен на": "コードの送信先：", "Введите его здесь — письмо можно открыть на любом устройстве.": "ここに入力してください。メールはどの端末で開いても大丈夫です。", "Другая почта": "別のメール", "Вы вошли как": "ログイン中：", "Синхронизировать": "今すぐ同期", "Точно выйти?": "ログアウトしますか？", "Синхронизация…": "同期中…", "Не удалось синхронизировать": "同期できませんでした", "Синхронизировано только что": "たった今同期しました", "Нейросетевая озвучка:": "ニューラル音声：", "включена": "オン", "нет доступа": "利用不可", "Проверьте адрес почты.": "メールアドレスを確認してください。", "Слишком часто. Подождите минуту и попробуйте снова.": "頻度が高すぎます。1分待ってからもう一度お試しください。", "Введите код из письма — только цифры.": "メールのコードを入力してください（数字のみ）。", "Код не подошёл или устарел. Запросите новое письмо.": "コードが違うか期限切れです。新しいメールを請求してください。", "Нет связи с сервером входа. Проверьте интернет.": "ログインサーバーに接続できません。インターネットを確認してください。",
   "Нейросетевой голос": "ニューラル音声", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "高品質な音声。単語は一度だけダウンロードされ、その後はオフラインで再生されます",
   "Слова с AI": "AIで単語を追加", "Какие слова добавить?": "どんな単語を追加しますか？", "Можно оставить пустым — AI добавит слова по теме станции": "空欄でもOK — AIが駅のテーマに合う単語を追加します", "Новые слова": "新しい単語", "Убрать слово": "単語を外す", "Добавить слова": "単語を追加", "Добавить слова с AI": "AIで単語を追加",
   "Станция с AI": "AIで駅を作成", "О чём станция?": "駅のテーマは？", "Можно оставить пустым — AI подберёт тему под главу": "空欄でもOK — AIが章に合うテーマを選びます", "Слов": "単語数", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "モデル：Claude Opus 5.5。1駅あたり約$0.01〜0.04がAnthropicのアカウントから請求されます。",
@@ -2969,6 +2980,7 @@ const JA = {
 };
 const JA_LOWER = { "глаголы": "動詞", "прилагательные": "形容詞", "существительные": "名詞", "наречия": "副詞", "местоимения и вопросы": "代名詞と疑問詞", "числа": "数字", "все категории": "全カテゴリー" };
 const JA_PATTERNS = [
+  [/^Синхронизировано (\d+) мин назад$/, "$1分前に同期しました"],
   [/^Начать · (\d+)$/, "開始 · $1"],
   [/^Как у станции — (.+)$/, (m, a) => `駅と同じ — ${tx(a)}`],
   [/^(\d+) слов$/, "$1語"],
