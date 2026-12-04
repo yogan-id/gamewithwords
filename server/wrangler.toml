@@ -1,0 +1,23 @@
+# Сервер озвучки GameWithWords (Cloudflare Worker)
+# Публикация:  cd server && npx wrangler@4 deploy
+# Ключ Google (один раз):  npx wrangler@4 secret put GOOGLE_TTS_KEY
+name = "gww-tts"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://yogan-id.github.io,http://localhost:8765"
+
+# общий кэш звуков (каждое слово озвучивается один раз для всех)
+[[kv_namespaces]]
+binding = "AUDIO"
+id = "6454772ada234766beda0624d536200f"
+
+# ограничитель запросов: по одному объекту на устройство, на IP и общий
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]

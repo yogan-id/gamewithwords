@@ -752,6 +752,7 @@ let saved = Object.assign({
   lang: "en-ru", reverse: false, progress: {}, wordStats: {},
   trainRedeem: false, // отмывать карму в тренировке
   trainErrors: true,  // записывать ошибки тренировки в статистику слов
+  ttsCloud: true,     // нейросетевой голос Google, если ключ задан
   stationPassPct: STATION_PASS_PCT, // сколько % слов без ошибки нужно в уроке, чтобы станция засчиталась
   examPassPct: EXAM_PASS_PCT,       // то же для экзамена
   redeemYellow: 5,    // сколько раз подряд вписать жёлтое слово, чтобы оно стало зелёным
@@ -1217,8 +1218,9 @@ function openStation(i) {
       sheet.querySelector("#st-cat").setAttribute("aria-label", "Ярлык станции");
       sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { view = +b.dataset.wi; delArmed = false; draw("#w-t"); });
       const tgt = pack().target || saved.target;
+      ttsPrefetch(lv.words.map(w => w[0].split("|")[0]), tgt);
       sheet.querySelectorAll(".st-play").forEach(b => {
-        if (!canSpeak()) return b.remove();
+        if (!canSay()) return b.remove();
         b.onclick = () => {
           speak(lv.words[+b.dataset.say][0].split("|")[0], tgt);
           sheet.querySelectorAll(".st-play.on").forEach(x => x.classList.remove("on"));
@@ -2142,6 +2144,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Нейросетевой голос": "Neural voice", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "high-quality voice; each word downloads once and then plays offline",
   "Слова с AI": "Words with AI", "Какие слова добавить?": "Which words to add?", "Можно оставить пустым — AI добавит слова по теме станции": "You can leave it empty — the AI will add words on the station's topic", "Новые слова": "New words", "Убрать слово": "Remove word", "Добавить слова": "Add words", "Добавить слова с AI": "Add words with AI",
   "Станция с AI": "Station with AI", "О чём станция?": "What is the station about?", "Можно оставить пустым — AI подберёт тему под главу": "You can leave it empty — the AI will pick a topic that fits the chapter", "Слов": "Words", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "Model: Claude Opus 5.5. One station costs about $0.01–0.04 from your Anthropic account.",
   "Украинский": "Ukrainian", "Финский": "Finnish",
@@ -2421,6 +2424,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Нейросетевой голос": "Nevral stemme", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "stemme i høy kvalitet; hvert ord lastes ned én gang og spilles så av uten nett",
   "Слова с AI": "Ord med AI", "Какие слова добавить?": "Hvilke ord vil du legge til?", "Можно оставить пустым — AI добавит слова по теме станции": "Kan stå tomt — AI-en legger til ord om stasjonens tema", "Новые слова": "Nye ord", "Убрать слово": "Fjern ord", "Добавить слова": "Legg til ord", "Добавить слова с AI": "Legg til ord med AI",
   "Станция с AI": "Stasjon med AI", "О чём станция?": "Hva handler stasjonen om?", "Можно оставить пустым — AI подберёт тему под главу": "Kan stå tomt — AI-en velger et tema som passer kapitlet", "Слов": "Ord", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "Modell: Claude Opus 5.5. Én stasjon koster omtrent $0.01–0.04 fra Anthropic-kontoen din.",
   "Украинский": "Ukrainsk", "Финский": "Finsk",
@@ -2641,6 +2645,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Нейросетевой голос": "ニューラル音声", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "高品質な音声。単語は一度だけダウンロードされ、その後はオフラインで再生されます",
   "Слова с AI": "AIで単語を追加", "Какие слова добавить?": "どんな単語を追加しますか？", "Можно оставить пустым — AI добавит слова по теме станции": "空欄でもOK — AIが駅のテーマに合う単語を追加します", "Новые слова": "新しい単語", "Убрать слово": "単語を外す", "Добавить слова": "単語を追加", "Добавить слова с AI": "AIで単語を追加",
   "Станция с AI": "AIで駅を作成", "О чём станция?": "駅のテーマは？", "Можно оставить пустым — AI подберёт тему под главу": "空欄でもOK — AIが章に合うテーマを選びます", "Слов": "単語数", "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic.": "モデル：Claude Opus 5.5。1駅あたり約$0.01〜0.04がAnthropicのアカウントから請求されます。",
   "Украинский": "ウクライナ語", "Финский": "フィンランド語",
@@ -2901,6 +2906,9 @@ function openSettings() {
         <button role="radio" data-mode="listen" aria-checked="${saved.mode === "listen"}">Слушать<small>слово звучит вслух, «Знаю / Не знаю» — для иероглифов и произношения</small></button>
       </div>
 
+      ${TTS_URL ? `<div class="toggles"><button class="toggle" role="switch" data-key="ttsCloud" aria-checked="${saved.ttsCloud !== false}">
+        <span><b>Нейросетевой голос</b><small>качественная озвучка; слово скачивается один раз и потом звучит без интернета</small></span><i></i>
+      </button></div>` : ""}
       <h3>Голос <small class="voice-lang" data-notr>${esc(LANGS[pack().target || saved.target]?.self || "")}</small></h3>
       <div class="voice-row">
         <select class="lang" id="set-voice" aria-label="Голос"></select>
@@ -3071,7 +3079,7 @@ function openSettings() {
     const vs = voicesFor(vCode), cur = (saved.voices || {})[vCode] || "";
     vSel.innerHTML = `<option value="">Авто — голос по умолчанию</option>`
       + vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === cur ? "selected" : ""} data-notr>${esc(v.name)} · ${esc(v.lang)}</option>`).join("");
-    sheet.querySelector("#voice-none").hidden = canSpeak() && vs.length > 0;
+    sheet.querySelector("#voice-none").hidden = ttsCloud() || (canSpeak() && vs.length > 0);
   };
   fillVoices();
   if (canSpeak()) speechSynthesis.addEventListener("voiceschanged", fillVoices, { once: true });
@@ -3199,6 +3207,7 @@ function openHelp() {
 /* ========= УРОК / ЭКЗАМЕН ========= */
 let L = null;
 function startLesson(node) {
+  ttsPrefetch(node.words.map(w => w[0].split("|")[0]), pack().target || saved.target);
   openSection = null; // после урока карта снова раскроет текущий раздел
   const isTrain = node.type === "train";
   const secDone = examPassed(node.si);
@@ -3226,9 +3235,71 @@ const MODE_ICONS = {
 const MODES = ["type", "cards", "listen"]; // кнопка в уроке переключает по кругу
 const modeName = m => m === "cards" ? "Карточки" : m === "listen" ? "Слушать" : "Ввод";
 
-/* ----- озвучка: слово произносится голосом устройства (Web Speech API) ----- */
+/* ----- озвучка -----
+   1) Нейросетевые голоса через свой сервер (Cloudflare Worker gww-tts): ключ Google хранится только на сервере,
+      там же общий кэш (каждое слово озвучивается один раз для всех) и лимиты. Готовый звук хранится и на устройстве
+      (Cache Storage "gww-tts-2") — дальше звучит мгновенно и без интернета.
+   2) Если сервер недоступен, лимит исчерпан или нет связи — голос устройства (Web Speech API). */
 const SPEECH_LANG = { ru: "ru-RU", en: "en-US", no: "nb-NO", ja: "ja-JP", uk: "uk-UA", fi: "fi-FI" };
+const TTS_URL = "https://gww-tts.gamewithwords.workers.dev"; // пусто — только голос устройства
+const TTS_CACHE = "gww-tts-2";
+const ttsCloud = () => !!TTS_URL && saved.ttsCloud !== false && typeof caches !== "undefined" && !!SPEECH_LANG;
 const canSpeak = () => typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
+const canSay = () => ttsCloud() || canSpeak(); // есть хоть какой-то голос — показывать кнопки звука
+const sayText = t => String(t).replace(/\s*\([^)]*\)/g, "").trim() || String(t); // подсказки в скобках, например «hän (mies)», не читаются
+
+/* анонимный номер устройства — только чтобы сервер считал лимиты на устройство */
+const ttsDevice = () => (saved.deviceId ||= (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()));
+let ttsPauseUntil = 0; // сервер сказал «подождите» (лимит) — до этого времени новые слова говорит голос устройства
+/* звук слова: из хранилища устройства, а если его там нет — с сервера (и сразу сохранить) */
+async function cloudAudio(text, code) {
+  if (!SPEECH_LANG[code]) throw new Error("lang");
+  const key = `${TTS_URL}/tts?lang=${code}&text=${encodeURIComponent(text)}`;
+  const cache = await caches.open(TTS_CACHE);
+  const hit = await cache.match(key);
+  if (hit) return hit.blob();
+  if (navigator.onLine === false) throw new Error("offline");
+  if (Date.now() < ttsPauseUntil) throw new Error("paused");
+  const r = await fetch(key, { headers: { "X-Device": ttsDevice() } });
+  if (r.status === 429) { ttsPauseUntil = Date.now() + 1000 * (+r.headers.get("Retry-After") || 60); throw new Error("limited"); }
+  if (!r.ok) throw new Error("tts " + r.status);
+  const blob = await r.blob();
+  await cache.put(key, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
+  return blob;
+}
+/* заранее скачать озвучку списка слов (станция, урок): по одному, без ошибок наружу */
+async function ttsPrefetch(texts, code) {
+  if (!ttsCloud() || navigator.onLine === false) return;
+  for (const t of [...new Set(texts.map(sayText))]) { try { await cloudAudio(t, code); } catch { return; } }
+}
+
+/* проигрыватель. На iPhone звук разрешён только по нажатию, поэтому один и тот же элемент «разблокируется»
+   тишиной при первом касании, а потом им можно играть и после загрузки звука. */
+const ttsAudio = new Audio();
+function silentWav() {
+  const n = 400, b = new ArrayBuffer(44 + n), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); d.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, "data"); d.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+let ttsUnlocked = false, ttsSeq = 0;
+addEventListener("pointerdown", () => {
+  if (ttsUnlocked || !ttsCloud()) return;
+  ttsUnlocked = true; ttsAudio.src = silentWav(); ttsAudio.play().catch(() => { ttsUnlocked = false; });
+}, true);
+async function playCloud(text, code) {
+  const my = ++ttsSeq;
+  const blob = await cloudAudio(text, code);
+  if (my !== ttsSeq) return; // уже нажали другое слово
+  if (ttsAudio.dataset.url) URL.revokeObjectURL(ttsAudio.dataset.url);
+  ttsAudio.dataset.url = ttsAudio.src = URL.createObjectURL(blob);
+  await ttsAudio.play();
+}
+
+/* голоса устройства: свой выбор из настроек, иначе лучший — улучшенные («Enhanced», «Premium», «Natural») выше,
+   роботизированные и шуточные голоса iPhone/Mac (Albert, Zarvox, Bells, Fred…) не берутся */
+const BAD_VOICES = /\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Bruce|Agnes|Vicki|Victoria|Princess|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i;
 function voicesFor(code) {
   if (!canSpeak()) return [];
   const want = (SPEECH_LANG[code] || code).toLowerCase(), base = want.split("-")[0];
@@ -3236,23 +3307,32 @@ function voicesFor(code) {
 }
 function voiceFor(code) {
   if (!canSpeak()) return null;
-  const want = (SPEECH_LANG[code] || code).toLowerCase(), base = want.split("-")[0];
-  const vs = speechSynthesis.getVoices();
+  const vs = voicesFor(code);
   const chosen = saved.voices && saved.voices[code] && vs.find(v => v.voiceURI === saved.voices[code]);
   if (chosen) return chosen;
-  return vs.find(v => v.lang.toLowerCase() === want) || vs.find(v => v.lang.toLowerCase().startsWith(base))
-    || (base === "nb" ? vs.find(v => /^(no|nn)/i.test(v.lang)) : null) || null;
+  const want = (SPEECH_LANG[code] || code).toLowerCase();
+  const score = v => (BAD_VOICES.test(v.name) ? 100 : 0) + (/premium|enhanced|natural|neural|online|siri/i.test(v.name + " " + v.voiceURI) ? 0 : 10)
+    + (v.lang.toLowerCase().replace("_", "-") === want ? 0 : 1) + (v.localService === false ? 0 : 2);
+  return vs.slice().sort((a, b) => score(a) - score(b))[0] || null;
 }
-/* произнести текст; возвращает false, если голоса для языка нет */
-function speak(text, code) {
+function deviceSpeak(text, code) {
   if (!canSpeak()) return false;
-  text = String(text).replace(/\s*\([^)]*\)/g, "").trim() || text; // подсказки в скобках, например «hän (mies)», не читаются вслух
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = SPEECH_LANG[code] || code; u.rate = 0.85;
   const v = voiceFor(code); if (v) u.voice = v;
   speechSynthesis.speak(u);
   return !!v || speechSynthesis.getVoices().length === 0; // список голосов может быть ещё не загружен — тогда пробуем
+}
+/* произнести текст; возвращает false, если голоса для языка нет совсем */
+function speak(text, code) {
+  text = sayText(text);
+  if (ttsCloud()) {
+    if (canSpeak()) speechSynthesis.cancel();
+    playCloud(text, code).catch(() => deviceSpeak(text, code));
+    return true;
+  }
+  return deviceSpeak(text, code);
 }
 if (canSpeak()) speechSynthesis.getVoices(); // заранее подгрузить список голосов
 
@@ -3427,8 +3507,8 @@ function wireCards(revealText) {
   box.style.minHeight = box.offsetHeight + "px";
   // слово изучаемого языка звучит, когда открывается перевод (в «Слушать» оно уже звучит и есть своя кнопка)
   const tgt = pack().target || saved.target, say = word[0].split("|")[0];
-  const sayIt = () => { if (canSpeak()) speak(say, tgt); };
-  const withSay = saved.mode === "cards" && canSpeak();
+  const sayIt = () => { if (canSay()) speak(say, tgt); };
+  const withSay = saved.mode === "cards" && canSay();
   const show = cls => {
     reveal.innerHTML = revealText;
     reveal.className = "reveal " + cls + (withSay ? " sayable" : ""); reveal.hidden = false; fitReveal();
