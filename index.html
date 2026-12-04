@@ -267,6 +267,18 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ai-words span { color: var(--muted); text-align: right; }
 .st-page .st-foot.ai-foot { grid-template-columns: 1fr 1.4fr; }
 .st-page #ai-form .st-foot { grid-template-columns: 1fr; margin-top: 4px; }
+.acct-card { padding: 14px; border: 1px solid var(--rule); background: var(--surface); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.acct-who { display: flex; align-items: center; gap: 12px; }
+.acct-who > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.acct-who small { font-size: 12px; color: var(--muted); }
+.acct-who b { font: 600 15px var(--body); overflow-wrap: anywhere; }
+.acct-ava { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--l2); color: #fff; font: 700 16px var(--display); }
+.sheet p.acct-sync, .sheet p.acct-perm { margin: 0; font-size: 13px; }
+.sheet p.acct-sync.bad { color: var(--bad); }
+.acct-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acct-actions .btn { padding: 11px 8px; font-size: 13px; }
+.acct-form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--l2); font: inherit; text-decoration: underline; cursor: pointer; }
 .ai-key-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
 .ai-key-row .btn { width: auto; padding: 12px 16px; }
 .sheet p.ai-set-note, .sheet p.ai-set-msg { font-size: 13px; }
@@ -2128,6 +2140,228 @@ function openAiChapter(opts = {}) {
   draw();
 }
 
+/* ========= АККАУНТ И СИНХРОНИЗАЦИЯ (Supabase) =========
+   Вход по почте: письмо с кодом (вводится в приложении) или со ссылкой. Сессия хранится в localStorage "gww-auth".
+   Синхронизируются: свои и изменённые словари (dictionaries), прогресс (progress), статистика слов (word_stats), общие настройки (settings).
+   Как: после изменений (через 3 с), при открытии приложения и при возвращении в него — сначала забираем изменения с сервера,
+   потом отправляем свои. Что изменилось у себя, видно по сравнению с последней синхронизированной копией (localStorage "gww-sync").
+   Если запись поменялась и тут, и на другом устройстве: прогресс складывается, статистика слова объединяется (ошибки — максимум,
+   «вписано верно» — если хоть где-то), словарь и настройки — побеждает это устройство (при первой синхронизации — сервер).
+   Права (permissions.can_tts / can_ai) выставляет владелец в Supabase; приложение их только читает. */
+const SB_URL = "https://yuvgdzwgsjlmbgbyglgf.supabase.co";
+const SB_KEY = "sb_publishable_cWK8rr03Cj-UxFZRsd-Btg_2mAuTfN1"; // публичный ключ: без входа по нему ничего не прочитать (правила доступа в базе)
+const SB_SDK = "https://esm.sh/@supabase/supabase-js@2.45.4";
+const SYNC_KEY = "gww-sync";
+const SYNC_SETTINGS = ["mode", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
+  "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart"];
+const acct = { sb: null, session: null, perms: null, status: "", at: 0, error: "" };
+let sbLoading = null;
+async function sbClient() {
+  if (acct.sb) return acct.sb;
+  return sbLoading ||= (async () => {
+    const { createClient } = await import(SB_SDK);
+    acct.sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit", storageKey: "gww-auth" } });
+    acct.sb.auth.onAuthStateChange((ev, session) => {
+      const was = acct.session && acct.session.user.id;
+      acct.session = session;
+      if (session && session.user.id !== was) { loadPerms(); syncNow(); }
+      if (!session) { acct.perms = null; }
+      refreshAcctUI();
+    });
+    const { data } = await acct.sb.auth.getSession();
+    acct.session = data.session;
+    if (acct.session) { loadPerms(); syncNow(); }
+    return acct.sb;
+  })();
+}
+async function loadPerms() {
+  try {
+    const { data } = await acct.sb.from("permissions").select("can_tts,can_ai").maybeSingle();
+    acct.perms = data || { can_tts: false, can_ai: false };
+  } catch { acct.perms = null; }
+  refreshAcctUI();
+}
+const syncBase = () => { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); } catch { return null; } };
+const setSyncBase = b => { try { localStorage.setItem(SYNC_KEY, JSON.stringify(b)); } catch {} };
+const J = v => JSON.stringify(v ?? null);
+
+/* текущие локальные данные, разложенные по записям */
+function localRecords() {
+  const d = {}, p = {}, w = {};
+  Object.entries(saved.customDB || {}).forEach(([k, v]) => { if (v && v.db) d[k] = v.db; });
+  Object.entries(saved.progress || {}).forEach(([k, v]) => { if (v && Object.keys(v).length) p[k] = v; });
+  Object.entries(saved.wordStats || {}).forEach(([k, ws]) => Object.entries(ws || {}).forEach(([word, st]) => { w[k + "\u0001" + word] = st; }));
+  const s = {}; SYNC_SETTINGS.forEach(k => { if (saved[k] !== undefined) s[k] = saved[k]; });
+  return { d, p, w, s };
+}
+const mergeStat = (a, b) => ({ ...a, ...b, m: Math.max(a.m || 0, b.m || 0), ty: Math.max(a.ty || 0, b.ty || 0), ok: !!(a.ok || b.ok) });
+
+let syncTimer = null, syncing = false, syncAgain = false, applying = false;
+function syncSoon() { if (!acct.session || applying) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 3000); }
+async function syncNow() {
+  if (!acct.sb || !acct.session) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; acct.status = "sync"; refreshAcctUI();
+  try {
+    const uid = acct.session.user.id;
+    let base = syncBase();
+    if (!base || base.user !== uid) base = { user: uid, pulled: {}, d: {}, p: {}, w: {}, s: null };
+    const first = !base.pulled.dictionaries;
+    const sb = acct.sb, changedLocal = { remoteApplied: false };
+
+    /* 1. забрать с сервера всё, что изменилось после прошлой синхронизации */
+    const pull = async (table, cols) => {
+      const since = base.pulled[table] ? new Date(Date.parse(base.pulled[table]) - 120000).toISOString() : "1970-01-01T00:00:00Z";
+      const rows = []; let from = 0;
+      for (;;) {
+        const { data, error } = await sb.from(table).select(cols).gt("updated_at", since).order("updated_at").range(from, from + 999);
+        if (error) throw error;
+        rows.push(...data); if (data.length < 1000) break; from += 1000;
+      }
+      return rows;
+    };
+    const [rd, rp, rw, rs] = await Promise.all([
+      pull("dictionaries", "dict_key,data,deleted,updated_at"), pull("progress", "dict_key,data,updated_at"),
+      pull("word_stats", "dict_key,word,data,updated_at"), pull("settings", "data,updated_at")]);
+    const L = localRecords();
+    applying = true;
+    for (const r of rd) {
+      const k = r.dict_key, localChanged = J(L.d[k]) !== J(base.d[k]);
+      if (!first && !r.deleted && J(r.data) === J(base.d[k])) continue; // это уже было здесь
+      if (localChanged && !first) continue; // на этом устройстве словарь правили или удалили позже — это и уйдёт на сервер
+      if (r.deleted) {
+        if (saved.customDB[k]) { delete saved.customDB[k]; if (BUILTIN_DB[k]) DB[k] = BUILTIN_DB[k]; else delete DB[k]; }
+        delete base.d[k]; delete L.d[k];
+        if (!DB[saved.lang]) saved.lang = visibleDicts()[0] || Object.keys(DB)[0];
+      } else {
+        saved.customDB[k] = { importedAt: Date.now(), db: r.data }; DB[k] = r.data;
+        Object.entries(r.data.cats || {}).forEach(([ck, name]) => { saved.customCats[ck] ||= name; });
+        base.d[k] = r.data; L.d[k] = r.data;
+      }
+      changedLocal.remoteApplied = true;
+    }
+    for (const r of rp) {
+      const k = r.dict_key, cur = saved.progress[k] || {};
+      const merged = { ...r.data, ...cur }; // пройденное складывается
+      saved.progress[k] = merged; base.p[k] = r.data; L.p[k] = merged; changedLocal.remoteApplied = true;
+    }
+    for (const r of rw) {
+      const id = r.dict_key + "\u0001" + r.word, cur = (saved.wordStats[r.dict_key] || {})[r.word];
+      const localChanged = J(cur) !== J(base.w[id]);
+      const val = cur && (localChanged || first) ? mergeStat(r.data, cur) : r.data;
+      (saved.wordStats[r.dict_key] ||= {})[r.word] = val; base.w[id] = r.data; L.w[id] = val; changedLocal.remoteApplied = true;
+    }
+    if (rs.length) {
+      const r = rs[rs.length - 1], localChanged = J(L.s) !== J(base.s);
+      if (!localChanged || first) { Object.assign(saved, r.data); L.s = { ...r.data }; changedLocal.remoteApplied = true; }
+      base.s = r.data;
+    }
+    for (const t of ["dictionaries", "progress", "word_stats", "settings"]) {
+      const rows = { dictionaries: rd, progress: rp, word_stats: rw, settings: rs }[t];
+      if (rows.length) base.pulled[t] = rows[rows.length - 1].updated_at; else base.pulled[t] ||= new Date(0).toISOString();
+    }
+    if (changedLocal.remoteApplied) store.save(saved);
+    applying = false;
+
+    /* 2. отправить своё: всё, что отличается от последней синхронизированной копии */
+    const now = new Date().toISOString(), N = localRecords();
+    const up = async (table, rows, conflict) => {
+      for (let i = 0; i < rows.length; i += 500) {
+        const { error } = await sb.from(table).upsert(rows.slice(i, i + 500), { onConflict: conflict });
+        if (error) throw error;
+      }
+    };
+    const dRows = Object.keys({ ...N.d, ...base.d }).filter(k => J(N.d[k]) !== J(base.d[k]))
+      .map(k => N.d[k] ? { user_id: uid, dict_key: k, data: N.d[k], deleted: false, updated_at: now } : { user_id: uid, dict_key: k, data: {}, deleted: true, updated_at: now });
+    const pRows = Object.keys(N.p).filter(k => J(N.p[k]) !== J(base.p[k])).map(k => ({ user_id: uid, dict_key: k, data: N.p[k], updated_at: now }));
+    const wRows = Object.keys(N.w).filter(id => J(N.w[id]) !== J(base.w[id])).map(id => { const [k, word] = id.split("\u0001"); return { user_id: uid, dict_key: k, word, data: N.w[id], updated_at: now }; });
+    await up("dictionaries", dRows, "user_id,dict_key");
+    await up("progress", pRows, "user_id,dict_key");
+    await up("word_stats", wRows, "user_id,dict_key,word");
+    if (J(N.s) !== J(base.s)) await up("settings", [{ user_id: uid, data: N.s, updated_at: now }], "user_id");
+    base.d = N.d; base.p = N.p; base.w = N.w; base.s = N.s;
+    setSyncBase(base);
+    acct.status = "ok"; acct.at = Date.now(); acct.error = "";
+    if (changedLocal.remoteApplied && screen !== "lesson" && screen !== "result" && !document.querySelector(".sheet")) rerenderScreen();
+  } catch (e) {
+    applying = false;
+    acct.status = "error"; acct.error = String((e && e.message) || e);
+  }
+  syncing = false; refreshAcctUI();
+  if (syncAgain) { syncAgain = false; syncSoon(); }
+}
+// любое сохранение — через 3 с синхронизация; при возвращении в приложение — тоже
+{ const _save = store.save; store.save = s => { _save(s); syncSoon(); }; }
+addEventListener("focus", () => { if (acct.session) syncSoon(); });
+addEventListener("online", () => { if (acct.session) syncSoon(); });
+// вход уже был — поднимаем сессию при запуске (иначе SDK не грузится вовсе)
+try { if (localStorage.getItem("gww-auth") || /access_token=/.test(location.hash)) sbClient().catch(() => {}); } catch {}
+
+/* ----- блок «Аккаунт» в настройках ----- */
+let acctBox = null, acctStep = { email: "", sent: false, err: "", busy: false };
+function refreshAcctUI() { if (acctBox && acctBox.isConnected) renderAcct(acctBox); }
+function renderAcct(box) {
+  acctBox = box;
+  const s = acct.session, a = acctStep;
+  const ago = acct.at ? Math.max(0, Math.round((Date.now() - acct.at) / 60000)) : null;
+  const syncText = acct.status === "sync" ? "Синхронизация…" : acct.status === "error" ? "Не удалось синхронизировать" : ago === null ? "" : ago < 1 ? "Синхронизировано только что" : `Синхронизировано ${ago} мин назад`;
+  box.innerHTML = s ? `
+    <div class="acct-card">
+      <div class="acct-who"><span class="acct-ava" aria-hidden="true">${esc((s.user.email || "?")[0].toUpperCase())}</span>
+        <span><small>Вы вошли как</small><b data-notr>${esc(s.user.email || "")}</b></span></div>
+      <p class="acct-sync ${acct.status === "error" ? "bad" : ""}">${esc(syncText)}</p>
+      ${acct.perms ? `<p class="acct-perm">Нейросетевая озвучка: <b>${acct.perms.can_tts ? "включена" : "нет доступа"}</b></p>` : ""}
+      <div class="acct-actions">
+        <button class="btn ghost" id="acct-sync">Синхронизировать</button>
+        <button class="btn ghost" id="acct-out">Выйти</button>
+      </div>
+    </div>`
+  : `
+    <p class="ai-set-note">Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.</p>
+    <form class="acct-form" id="acct-form" novalidate>
+      <input class="ed-in" id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Почта" value="${esc(a.email)}" ${a.sent ? "readonly" : ""}>
+      ${a.sent ? `<input class="ed-in" id="acct-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Код из письма" aria-label="Код из письма">` : ""}
+      <button type="submit" class="btn" ${a.busy ? "disabled" : ""}>${a.busy ? "Подождите…" : a.sent ? "Войти" : "Получить письмо"}</button>
+    </form>
+    ${a.sent ? `<p class="ai-set-note">Письмо отправлено на <b data-notr>${esc(a.email)}</b>. Введите код из письма или откройте ссылку из него на этом устройстве. <button class="link-btn" id="acct-again">Другая почта</button></p>` : ""}
+    ${a.err ? `<p class="st-err" role="alert">${esc(a.err)}</p>` : ""}`;
+  box.querySelector("#acct-sync")?.addEventListener("click", () => syncNow());
+  box.querySelector("#acct-out")?.addEventListener("click", async e => {
+    const b = e.currentTarget;
+    if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = "Точно выйти?"; b.classList.add("dict-danger", "confirm"); return; }
+    try { await acct.sb.auth.signOut(); } catch {}
+    try { localStorage.removeItem(SYNC_KEY); } catch {}
+    acct.session = null; acct.perms = null; acctStep = { email: "", sent: false, err: "", busy: false }; renderAcct(box);
+  });
+  box.querySelector("#acct-again")?.addEventListener("click", () => { acctStep = { email: "", sent: false, err: "", busy: false }; renderAcct(box); box.querySelector("#acct-email")?.focus(); });
+  const form = box.querySelector("#acct-form");
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    if (a.busy) return;
+    a.err = "";
+    try {
+      const sb = await sbClient();
+      if (!a.sent) {
+        const email = box.querySelector("#acct-email").value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(email)) { a.err = "Проверьте адрес почты."; return renderAcct(box); }
+        a.email = email; a.busy = true; renderAcct(box);
+        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+        a.busy = false;
+        if (error) { a.err = /rate|seconds|limit/i.test(error.message) ? "Слишком часто. Подождите минуту и попробуйте снова." : "Не удалось отправить письмо: " + error.message; return renderAcct(box); }
+        a.sent = true; renderAcct(box); box.querySelector("#acct-code")?.focus();
+      } else {
+        const token = (box.querySelector("#acct-code").value || "").replace(/\s/g, "");
+        if (!/^\d{6,10}$/.test(token)) { a.err = "Введите код из письма — только цифры."; return renderAcct(box); }
+        a.busy = true; renderAcct(box);
+        const { error } = await sb.auth.verifyOtp({ email: a.email, token, type: "email" });
+        a.busy = false;
+        if (error) { a.err = "Код не подошёл или устарел. Запросите новое письмо."; return renderAcct(box); }
+        acctStep = { email: "", sent: false, err: "", busy: false }; renderAcct(box);
+      }
+    } catch (err) { a.busy = false; a.err = "Нет связи с сервером входа. Проверьте интернет."; renderAcct(box); }
+  };
+}
+
 /* ========= ЯЗЫК ИНТЕРФЕЙСА =========
    Интерфейс написан по-русски; для английского всё, что появляется на экране, переводится автоматически
    по таблице ниже (точные строки, шаблоны с числами и длинные фразы внутри составных текстов).
@@ -2876,6 +3110,9 @@ function openSettings() {
         <button class="icon-btn" id="set-close" aria-label="Закрыть">${svg("close")}</button>
       </div>
 
+      <h3>Аккаунт</h3>
+      <div id="acct-box"></div>
+
       <h3><label for="set-ui">Язык интерфейса</label></h3>
       <select class="lang" id="set-ui">
         <option value="auto" ${!saved.uiLang || saved.uiLang === "auto" ? "selected" : ""}>Авто — как родной язык</option>
@@ -3019,6 +3256,7 @@ function openSettings() {
   sheet.onclick = e => { if (e.target === sheet) close(); };
   document.addEventListener("keydown", onKey);
   document.body.appendChild(sheet);
+  renderAcct(sheet.querySelector("#acct-box"));
   sheet.querySelector("#set-close").onclick = close;
   sheet.querySelector("#set-close").focus();
 
@@ -3243,7 +3481,7 @@ const modeName = m => m === "cards" ? "Карточки" : m === "listen" ? "С�
 const SPEECH_LANG = { ru: "ru-RU", en: "en-US", no: "nb-NO", ja: "ja-JP", uk: "uk-UA", fi: "fi-FI" };
 const TTS_URL = "https://gww-tts.gamewithwords.workers.dev"; // пусто — только голос устройства
 const TTS_CACHE = "gww-tts-2";
-const ttsCloud = () => !!TTS_URL && saved.ttsCloud !== false && typeof caches !== "undefined" && !!SPEECH_LANG;
+const ttsCloud = () => !!TTS_URL && saved.ttsCloud !== false && typeof caches !== "undefined" && !!(acct.session && acct.perms && acct.perms.can_tts);
 const canSpeak = () => typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
 const canSay = () => ttsCloud() || canSpeak(); // есть хоть какой-то голос — показывать кнопки звука
 const sayText = t => String(t).replace(/\s*\([^)]*\)/g, "").trim() || String(t); // подсказки в скобках, например «hän (mies)», не читаются
@@ -3260,7 +3498,8 @@ async function cloudAudio(text, code) {
   if (hit) return hit.blob();
   if (navigator.onLine === false) throw new Error("offline");
   if (Date.now() < ttsPauseUntil) throw new Error("paused");
-  const r = await fetch(key, { headers: { "X-Device": ttsDevice() } });
+  const r = await fetch(key, { headers: { "X-Device": ttsDevice(), "Authorization": "Bearer " + acct.session.access_token } });
+  if (r.status === 401 || r.status === 403) { loadPerms(); throw new Error("no access"); }
   if (r.status === 429) { ttsPauseUntil = Date.now() + 1000 * (+r.headers.get("Retry-After") || 60); throw new Error("limited"); }
   if (!r.ok) throw new Error("tts " + r.status);
   const blob = await r.blob();
