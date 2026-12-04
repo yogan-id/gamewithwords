@@ -244,14 +244,14 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Вход по коду из письма — включить после подключения своей почты (SMTP): на бесплатном тарифе со встроенной почтой шаблоны менять нельзя (вход в приложении — вводом кода, без ссылок)
-# [auth.email.template.magic_link]
-# subject = "Код для входа в GameWithWords · Sign-in code"
-# content_path = "./supabase/templates/code.html"
+# Вход по коду из письма (своя почта SMTP подключена в панели Supabase)
+[auth.email.template.magic_link]
+subject = "Код для входа в GameWithWords · Sign-in code"
+content_path = "./supabase/templates/code.html"
 
-# [auth.email.template.confirmation]
-# subject = "Код для входа в GameWithWords · Sign-in code"
-# content_path = "./supabase/templates/code.html"
+[auth.email.template.confirmation]
+subject = "Код для входа в GameWithWords · Sign-in code"
+content_path = "./supabase/templates/code.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
