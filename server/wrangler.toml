@@ -7,6 +7,9 @@ compatibility_date = "2026-11-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://yogan-id.github.io,http://localhost:8765"
+# Supabase: проверка входа и прав (публичный ключ, без секретов)
+SUPABASE_URL = "https://yuvgdzwgsjlmbgbyglgf.supabase.co"
+SUPABASE_KEY = "sb_publishable_cWK8rr03Cj-UxFZRsd-Btg_2mAuTfN1"
 
 # общий кэш звуков (каждое слово озвучивается один раз для всех)
 [[kv_namespaces]]

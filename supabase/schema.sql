@@ -58,3 +58,32 @@ create policy "own rows" on public.dictionaries for all to authenticated using (
 create policy "own rows" on public.progress     for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own rows" on public.word_stats   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own rows" on public.settings     for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Привилегии: кому разрешены озвучка через сервер и AI через сервер.
+-- Строка создаётся сама при регистрации (галочки выключены). Включает их только владелец приложения:
+-- Supabase → Table Editor → permissions → поставить true в can_tts / can_ai нужному человеку.
+create table if not exists public.permissions (
+  user_id    uuid        not null references auth.users (id) on delete cascade primary key,
+  email      text,
+  can_tts    boolean     not null default false,
+  can_ai     boolean     not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.permissions enable row level security;
+-- пользователь может только ПРОЧИТАТЬ свою строку; менять права через приложение нельзя
+drop policy if exists "read own permissions" on public.permissions;
+create policy "read own permissions" on public.permissions for select to authenticated using (user_id = auth.uid());
+
+-- при регистрации нового пользователя — строка прав с выключенными галочками
+create or replace function public.create_permissions_row() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.permissions (user_id, email) values (new.id, new.email) on conflict (user_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created_permissions on auth.users;
+create trigger on_auth_user_created_permissions after insert on auth.users
+  for each row execute function public.create_permissions_row();
+
+-- для уже зарегистрированных пользователей (если SQL выполняется повторно)
+insert into public.permissions (user_id, email) select id, email from auth.users on conflict (user_id) do nothing;

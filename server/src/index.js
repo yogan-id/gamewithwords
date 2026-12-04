@@ -4,7 +4,9 @@
    - Общий кэш: каждое слово озвучивается один раз для всех и хранится в KV (AUDIO); повторы бесплатны и не ограничиваются.
    - Новые слова (стоят денег) ограничиваются: «ведро с жетонами» на устройство и на IP, нарастающий штраф
      при превышении (1 мин → 2 → 4 … до 24 ч), дневной потолок на устройство и общий дневной бюджет.
-   - Превышение → 429; приложение тогда тихо говорит голосом устройства. */
+   - Превышение → 429; приложение тогда тихо говорит голосом устройства.
+   - Доступ только вошедшим (токен Supabase в заголовке Authorization) с галочкой permissions.can_tts —
+     её ставит владелец в Supabase. Нет входа → 401, нет галочки → 403. */
 
 const LANGS = { ru: "ru-RU", en: "en-US", no: "nb-NO", ja: "ja-JP", uk: "uk-UA", fi: "fi-FI" };
 const MAX_TEXT = 80;
@@ -30,6 +32,9 @@ export default {
     if (!LANGS[lang]) return json({ error: "bad_lang" }, 400, cors);
     if (!text || text.length > MAX_TEXT) return json({ error: "bad_text" }, 400, cors);
 
+    const who = await permission(env, req, "can_tts");
+    if (who === "no_login") return json({ error: "login_required" }, 401, cors);
+    if (who !== "ok") return json({ error: "no_permission" }, 403, cors);
     if (!env.GOOGLE_TTS_KEY) return json({ error: "no_key" }, 503, cors);
     let voice;
     try { voice = await pickVoice(env, lang); } catch (e) { return json({ error: "voice_failed", detail: String(e.message || e) }, 502, cors); }
@@ -66,6 +71,23 @@ export default {
     return audio(bytes, cors, "miss");
   }
 };
+
+/* право пользователя: Supabase сам проверяет токен (поддельный → 401) и по правилам доступа отдаёт только его строку прав.
+   Ответ запоминается на 5 минут, чтобы не спрашивать базу на каждое слово. */
+const permCache = new Map();
+async function permission(env, req, perm) {
+  const auth = req.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!token || token.length < 20) return "no_login";
+  const key = perm + ":" + token, c = permCache.get(key);
+  if (c && c.exp > Date.now()) return c.res;
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/permissions?select=${perm}`, { headers: { apikey: env.SUPABASE_KEY, Authorization: "Bearer " + token } });
+  let res = "no_login";
+  if (r.ok) { const rows = await r.json(); res = rows[0] && rows[0][perm] ? "ok" : "no_permission"; }
+  if (permCache.size > 5000) permCache.clear();
+  permCache.set(key, { res, exp: Date.now() + 300_000 });
+  return res;
+}
 
 /* голос Google для языка: выбирается один раз (Neural2 → WaveNet → Chirp 3 HD → Standard) и хранится в KV */
 async function pickVoice(env, lang) {
@@ -129,7 +151,7 @@ function corsHeaders(req, env) {
   const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
   if (!allowed.includes(origin)) return null;
   return { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "X-Device", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
+    "Access-Control-Allow-Headers": "X-Device, Authorization", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
 }
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 const audio = (bytes, cors, cache) => new Response(bytes, { headers: { ...cors, "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable", "X-Cache": cache } });
