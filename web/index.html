@@ -67,7 +67,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--fg); outli
 /* top bar */
 .brand { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: -.01em; }
 .topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap;
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
   margin-block: -16px -8px; padding-block: 12px; border-bottom: 1px solid var(--rule);
 }
@@ -139,29 +139,35 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 }
 .cnt::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
 .cnt.g { --k: var(--ok); } .cnt.y { --k: var(--gold); } .cnt.r { --k: var(--bad); } .cnt.t { --k: var(--muted); }
+.topbar .counters { flex-wrap: nowrap; gap: 5px; } /* шапка всегда в одну строку */
+.topbar .cnt { padding: 5px 7px; gap: 5px; }
 @media (max-width: 420px) { /* узкий телефон: шапка в одну строку даже при трёхзначных счётчиках */
-  .topbar { flex-wrap: wrap; gap: 6px; row-gap: 8px; }
-  .top-left { gap: 6px; }
+  .topbar { flex-wrap: nowrap; gap: 6px; }
+  .topbar .top-left { gap: 6px; min-width: 0; }
   .topbar .counters { gap: 3px; flex-wrap: nowrap; min-width: 0; }
-  .topbar .cnt { padding: 4px 5px; gap: 3px; font-size: 12px; }
+  .topbar .cnt { padding: 4px 3px; gap: 3px; font-size: 12px; }
   .topbar .cnt::before { width: 7px; height: 7px; }
   .top-right { gap: 4px; flex-wrap: nowrap; flex: none; }
   .top-right .help-btn { width: 30px; height: 30px; }
   .top-right .help-btn svg { width: 16px; height: 16px; }
 }
-@media (max-width: 400px) { /* очень узкий телефон с 4 кнопками в шапке */
+@media (max-width: 360px) { /* очень узкий телефон: мельче счётчики и кнопки, чтобы шапка осталась в одну строку */
+  .topbar { gap: 4px; }
+  .topbar .top-left { gap: 4px; }
+  .topbar .home-btn { width: 28px; height: 28px; }
+  .topbar .home-btn svg { width: 15px; height: 15px; }
   .topbar .counters { gap: 2px; }
-  .topbar .cnt { padding: 3px 4px; gap: 3px; font-size: 11px; }
+  .topbar .cnt { padding: 3px 2px; gap: 2px; font-size: 11px; }
   .topbar .cnt::before { width: 6px; height: 6px; }
   .top-right { gap: 3px; }
-  .top-right .help-btn { width: 28px; height: 28px; font-size: 13px; }
+  .top-right .help-btn { width: 26px; height: 26px; font-size: 13px; }
   .top-right .help-btn svg { width: 15px; height: 15px; }
 }
 .counters.big { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; gap: 8px; }
 .counters.big .cnt { flex-direction: column; gap: 6px; padding: 12px 6px; font-size: 22px; border-radius: 10px; }
 .counters.big .cnt::before { width: 12px; height: 12px; }
 .counters.big .cnt small { font: 600 11px var(--body); color: var(--muted); text-align: center; }
-.top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.top-right { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex: none; }
 #hdr-counters { display: contents; }
 .help-btn.train-btn { border-color: var(--train); }
 .help-btn.train-btn svg { fill: var(--train); }
@@ -1334,7 +1340,6 @@ function headerBar(withCounters = true, editBtn = false) {
         <button class="help-btn train-btn" aria-label="Тренировка" title="Тренировка" onclick="openTraining()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5a1 1 0 0 1 1-1h1.5a1 1 0 0 1 1 1V11h7V6.5a1 1 0 0 1 1-1H18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V13h-7v4.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM1.5 9a1 1 0 0 1 1-1H4v8H2.5a1 1 0 0 1-1-1zM20 8h1.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H20z"/></svg>
         </button>
-        <button class="help-btn" aria-label="Как это работает" onclick="openHelp()">?</button>
         <button class="help-btn" aria-label="Настройки" onclick="openSettings()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.9h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-.9 0)"/></svg>
         </button>`}
@@ -3511,9 +3516,9 @@ async function cloudAudio(text, code) {
   if (navigator.onLine === false) throw new Error("offline");
   if (Date.now() < ttsPauseUntil) throw new Error("paused");
   const r = await fetch(key, { headers: { "X-Device": ttsDevice(), "Authorization": "Bearer " + acct.session.access_token } });
-  if (r.status === 401 || r.status === 403) { loadPerms(); throw new Error("no access"); }
+  if (r.status === 401 || r.status === 403) { ttsPauseUntil = Date.now() + 300000; loadPerms(); throw new Error("no access"); }
   if (r.status === 429) { ttsPauseUntil = Date.now() + 1000 * (+r.headers.get("Retry-After") || 60); throw new Error("limited"); }
-  if (!r.ok) throw new Error("tts " + r.status);
+  if (!r.ok) { ttsPauseUntil = Date.now() + 300000; throw new Error("tts " + r.status); } // сервер не может озвучить — 5 минут сразу голос устройства
   const blob = await r.blob();
   await cache.put(key, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
   return blob;
@@ -3578,7 +3583,8 @@ function deviceSpeak(text, code) {
 /* произнести текст; возвращает false, если голоса для языка нет совсем */
 function speak(text, code) {
   text = sayText(text);
-  if (ttsCloud()) {
+  // после ошибки сервера — сразу голос устройства: на iPhone звук разрешён только сразу по нажатию, запасной голос после ожидания был бы беззвучным
+  if (ttsCloud() && Date.now() >= ttsPauseUntil) {
     if (canSpeak()) speechSynthesis.cancel();
     playCloud(text, code).catch(() => deviceSpeak(text, code));
     return true;

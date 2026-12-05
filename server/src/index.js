@@ -153,7 +153,10 @@ function corsHeaders(req, env) {
   return { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "X-Device, Authorization", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
 }
-const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
+const json = (obj, status, headers) => {
+  if (status >= 400) console.log("tts error", status, JSON.stringify(obj)); // причина ошибки видна в логах (wrangler tail)
+  return new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
+};
 const audio = (bytes, cors, cache) => new Response(bytes, { headers: { ...cors, "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable", "X-Cache": cache } });
 async function sha256(t) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
