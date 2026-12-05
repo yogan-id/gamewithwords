@@ -137,6 +137,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 8px;
   background: var(--surface); font: 700 14px var(--display); font-variant-numeric: tabular-nums;
 }
+button.cnt { border: 0; color: inherit; cursor: pointer; }
+button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface)); }
+.cw-chips { margin-top: 12px; }
+.st-foot .train-go { margin-top: 0; }
+.st-page .st-foot.cw-foot { grid-template-columns: 1fr; }
+.sheet ul.st-words li.cw-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px 12px 12px; border-top: 0; }
+.cw-pick .chip-btn { padding: 7px 4px; font-size: 12px; gap: 5px; justify-content: center; white-space: nowrap; min-width: 0; }
+@media (max-width: 360px) { .sheet ul.st-words li.cw-pick { gap: 4px; padding-inline: 8px; } .cw-pick .chip-btn { font-size: 11px; padding-inline: 2px; gap: 3px; } .cw-pick .chip-btn::before { width: 6px; height: 6px; } }
+.cw-pick .chip-btn[aria-pressed="true"] { background: var(--k); border-color: var(--k); }
+.sheet ul.st-words li.cw-open, .sheet ul.st-words li.cw-pick { background: color-mix(in srgb, var(--fg) 5%, var(--surface)); }
 .cnt::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
 .cnt.g { --k: var(--ok); } .cnt.y { --k: var(--gold); } .cnt.r { --k: var(--bad); } .cnt.t { --k: var(--muted); }
 .topbar .counters { flex-wrap: nowrap; gap: 5px; } /* шапка всегда в одну строку */
@@ -789,9 +799,11 @@ saved.wordStats ||= {};
 /* статистика слова за всё время: m = сколько раз ошибся, ok = хоть раз ответил верно */
 const wstats = () => (saved.wordStats[saved.lang] ||= {});
 
-function counterRow(g, y, r, t, big) {
+function counterRow(g, y, r, t, big, link) {
   const lbl = big ? ["с первого раза", "1 ошибка", "2+ ошибки", "всего слов"] : ["", "", "", ""];
-  const c = (cls, n, i, title) => `<span class="cnt ${cls}" title="${title}">${n}${big ? `<small>${lbl[i]}</small>` : ""}</span>`;
+  const c = (cls, n, i, title) => link
+    ? `<button type="button" class="cnt ${cls}" title="${title}" onclick="openColorWords('${cls}')">${n}</button>`
+    : `<span class="cnt ${cls}" title="${title}">${n}${big ? `<small>${lbl[i]}</small>` : ""}</span>`;
   return `<div class="counters ${big ? "big" : ""}">
     ${c("g", g, 0, "Вписал с первого раза и ни разу не ошибся")}
     ${c("y", y, 1, "Ошибся один раз")}
@@ -836,7 +848,7 @@ function globalCounters() {
     all.filter(w => cat(w) === "g").length,
     all.filter(w => cat(w) === "y").length,
     all.filter(w => cat(w) === "r").length,
-    all.length, false);
+    all.length, false, true);
 }
 const app = document.getElementById("app");
 const pack = () => DB[saved.lang];
@@ -1476,6 +1488,98 @@ function openTraining() {
     sheet.querySelector(focusSel || "#tr-close").focus();
   };
   document.body.appendChild(sheet);
+  draw();
+}
+
+/* ========= МОИ СЛОВА ПО ЦВЕТУ (нажатие на счётчик в шапке) =========
+   Список встреченных слов одного цвета: можно послушать, вручную поменять статус и сыграть только этими словами.
+   Список запоминается при открытии и при смене фильтра, поэтому слово со сменённым статусом не пропадает сразу. */
+const STATUS_SET = {
+  g: { label: "Выучено", set: w => Object.assign(w, { ok: true, m: 0, ty: 0, s: 0, g: false }) },
+  y: { label: "1 ошибка", set: w => Object.assign(w, { m: 1, ty: 0, s: 0, g: false }) },
+  r: { label: "2+ ошибки", set: w => Object.assign(w, { m: 2, ty: 0, s: 0, g: false }) },
+  n: { label: "Новое", set: w => Object.assign(w, { ok: false, m: 0, ty: 0, s: 0, g: false }) }
+};
+function openColorWords(start) {
+  let filter = start === "t" ? "all" : start, open = null, ids = [];
+  const sheet = document.createElement("div");
+  sheet.className = "sheet st-page";
+  document.body.classList.add("no-scroll");
+  const inLesson = !!document.querySelector(".lesson-top");
+  const close = () => {
+    sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey);
+    if (inLesson) refreshHeader(); else renderMap();
+  };
+  const onKey = e => { if (e.key === "Escape") open !== null ? (open = null, draw()) : close(); };
+  document.addEventListener("keydown", onKey);
+  const tgt = pack().target || saved.target, nat = pack().native || saved.native;
+  // слова словаря по id (первое появление), чтобы показать перевод и сыграть
+  const words = new Map();
+  pack().sections.forEach(sec => sec.levels.forEach(l => l.words.forEach(w => { const id = wid(w[0]); if (!words.has(id)) words.set(id, w); })));
+  const colorOf = id => cat(wstats()[id]) || "n";
+  const pick = () => {
+    const rank = { r: 0, y: 1, g: 2, n: 3 };
+    ids = Object.keys(wstats()).filter(id => words.has(id) && (filter === "all" || colorOf(id) === filter))
+      .sort((a, b) => rank[colorOf(a)] - rank[colorOf(b)]);
+    open = null;
+  };
+  const dotColor = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)", n: "transparent" };
+  const draw = focusSel => {
+    const ws = wstats();
+    const count = k => Object.keys(ws).filter(id => words.has(id) && (k === "all" || colorOf(id) === k)).length;
+    sheet.innerHTML = `
+      <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="cw-title">
+        <div class="st-top">
+          <button class="icon-btn st-back" id="cw-close" aria-label="Назад">${svg("chev")}</button>
+          <div class="st-head"><h2 id="cw-title">Мои слова</h2></div>
+        </div>
+        <div class="chips cw-chips">
+          ${[["all", "Все"], ["r", "Красные"], ["y", "Жёлтые"], ["g", "Зелёные"], ["n", "Новые"]].map(([k, v]) =>
+            `<button class="chip-btn ${k === "all" ? "" : "c-" + k}" data-f="${k}" aria-pressed="${filter === k}">${v}<small>${count(k)}</small></button>`).join("")}
+        </div>
+        ${ids.length ? `<ul class="st-words">${ids.map(id => {
+          const w = words.get(id), st = ws[id], c = colorOf(id), bad = c === "y" || c === "r";
+          const row = `<li class="st-row ${bad ? "k-" + c : ""} ${open === id ? "cw-open" : ""}" style="--k:${dotColor[c]}">
+            <button class="st-word" data-id="${esc(id)}" aria-expanded="${open === id}" title="Изменить статус">
+              <span class="st-txt"><b data-notr>${esc(showVariants(w[0], tgt).join(" · "))}</b><small><span data-notr>${esc(joinVariants(showVariants(w[1], nat)))}</span></small>${bad && st ? wordKarma(st) : ""}</span>
+            </button>
+            <button class="st-play" data-say="${esc(id)}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
+          const pickRow = open === id ? `<li class="cw-pick" role="group" aria-label="Статус слова">${Object.entries(STATUS_SET).map(([k, v]) =>
+            `<button class="chip-btn c-${k}" style="--k:${k === "n" ? "var(--muted)" : dotColor[k]}" data-set="${k}" aria-pressed="${c === k}">${v.label}</button>`).join("")}</li>` : "";
+          return row + pickRow;
+        }).join("")}</ul>` : `<div class="st-empty"><b>Здесь пока нет слов</b></div>`}
+        <div class="st-foot cw-foot">
+          <button class="btn st-go train-go" id="cw-go" ${ids.length ? "" : "disabled"}>${ids.length ? `Начать · ${ids.length}` : "Нет слов"}</button>
+        </div>
+      </div>`;
+    sheet.querySelector("#cw-close").onclick = close;
+    sheet.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; pick(); draw(`[data-f="${filter}"]`); });
+    sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { open = open === b.dataset.id ? null : b.dataset.id; draw(`.st-word[data-id="${CSS.escape(b.dataset.id)}"]`); });
+    sheet.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
+      STATUS_SET[b.dataset.set].set(wstats()[open]);
+      store.save(saved); refreshHeader();
+      draw(`[data-set="${b.dataset.set}"]`);
+    });
+    sheet.querySelectorAll(".st-play").forEach(b => {
+      if (!canSay()) return b.remove();
+      b.onclick = () => {
+        speak(words.get(b.dataset.say)[0].split("|")[0], tgt);
+        b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 900);
+      };
+    });
+    sheet.querySelector("#cw-go").onclick = () => {
+      // сначала красные, потом жёлтые, остальные — вперемешку внутри цвета
+      const rank = { r: 0, y: 1, g: 2, n: 3 };
+      const list = shuffle(ids.map(id => words.get(id))).sort((a, b) => rank[colorOf(wid(a[0]))] - rank[colorOf(wid(b[0]))]);
+      const name = { all: "Все", r: "Красные", y: "Жёлтые", g: "Зелёные", n: "Новые" }[filter];
+      sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey);
+      startLesson({ id: "train", type: "train", title: `Тренировка · ${name}`, si: -1, words: list });
+    };
+    if (!sheet.isConnected) { document.body.appendChild(sheet); setTimeout(() => sheet.classList.add("shown"), 300); }
+    (focusSel ? sheet.querySelector(focusSel) : sheet.querySelector("#cw-close"))?.focus({ preventScroll: true });
+  };
+  pick();
+  ttsPrefetch(ids.slice(0, 40).map(id => words.get(id)[0].split("|")[0]), tgt);
   draw();
 }
 
@@ -2389,6 +2493,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Мои слова": "My words", "Выучено": "Learned", "Новое": "New", "Изменить статус": "Change status", "Статус слова": "Word status",
   "Аккаунт": "Account", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "Sign in to keep your dictionaries and progress the same on all your devices.", "Получить код": "Get a code", "Войти": "Sign in", "Подождите…": "Please wait…", "Код из письма": "Code from the email", "Почта": "Email", "Код отправлен на": "The code was sent to", "Введите его здесь — письмо можно открыть на любом устройстве.": "Enter it here — you can open the email on any device.", "Другая почта": "Use another email", "Вы вошли как": "Signed in as", "Синхронизировать": "Sync now", "Точно выйти?": "Sign out?", "Синхронизация…": "Syncing…", "Не удалось синхронизировать": "Couldn't sync", "Синхронизировано только что": "Synced just now", "Нейросетевая озвучка:": "Neural voice:", "включена": "on", "нет доступа": "no access", "Проверьте адрес почты.": "Check the email address.", "Слишком часто. Подождите минуту и попробуйте снова.": "Too often. Wait a minute and try again.", "Введите код из письма — только цифры.": "Enter the code from the email — digits only.", "Код не подошёл или устарел. Запросите новое письмо.": "The code is wrong or expired. Request a new email.", "Нет связи с сервером входа. Проверьте интернет.": "Can't reach the sign-in server. Check your internet.",
   "Нейросетевой голос": "Neural voice", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "high-quality voice; each word downloads once and then plays offline",
   "Слова с AI": "Words with AI", "Какие слова добавить?": "Which words to add?", "Можно оставить пустым — AI добавит слова по теме станции": "You can leave it empty — the AI will add words on the station's topic", "Новые слова": "New words", "Убрать слово": "Remove word", "Добавить слова": "Add words", "Добавить слова с AI": "Add words with AI",
@@ -2671,6 +2776,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Мои слова": "Mine ord", "Выучено": "Lært", "Новое": "Ny", "Изменить статус": "Endre status", "Статус слова": "Ordstatus",
   "Аккаунт": "Konto", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "Logg inn for å ha de samme ordbøkene og fremgangen på alle enhetene dine.", "Получить код": "Få en kode", "Войти": "Logg inn", "Подождите…": "Vent litt …", "Код из письма": "Kode fra e-posten", "Почта": "E-post", "Код отправлен на": "Koden ble sendt til", "Введите его здесь — письмо можно открыть на любом устройстве.": "Skriv den inn her — du kan åpne e-posten på hvilken som helst enhet.", "Другая почта": "Annen e-post", "Вы вошли как": "Logget inn som", "Синхронизировать": "Synkroniser", "Точно выйти?": "Logge ut?", "Синхронизация…": "Synkroniserer …", "Не удалось синхронизировать": "Kunne ikke synkronisere", "Синхронизировано только что": "Synkronisert akkurat nå", "Нейросетевая озвучка:": "Nevral stemme:", "включена": "på", "нет доступа": "ingen tilgang", "Проверьте адрес почты.": "Sjekk e-postadressen.", "Слишком часто. Подождите минуту и попробуйте снова.": "For ofte. Vent et minutt og prøv igjen.", "Введите код из письма — только цифры.": "Skriv inn koden fra e-posten — bare sifre.", "Код не подошёл или устарел. Запросите новое письмо.": "Koden er feil eller utløpt. Be om en ny e-post.", "Нет связи с сервером входа. Проверьте интернет.": "Får ikke kontakt med innloggingsserveren. Sjekk internett.",
   "Нейросетевой голос": "Nevral stemme", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "stemme i høy kvalitet; hvert ord lastes ned én gang og spilles så av uten nett",
   "Слова с AI": "Ord med AI", "Какие слова добавить?": "Hvilke ord vil du legge til?", "Можно оставить пустым — AI добавит слова по теме станции": "Kan stå tomt — AI-en legger til ord om stasjonens tema", "Новые слова": "Nye ord", "Убрать слово": "Fjern ord", "Добавить слова": "Legg til ord", "Добавить слова с AI": "Legg til ord med AI",
@@ -2894,6 +3000,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Мои слова": "マイ単語", "Выучено": "覚えた", "Новое": "新しい", "Изменить статус": "状態を変更", "Статус слова": "単語の状態",
   "Аккаунт": "アカウント", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "ログインすると、辞書と進み具合がすべての端末で同じになります。", "Получить код": "コードを受け取る", "Войти": "ログイン", "Подождите…": "お待ちください…", "Код из письма": "メールのコード", "Почта": "メール", "Код отправлен на": "コードの送信先：", "Введите его здесь — письмо можно открыть на любом устройстве.": "ここに入力してください。メールはどの端末で開いても大丈夫です。", "Другая почта": "別のメール", "Вы вошли как": "ログイン中：", "Синхронизировать": "今すぐ同期", "Точно выйти?": "ログアウトしますか？", "Синхронизация…": "同期中…", "Не удалось синхронизировать": "同期できませんでした", "Синхронизировано только что": "たった今同期しました", "Нейросетевая озвучка:": "ニューラル音声：", "включена": "オン", "нет доступа": "利用不可", "Проверьте адрес почты.": "メールアドレスを確認してください。", "Слишком часто. Подождите минуту и попробуйте снова.": "頻度が高すぎます。1分待ってからもう一度お試しください。", "Введите код из письма — только цифры.": "メールのコードを入力してください（数字のみ）。", "Код не подошёл или устарел. Запросите новое письмо.": "コードが違うか期限切れです。新しいメールを請求してください。", "Нет связи с сервером входа. Проверьте интернет.": "ログインサーバーに接続できません。インターネットを確認してください。",
   "Нейросетевой голос": "ニューラル音声", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "高品質な音声。単語は一度だけダウンロードされ、その後はオフラインで再生されます",
   "Слова с AI": "AIで単語を追加", "Какие слова добавить?": "どんな単語を追加しますか？", "Можно оставить пустым — AI добавит слова по теме станции": "空欄でもOK — AIが駅のテーマに合う単語を追加します", "Новые слова": "新しい単語", "Убрать слово": "単語を外す", "Добавить слова": "単語を追加", "Добавить слова с AI": "AIで単語を追加",
