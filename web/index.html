@@ -941,12 +941,6 @@ function renderMap() {
   screen = "map";
   const secCount = pack().sections.length;
   let html = headerBar(true, true);
-  if (!editMode && !saved.editHintSeen) html += `
-    <div class="edit-hint" role="note">
-      <span class="edit-hint-ico">${svg("pen")}</span>
-      <span>Главы и станции можно менять: нажмите на карандаш вверху.</span>
-      <button class="icon-btn" id="edit-hint-close" aria-label="Закрыть">${svg("close")}</button>
-    </div>`;
 
   const minus = (key, label) => armDel === key
     ? `<button class="del-confirm" data-del="${key}">Удалить</button>`
@@ -2179,7 +2173,6 @@ function openAiChapter(opts = {}) {
             ${isSt || isW ? "" : `<div class="ai-ideas">${ideas.map(t => `<button type="button" class="chip-btn" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
             <div class="toggles">${isSt || isW ? "" : stepper("nSt", 1, 6, 1, "Станций")}${stepper("nW", 5, 20, 5, isSt || isW ? "Слов" : "Слов в станции")}</div>
             ${st.err ? `<p class="st-err" role="alert">${esc(st.err)}</p>` : ""}
-            <p class="st-hint">${isSt || isW ? "Модель Claude Opus 5.5. Одна станция стоит примерно $0.01–0.04 с вашего счёта Anthropic." : "Модель Claude Opus 5.5. Одна глава стоит примерно $0.03–0.10 с вашего счёта Anthropic."}</p>
             <div class="st-foot"><button type="submit" class="btn ai-go" ${st.busy ? "disabled" : ""}>${st.busy ? `<span class="ai-spin" aria-hidden="true"></span>Генерирую… обычно до минуты` : `${svg("spark")}<span>Сгенерировать</span>`}</button></div>
           </form>`
         : `
