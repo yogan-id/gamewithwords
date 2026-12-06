@@ -25,9 +25,21 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
     if (!cors) return new Response("forbidden", { status: 403 });
     if (url.pathname === "/health") return json({ ok: true }, 200, cors);
-    if (url.pathname !== "/tts" || req.method !== "GET") return json({ error: "not_found" }, 404, cors);
+    if ((url.pathname !== "/tts" && url.pathname !== "/voices") || req.method !== "GET") return json({ error: "not_found" }, 404, cors);
 
     const lang = url.searchParams.get("lang") || "";
+    // список голосов Google для языка (для выбора в настройках)
+    if (url.pathname === "/voices") {
+      if (!LANGS[lang]) return json({ error: "bad_lang" }, 400, cors);
+      const who = await permission(env, req, "can_tts");
+      if (who === "no_login") return json({ error: "login_required" }, 401, cors);
+      if (who !== "ok") return json({ error: "no_permission" }, 403, cors);
+      if (!env.GOOGLE_TTS_KEY) return json({ error: "no_key" }, 503, cors);
+      try {
+        const list = await voiceList(env, lang), def = await pickVoice(env, lang);
+        return json({ default: def.name, voices: list }, 200, cors);
+      } catch (e) { return json({ error: "voice_failed", detail: String(e.message || e) }, 502, cors); }
+    }
     const text = (url.searchParams.get("text") || "").replace(/\s+/g, " ").trim();
     if (!LANGS[lang]) return json({ error: "bad_lang" }, 400, cors);
     if (!text || text.length > MAX_TEXT) return json({ error: "bad_text" }, 400, cors);
@@ -37,7 +49,14 @@ export default {
     if (who !== "ok") return json({ error: "no_permission" }, 403, cors);
     if (!env.GOOGLE_TTS_KEY) return json({ error: "no_key" }, 503, cors);
     let voice;
-    try { voice = await pickVoice(env, lang); } catch (e) { return json({ error: "voice_failed", detail: String(e.message || e) }, 502, cors); }
+    const wanted = (url.searchParams.get("voice") || "").slice(0, 80);
+    try {
+      if (wanted) { // голос, выбранный в настройках: только из списка Google для этого языка
+        const v = (await voiceList(env, lang)).find(x => x.name === wanted);
+        if (!v) return json({ error: "bad_voice" }, 400, cors);
+        voice = { name: v.name, languageCode: v.languageCode, chirp: /Chirp/.test(v.name) };
+      } else voice = await pickVoice(env, lang);
+    } catch (e) { return json({ error: "voice_failed", detail: String(e.message || e) }, 502, cors); }
     const key = `a1/${voice.name}/${await sha256(text)}`;
 
     // 1) общий кэш: готовый звук — сразу и без лимитов
@@ -104,6 +123,23 @@ async function pickVoice(env, lang) {
   const v = { name: list[0].name, languageCode: list[0].languageCodes[0], chirp: /Chirp/.test(list[0].name) };
   await env.AUDIO.put("voice/" + lang, JSON.stringify(v));
   return v;
+}
+
+/* все подходящие голоса Google для языка (Neural2, WaveNet, Chirp HD, Standard), хранятся в KV сутки.
+   Studio и прочие дорогие голоса не предлагаются. */
+const VOICE_RANK = n => /Neural2/.test(n) ? 0 : /Wavenet/.test(n) ? 1 : /Chirp3-HD/.test(n) ? 2 : /Chirp-HD/.test(n) ? 3 : /Standard/.test(n) ? 4 : 9;
+async function voiceList(env, lang) {
+  const cached = await env.AUDIO.get("voices2/" + lang, "json");
+  if (cached) return cached;
+  const lc = LANGS[lang];
+  const r = await fetch(`https://texttospeech.googleapis.com/v1/voices?languageCode=${encodeURIComponent(lc)}&key=${encodeURIComponent(env.GOOGLE_TTS_KEY)}`);
+  if (!r.ok) throw new Error("voices " + r.status);
+  const { voices = [] } = await r.json();
+  const list = voices.filter(v => (v.languageCodes || []).some(c => c.toLowerCase() === lc.toLowerCase()) && VOICE_RANK(v.name) < 9)
+    .sort((a, b) => VOICE_RANK(a.name) - VOICE_RANK(b.name) || a.name.localeCompare(b.name))
+    .map(v => ({ name: v.name, languageCode: v.languageCodes[0], gender: v.ssmlGender || "" }));
+  await env.AUDIO.put("voices2/" + lang, JSON.stringify(list), { expirationTtl: 86400 });
+  return list;
 }
 
 /* проверка лимита в Durable Object (одна сущность на ключ: устройство, IP или «global») */

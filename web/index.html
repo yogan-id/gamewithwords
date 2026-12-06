@@ -2262,7 +2262,7 @@ const SB_KEY = "sb_publishable_cWK8rr03Cj-UxFZRsd-Btg_2mAuTfN1"; // публич
 const SB_SDK = "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SYNC_KEY = "gww-sync";
 const SYNC_SETTINGS = ["mode", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
-  "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart"];
+  "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart", "cloudVoices"]; // голоса устройства (voices) у каждого устройства свои и не синхронизируются
 const acct = { sb: null, session: null, perms: null, status: "", at: 0, error: "" };
 let sbLoading = null;
 async function sbClient() {
@@ -2493,6 +2493,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Загрузка голосов…": "Loading voices…", "Не удалось загрузить голоса": "Couldn't load voices", "женский": "female", "мужской": "male", "Авто": "Auto",
   "Мои слова": "My words", "Выучено": "Learned", "Новое": "New", "Изменить статус": "Change status", "Статус слова": "Word status",
   "Аккаунт": "Account", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "Sign in to keep your dictionaries and progress the same on all your devices.", "Получить код": "Get a code", "Войти": "Sign in", "Подождите…": "Please wait…", "Код из письма": "Code from the email", "Почта": "Email", "Код отправлен на": "The code was sent to", "Введите его здесь — письмо можно открыть на любом устройстве.": "Enter it here — you can open the email on any device.", "Другая почта": "Use another email", "Вы вошли как": "Signed in as", "Синхронизировать": "Sync now", "Точно выйти?": "Sign out?", "Синхронизация…": "Syncing…", "Не удалось синхронизировать": "Couldn't sync", "Синхронизировано только что": "Synced just now", "Нейросетевая озвучка:": "Neural voice:", "включена": "on", "нет доступа": "no access", "Проверьте адрес почты.": "Check the email address.", "Слишком часто. Подождите минуту и попробуйте снова.": "Too often. Wait a minute and try again.", "Введите код из письма — только цифры.": "Enter the code from the email — digits only.", "Код не подошёл или устарел. Запросите новое письмо.": "The code is wrong or expired. Request a new email.", "Нет связи с сервером входа. Проверьте интернет.": "Can't reach the sign-in server. Check your internet.",
   "Нейросетевой голос": "Neural voice", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "high-quality voice; each word downloads once and then plays offline",
@@ -2776,6 +2777,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Загрузка голосов…": "Laster stemmer …", "Не удалось загрузить голоса": "Kunne ikke laste stemmer", "женский": "kvinne", "мужской": "mann", "Авто": "Auto",
   "Мои слова": "Mine ord", "Выучено": "Lært", "Новое": "Ny", "Изменить статус": "Endre status", "Статус слова": "Ordstatus",
   "Аккаунт": "Konto", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "Logg inn for å ha de samme ordbøkene og fremgangen på alle enhetene dine.", "Получить код": "Få en kode", "Войти": "Logg inn", "Подождите…": "Vent litt …", "Код из письма": "Kode fra e-posten", "Почта": "E-post", "Код отправлен на": "Koden ble sendt til", "Введите его здесь — письмо можно открыть на любом устройстве.": "Skriv den inn her — du kan åpne e-posten på hvilken som helst enhet.", "Другая почта": "Annen e-post", "Вы вошли как": "Logget inn som", "Синхронизировать": "Synkroniser", "Точно выйти?": "Logge ut?", "Синхронизация…": "Synkroniserer …", "Не удалось синхронизировать": "Kunne ikke synkronisere", "Синхронизировано только что": "Synkronisert akkurat nå", "Нейросетевая озвучка:": "Nevral stemme:", "включена": "på", "нет доступа": "ingen tilgang", "Проверьте адрес почты.": "Sjekk e-postadressen.", "Слишком часто. Подождите минуту и попробуйте снова.": "For ofte. Vent et minutt og prøv igjen.", "Введите код из письма — только цифры.": "Skriv inn koden fra e-posten — bare sifre.", "Код не подошёл или устарел. Запросите новое письмо.": "Koden er feil eller utløpt. Be om en ny e-post.", "Нет связи с сервером входа. Проверьте интернет.": "Får ikke kontakt med innloggingsserveren. Sjekk internett.",
   "Нейросетевой голос": "Nevral stemme", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "stemme i høy kvalitet; hvert ord lastes ned én gang og spilles så av uten nett",
@@ -3000,6 +3002,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Загрузка голосов…": "音声を読み込み中…", "Не удалось загрузить голоса": "音声を読み込めませんでした", "женский": "女性", "мужской": "男性", "Авто": "自動",
   "Мои слова": "マイ単語", "Выучено": "覚えた", "Новое": "新しい", "Изменить статус": "状態を変更", "Статус слова": "単語の状態",
   "Аккаунт": "アカウント", "Войдите, чтобы словари и прогресс были одинаковыми на всех ваших устройствах.": "ログインすると、辞書と進み具合がすべての端末で同じになります。", "Получить код": "コードを受け取る", "Войти": "ログイン", "Подождите…": "お待ちください…", "Код из письма": "メールのコード", "Почта": "メール", "Код отправлен на": "コードの送信先：", "Введите его здесь — письмо можно открыть на любом устройстве.": "ここに入力してください。メールはどの端末で開いても大丈夫です。", "Другая почта": "別のメール", "Вы вошли как": "ログイン中：", "Синхронизировать": "今すぐ同期", "Точно выйти?": "ログアウトしますか？", "Синхронизация…": "同期中…", "Не удалось синхронизировать": "同期できませんでした", "Синхронизировано только что": "たった今同期しました", "Нейросетевая озвучка:": "ニューラル音声：", "включена": "オン", "нет доступа": "利用不可", "Проверьте адрес почты.": "メールアドレスを確認してください。", "Слишком часто. Подождите минуту и попробуйте снова.": "頻度が高すぎます。1分待ってからもう一度お試しください。", "Введите код из письма — только цифры.": "メールのコードを入力してください（数字のみ）。", "Код не подошёл или устарел. Запросите новое письмо.": "コードが違うか期限切れです。新しいメールを請求してください。", "Нет связи с сервером входа. Проверьте интернет.": "ログインサーバーに接続できません。インターネットを確認してください。",
   "Нейросетевой голос": "ニューラル音声", "качественная озвучка; слово скачивается один раз и потом звучит без интернета": "高品質な音声。単語は一度だけダウンロードされ、その後はオフラインで再生されます",
@@ -3437,17 +3440,49 @@ function openSettings() {
   sheet.querySelector("#set-langs").onclick = () => { close(); renderOnboarding(); };
   // голос: список голосов устройства для изучаемого языка (список может подгружаться с задержкой)
   const vCode = pack().target || saved.target, vSel = sheet.querySelector("#set-voice");
+  const none = sheet.querySelector("#voice-none");
+  let fillSeq = 0;
   const fillVoices = () => {
+    const my = ++fillSeq;
+    if (ttsCloud() && SPEECH_LANG[vCode]) {
+      // голоса Google: список с сервера
+      vSel.dataset.src = "cloud"; vSel.disabled = true; none.hidden = true;
+      vSel.innerHTML = `<option>Загрузка голосов…</option>`;
+      cloudVoicesFor(vCode).then(({ default: def, voices }) => {
+        if (my !== fillSeq) return;
+        const cur = (saved.cloudVoices || {})[vCode] || "";
+        const defV = voices.find(v => v.name === def);
+        vSel.innerHTML = `<option value="" data-notr>${esc(uiLang() === "ru" ? "Авто" : tx("Авто"))} — ${esc(defV ? cloudVoiceLabel(defV) : def)}</option>`
+          + voices.map(v => `<option value="${esc(v.name)}" ${v.name === cur ? "selected" : ""} data-notr>${esc(cloudVoiceLabel(v))}</option>`).join("");
+        vSel.disabled = false;
+      }).catch(() => {
+        if (my !== fillSeq) return;
+        vSel.innerHTML = `<option>Не удалось загрузить голоса</option>`;
+      });
+      return;
+    }
+    // голоса устройства
     const vs = voicesFor(vCode), cur = (saved.voices || {})[vCode] || "";
+    vSel.dataset.src = "device"; vSel.disabled = false;
     vSel.innerHTML = `<option value="">Авто — голос по умолчанию</option>`
       + vs.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === cur ? "selected" : ""} data-notr>${esc(v.name)} · ${esc(v.lang)}</option>`).join("");
-    sheet.querySelector("#voice-none").hidden = ttsCloud() || (canSpeak() && vs.length > 0);
+    none.hidden = canSpeak() && vs.length > 0;
   };
   fillVoices();
-  if (canSpeak()) speechSynthesis.addEventListener("voiceschanged", fillVoices, { once: true });
-  vSel.onchange = () => { saved.voices = Object.assign({}, saved.voices, { [vCode]: vSel.value }); if (!vSel.value) delete saved.voices[vCode]; store.save(saved); };
+  if (canSpeak()) speechSynthesis.addEventListener("voiceschanged", () => { if (vSel.dataset.src === "device") fillVoices(); }, { once: true });
+  sheet.querySelector('[data-key="ttsCloud"]')?.addEventListener("click", () => setTimeout(fillVoices));
+  vSel.onchange = () => {
+    const k = vSel.dataset.src === "cloud" ? "cloudVoices" : "voices";
+    saved[k] = Object.assign({}, saved[k], { [vCode]: vSel.value });
+    if (!vSel.value) delete saved[k][vCode];
+    store.save(saved);
+    sheet.querySelector("#voice-test").click(); // сразу дать послушать выбранный голос
+  };
   sheet.querySelector("#voice-test").onclick = () => {
-    const sample = (LANGS[vCode] && LANGS[vCode].words["p.i"] || "").split("|")[0] + ", " + (LANGS[vCode] && LANGS[vCode].words["adj.good"] || "").split("|")[0];
+    // пробная фраза: первые слова словаря (или из списка слов языка)
+    const first = pack().sections.flatMap(sec => sec.levels.flatMap(l => l.words)).slice(0, 2).map(w => sayText(w[0].split("|")[0]));
+    const lw = (LANGS[vCode] && LANGS[vCode].words) || {};
+    const sample = (first.length ? first : [lw["p.i"], lw["adj.good"]].filter(Boolean).map(x => x.split("|")[0])).join(", ");
     speak(sample, vCode);
   };
   sheet.querySelector("#set-dicts").onclick = () => { close(); renderDicts(); };
@@ -3616,13 +3651,15 @@ let ttsPauseUntil = 0; // сервер сказал «подождите» (ли
 /* звук слова: из хранилища устройства, а если его там нет — с сервера (и сразу сохранить) */
 async function cloudAudio(text, code) {
   if (!SPEECH_LANG[code]) throw new Error("lang");
-  const key = `${TTS_URL}/tts?lang=${code}&text=${encodeURIComponent(text)}`;
+  const cv = (saved.cloudVoices || {})[code];
+  const key = `${TTS_URL}/tts?lang=${code}&text=${encodeURIComponent(text)}${cv ? "&voice=" + encodeURIComponent(cv) : ""}`;
   const cache = await caches.open(TTS_CACHE);
   const hit = await cache.match(key);
   if (hit) return hit.blob();
   if (navigator.onLine === false) throw new Error("offline");
   if (Date.now() < ttsPauseUntil) throw new Error("paused");
   const r = await fetch(key, { headers: { "X-Device": ttsDevice(), "Authorization": "Bearer " + acct.session.access_token } });
+  if (r.status === 400 && cv) { delete saved.cloudVoices[code]; store.save(saved); throw new Error("bad voice"); } // голос пропал у Google — обратно «Авто»
   if (r.status === 401 || r.status === 403) { ttsPauseUntil = Date.now() + 300000; loadPerms(); throw new Error("no access"); }
   if (r.status === 429) { ttsPauseUntil = Date.now() + 1000 * (+r.headers.get("Retry-After") || 60); throw new Error("limited"); }
   if (!r.ok) { ttsPauseUntil = Date.now() + 300000; throw new Error("tts " + r.status); } // сервер не может озвучить — 5 минут сразу голос устройства
@@ -3630,6 +3667,21 @@ async function cloudAudio(text, code) {
   await cache.put(key, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
   return blob;
 }
+/* голоса Google для языка (с сервера; запоминаются до перезагрузки страницы) */
+const cloudVoiceCache = {};
+function cloudVoicesFor(code) {
+  return cloudVoiceCache[code] ||= fetch(`${TTS_URL}/voices?lang=${code}`, { headers: { "Authorization": "Bearer " + acct.session.access_token } })
+    .then(r => { if (!r.ok) throw new Error("voices " + r.status); return r.json(); })
+    .catch(e => { delete cloudVoiceCache[code]; throw e; });
+}
+/* «nb-NO-Wavenet-F» → «Wavenet F · женский» */
+function cloudVoiceLabel(v) {
+  const name = v.name.split("-").slice(2).join(" ").replace(/^Chirp3 HD/, "Chirp 3 HD").replace(/^Chirp HD/, "Chirp HD");
+  const g = { FEMALE: "женский", MALE: "мужской" }[v.gender];
+  const t = x => (uiLang() === "ru" ? x : tx(x));
+  return g ? `${name} · ${t(g)}` : name;
+}
+
 /* заранее скачать озвучку списка слов (станция, урок): по одному, без ошибок наружу */
 async function ttsPrefetch(texts, code) {
   if (!ttsCloud() || navigator.onLine === false) return;
