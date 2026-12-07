@@ -150,13 +150,23 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .cnt::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
 .cnt.g { --k: var(--ok); } .cnt.y { --k: var(--gold); } .cnt.r { --k: var(--bad); } .cnt.t { --k: var(--muted); }
 .topbar .counters { flex-wrap: nowrap; gap: 5px; } /* шапка всегда в одну строку */
-.topbar .cnt { padding: 5px 7px; gap: 5px; }
+.topbar .cnt { padding: 6px 10px; gap: 6px; font-size: 17px; }
+.topbar[data-fit="1"] .cnt { font-size: 14px; padding: 5px 5px; gap: 4px; }
+.topbar[data-fit="2"] .cnt { font-size: 13px; padding: 4px 4px; gap: 3px; }
+.topbar[data-fit="3"] .cnt { font-size: 12px; padding: 3px 3px; gap: 3px; }
+.topbar[data-fit="4"] .cnt { font-size: 11px; padding: 3px 2px; gap: 2px; }
+.topbar[data-fit="3"] .cnt::before, .topbar[data-fit="4"] .cnt::before { width: 6px; height: 6px; }
+.topbar[data-fit="3"] .counters, .topbar[data-fit="4"] .counters { gap: 2px; }
+.topbar[data-fit="5"] .counters { gap: 2px; }
+.topbar[data-fit="5"] .cnt { font-size: 10px; padding: 3px 2px; color: var(--k); } /* совсем тесно: без точки, цифры цветом */
+.topbar[data-fit="5"] .cnt.t { color: var(--fg); }
+.topbar[data-fit="5"] .cnt::before { display: none; }
 @media (max-width: 420px) { /* узкий телефон: шапка в одну строку даже при трёхзначных счётчиках */
   .topbar { flex-wrap: nowrap; gap: 6px; }
   .topbar .top-left { gap: 6px; min-width: 0; }
   .topbar .counters { gap: 3px; flex-wrap: nowrap; min-width: 0; }
-  .topbar .cnt { padding: 4px 3px; gap: 3px; font-size: 12px; }
-  .topbar .cnt::before { width: 7px; height: 7px; }
+  .topbar .cnt { padding: 5px 5px; gap: 4px; font-size: 15px; }
+  .topbar .cnt::before { width: 8px; height: 8px; }
   .top-right { gap: 4px; flex-wrap: nowrap; flex: none; }
   .top-right .help-btn { width: 30px; height: 30px; }
   .top-right .help-btn svg { width: 16px; height: 16px; }
@@ -167,7 +177,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
   .topbar .home-btn { width: 28px; height: 28px; }
   .topbar .home-btn svg { width: 15px; height: 15px; }
   .topbar .counters { gap: 2px; }
-  .topbar .cnt { padding: 3px 2px; gap: 2px; font-size: 11px; }
+  .topbar .cnt { padding: 4px 3px; gap: 3px; font-size: 13px; }
   .topbar .cnt::before { width: 6px; height: 6px; }
   .top-right { gap: 3px; }
   .top-right .help-btn { width: 26px; height: 26px; font-size: 13px; }
@@ -1358,6 +1368,19 @@ function changeStationWord(si, li, wi, word) {
 }
 
 /* ========= ШАПКА (видна всегда: на карте, в уроке и в итогах) ========= */
+/* шапка всегда в одну строку: если счётчики (например, 1000+ слов) не помещаются, шрифт уменьшается ступенями */
+function fitHeader() {
+  document.querySelectorAll(".topbar").forEach(tb => {
+    const cn = tb.querySelector(".counters");
+    const over = () => { const r = tb.getBoundingClientRect().right + 0.5; return tb.scrollWidth > tb.clientWidth + 0.5 || (cn && cn.scrollWidth > cn.clientWidth + 0.5) || [...tb.querySelectorAll(".top-right > *")].some(el => el.getBoundingClientRect().right > r); };
+    let lvl = 0; tb.dataset.fit = 0;
+    while (lvl < 5 && over()) tb.dataset.fit = ++lvl;
+  });
+}
+let fitT = 0;
+const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitHeader); };
+new MutationObserver(fitSoon).observe(document.documentElement, { childList: true, subtree: true });
+addEventListener("resize", fitSoon);
 function headerBar(withCounters = true, editBtn = false) {
   return `
     <div class="topbar">
