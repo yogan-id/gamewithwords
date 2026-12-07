@@ -8,7 +8,7 @@
    - Доступ только вошедшим (токен Supabase в заголовке Authorization) с галочкой permissions.can_tts —
      её ставит владелец в Supabase. Нет входа → 401, нет галочки → 403. */
 
-const LANGS = { ru: "ru-RU", en: "en-US", no: "nb-NO", ja: "ja-JP", uk: "uk-UA", fi: "fi-FI" };
+const LANGS = { ru: "ru-RU", en: "en-US", no: "nb-NO", ja: "ja-JP", uk: "uk-UA", fi: "fi-FI", it: "it-IT" };
 const MAX_TEXT = 80;
 
 // лимиты на НОВЫЕ слова (то, что уже в кэше, не считается)
