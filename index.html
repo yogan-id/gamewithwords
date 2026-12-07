@@ -142,7 +142,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .cw-chips { margin-top: 12px; }
 .st-foot .train-go { margin-top: 0; }
 .st-page .st-foot.cw-foot { grid-template-columns: 1fr; }
-.sheet ul.st-words li.cw-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px 12px 12px; border-top: 0; }
+.sheet ul.st-words li.cw-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px 12px 12px; border-top: 0; }
 .cw-pick .chip-btn { padding: 7px 4px; font-size: 12px; gap: 5px; justify-content: center; white-space: nowrap; min-width: 0; }
 @media (max-width: 360px) { .sheet ul.st-words li.cw-pick { gap: 4px; padding-inline: 8px; } .cw-pick .chip-btn { font-size: 11px; padding-inline: 2px; gap: 3px; } .cw-pick .chip-btn::before { width: 6px; height: 6px; } }
 .cw-pick .chip-btn[aria-pressed="true"] { background: var(--k); border-color: var(--k); }
@@ -1302,11 +1302,11 @@ function openStation(i) {
 
 /* строка кармы под словом с ошибками: сколько ошибок и точки — сколько верных ответов подряд осталось до зелёного */
 const ruPlural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
-function wordKarma(w) {
+function wordKarma(w, dotsOnly) {
   const label = w.m ? `${w.m} ${ruPlural(w.m, "ошибка", "ошибки", "ошибок")}` : `${w.ty} ${ruPlural(w.ty, "опечатка", "опечатки", "опечаток")}`;
   const need = redeemFor(w), have = Math.min(w.s || 0, need);
   const dots = Array.from({ length: need }, (_, i) => `<i class="${i < have ? "on" : ""}"></i>`).join("");
-  return `<span class="st-meta"><span>${label}</span><span class="st-dots" title="${have}/${need}" aria-label="${have}/${need}">${dots}</span></span>`;
+  return `<span class="st-meta">${dotsOnly ? "" : `<span>${label}</span>`}<span class="st-dots" title="${have}/${need}" aria-label="${have}/${need}">${dots}</span></span>`;
 }
 
 /* изменить, добавить (wi = null) или удалить (word = null) слово станции.
@@ -1489,13 +1489,14 @@ function openTraining() {
    Список встреченных слов одного цвета: можно послушать, вручную поменять статус и сыграть только этими словами.
    Список запоминается при открытии и при смене фильтра, поэтому слово со сменённым статусом не пропадает сразу. */
 const STATUS_SET = {
-  g: { label: "Выучено", set: w => Object.assign(w, { ok: true, m: 0, ty: 0, s: 0, g: false }) },
-  y: { label: "1 ошибка", set: w => Object.assign(w, { m: 1, ty: 0, s: 0, g: false }) },
-  r: { label: "2+ ошибки", set: w => Object.assign(w, { m: 2, ty: 0, s: 0, g: false }) },
-  n: { label: "Новое", set: w => Object.assign(w, { ok: false, m: 0, ty: 0, s: 0, g: false }) }
+  g: { label: "Зелёный", set: w => Object.assign(w, { ok: true, m: 0, ty: 0, s: 0, g: false }) },
+  y: { label: "Жёлтый", set: w => Object.assign(w, { m: 1, ty: 0, s: 0, g: false }) },
+  r: { label: "Красный", set: w => Object.assign(w, { m: 2, ty: 0, s: 0, g: false }) }
 };
 function openColorWords(start) {
-  let filter = start === "t" ? "all" : start, open = null, ids = [];
+  // только три цвета; «всего слов» открывает первый непустой цвет
+  const has = k => Object.entries(wstats()).some(([, w]) => cat(w) === k);
+  let filter = start === "t" ? (["r", "y", "g"].find(has) || "r") : start, open = null, ids = [];
   const sheet = document.createElement("div");
   sheet.className = "sheet st-page";
   document.body.classList.add("no-scroll");
@@ -1513,14 +1514,14 @@ function openColorWords(start) {
   const colorOf = id => cat(wstats()[id]) || "n";
   const pick = () => {
     const rank = { r: 0, y: 1, g: 2, n: 3 };
-    ids = Object.keys(wstats()).filter(id => words.has(id) && (filter === "all" || colorOf(id) === filter))
+    ids = Object.keys(wstats()).filter(id => words.has(id) && colorOf(id) === filter)
       .sort((a, b) => rank[colorOf(a)] - rank[colorOf(b)]);
     open = null;
   };
   const dotColor = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)", n: "transparent" };
   const draw = focusSel => {
     const ws = wstats();
-    const count = k => Object.keys(ws).filter(id => words.has(id) && (k === "all" || colorOf(id) === k)).length;
+    const count = k => Object.keys(ws).filter(id => words.has(id) && colorOf(id) === k).length;
     sheet.innerHTML = `
       <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="cw-title">
         <div class="st-top">
@@ -1528,18 +1529,18 @@ function openColorWords(start) {
           <div class="st-head"><h2 id="cw-title">Мои слова</h2></div>
         </div>
         <div class="chips cw-chips">
-          ${[["all", "Все"], ["r", "Красные"], ["y", "Жёлтые"], ["g", "Зелёные"], ["n", "Новые"]].map(([k, v]) =>
-            `<button class="chip-btn ${k === "all" ? "" : "c-" + k}" data-f="${k}" aria-pressed="${filter === k}">${v}<small>${count(k)}</small></button>`).join("")}
+          ${[["g", "Зелёные"], ["y", "Жёлтые"], ["r", "Красные"]].map(([k, v]) =>
+            `<button class="chip-btn c-${k}" data-f="${k}" aria-pressed="${filter === k}">${v}<small>${count(k)}</small></button>`).join("")}
         </div>
         ${ids.length ? `<ul class="st-words">${ids.map(id => {
           const w = words.get(id), st = ws[id], c = colorOf(id), bad = c === "y" || c === "r";
           const row = `<li class="st-row ${bad ? "k-" + c : ""} ${open === id ? "cw-open" : ""}" style="--k:${dotColor[c]}">
             <button class="st-word" data-id="${esc(id)}" aria-expanded="${open === id}" title="Изменить статус">
-              <span class="st-txt"><b data-notr>${esc(showVariants(w[0], tgt).join(" · "))}</b><small><span data-notr>${esc(joinVariants(showVariants(w[1], nat)))}</span></small>${bad && st ? wordKarma(st) : ""}</span>
+              <span class="st-txt"><b data-notr>${esc(showVariants(w[0], tgt).join(" · "))}</b>${open === id ? `<small><span data-notr>${esc(joinVariants(showVariants(w[1], nat)))}</span></small>` : ""}${bad && st ? wordKarma(st, true) : ""}</span>
             </button>
             <button class="st-play" data-say="${esc(id)}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
           const pickRow = open === id ? `<li class="cw-pick" role="group" aria-label="Статус слова">${Object.entries(STATUS_SET).map(([k, v]) =>
-            `<button class="chip-btn c-${k}" style="--k:${k === "n" ? "var(--muted)" : dotColor[k]}" data-set="${k}" aria-pressed="${c === k}">${v.label}</button>`).join("")}</li>` : "";
+            `<button class="chip-btn c-${k}" style="--k:${dotColor[k]}" data-set="${k}" aria-pressed="${c === k}">${v.label}</button>`).join("")}</li>` : "";
           return row + pickRow;
         }).join("")}</ul>` : `<div class="st-empty"><b>Здесь пока нет слов</b></div>`}
         <div class="st-foot cw-foot">
@@ -2486,6 +2487,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Зелёный": "Green", "Жёлтый": "Yellow", "Красный": "Red",
   "Войдите в аккаунт, чтобы выбрать голос": "Sign in to choose a voice", "Нейросетевой голос вам пока не доступен": "The neural voice isn’t available to you yet",
   "Загрузка голосов…": "Loading voices…", "Не удалось загрузить голоса": "Couldn't load voices", "женский": "female", "мужской": "male", "Авто": "Auto",
   "Мои слова": "My words", "Выучено": "Learned", "Новое": "New", "Изменить статус": "Change status", "Статус слова": "Word status",
@@ -2771,6 +2773,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Зелёный": "Grønn", "Жёлтый": "Gul", "Красный": "Rød",
   "Войдите в аккаунт, чтобы выбрать голос": "Logg inn for å velge stemme", "Нейросетевой голос вам пока не доступен": "Den nevrale stemmen er ikke tilgjengelig for deg ennå",
   "Загрузка голосов…": "Laster stemmer …", "Не удалось загрузить голоса": "Kunne ikke laste stemmer", "женский": "kvinne", "мужской": "mann", "Авто": "Auto",
   "Мои слова": "Mine ord", "Выучено": "Lært", "Новое": "Ny", "Изменить статус": "Endre status", "Статус слова": "Ordstatus",
@@ -2997,6 +3000,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Зелёный": "緑", "Жёлтый": "黄", "Красный": "赤",
   "Войдите в аккаунт, чтобы выбрать голос": "音声を選ぶにはログインしてください", "Нейросетевой голос вам пока не доступен": "ニューラル音声はまだ利用できません",
   "Загрузка голосов…": "音声を読み込み中…", "Не удалось загрузить голоса": "音声を読み込めませんでした", "женский": "女性", "мужской": "男性", "Авто": "自動",
   "Мои слова": "マイ単語", "Выучено": "覚えた", "Новое": "新しい", "Изменить статус": "状態を変更", "Статус слова": "単語の状態",
