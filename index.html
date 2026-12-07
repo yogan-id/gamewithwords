@@ -2412,7 +2412,7 @@ async function syncNow() {
     base.d = N.d; base.p = N.p; base.w = N.w; base.s = N.s;
     setSyncBase(base);
     acct.status = "ok"; acct.at = Date.now(); acct.error = "";
-    if (changedLocal.remoteApplied && screen !== "lesson" && screen !== "result" && !document.querySelector(".sheet")) rerenderScreen();
+    if (changedLocal.remoteApplied && screen !== "lesson" && screen !== "result" && screen !== "audio" && !document.querySelector(".sheet")) rerenderScreen();
   } catch (e) {
     applying = false;
     acct.status = "error"; acct.error = String((e && e.message) || e);
@@ -2717,6 +2717,7 @@ const setDocLang = () => { document.documentElement.lang = uiLang(); };
 /* перерисовать текущий экран (после смены языка интерфейса) */
 function rerenderScreen() {
   setDocLang();
+  if (screen === "audio") return; // режим «Аудио» не прерывать
   if (screen === "lesson" && L) return next();
   if (screen === "dicts") return renderDicts();
   if (screen === "onboard") return renderOnboarding(onbNative);
