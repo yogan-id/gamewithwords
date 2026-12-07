@@ -213,6 +213,32 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 }
 @keyframes rise { from { transform: translateY(30px); opacity: 0; } }
 @media (min-width: 600px) { .sheet { align-items: center; } .sheet-card { border-radius: 16px; } }
+.au { display: flex; flex-direction: column; gap: 16px; padding: 12px 0 24px; min-height: calc(100dvh - 40px); }
+.au-top { display: flex; align-items: center; gap: 10px; }
+.au-title { flex: 1; min-width: 0; font: 600 15px var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.au-count { color: var(--muted); font: 600 14px var(--display); }
+.au-bar { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.au-bar i { display: block; height: 100%; background: var(--c, var(--l2)); transition: width .3s; }
+.au-card { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; padding: 24px 8px; min-height: 180px; }
+.au-say { font: 700 clamp(24px, 7vw, 34px) var(--display); line-height: 1.2; overflow-wrap: anywhere; }
+.au-tr { color: var(--muted); font-size: 18px; overflow-wrap: anywhere; }
+.au-done { color: var(--ok); font: 600 14px var(--display); }
+.au-ctrl { display: flex; justify-content: center; align-items: center; gap: 22px; }
+.au-btn { width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid var(--rule); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
+.au-btn svg { width: 28px; height: 28px; fill: currentColor; }
+.au-btn:disabled { opacity: .35; cursor: default; }
+.au-btn.au-main { width: 84px; height: 84px; background: var(--c, var(--l2)); border-color: transparent; color: #fff; }
+.au-btn.au-main svg { width: 36px; height: 36px; }
+.au-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; text-align: center; }
+.mode-pick { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.mode-opt { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; cursor: pointer;
+  background: var(--surface); color: var(--fg); border: 1.5px solid var(--rule); border-radius: 14px; font: inherit; }
+.mode-opt:hover { border-color: var(--fg); }
+.mode-opt[aria-pressed="true"] { border-color: var(--c, var(--l2)); background: color-mix(in srgb, var(--c, var(--l2)) 12%, var(--surface)); }
+.mode-opt svg { width: 28px; height: 28px; fill: currentColor; flex: none; }
+.mode-opt span { display: flex; flex-direction: column; gap: 2px; }
+.mode-opt b { font: 700 16px var(--display); }
+.mode-opt small { color: var(--muted); font-size: 13px; line-height: 1.35; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sheet h2 { margin: 0; font: 700 20px var(--display); }
 .sheet h3 { margin: 20px 0 8px; font: 500 15px var(--display); }
@@ -936,6 +962,7 @@ let armDel = null;   // что ждёт подтверждения удален�
 let renaming = null; // что сейчас переименовывается: "ch:<si>" или "lv:<индекс узла>"
 
 function renderMap() {
+  auStop?.(); // ушли из режима «Аудио» — остановить звук
   app.style.setProperty("--c", "var(--l2)");
   const { nodes, done, locked: lockedAt, current: firstOpen } = mapState();
   screen = "map";
@@ -2487,6 +2514,8 @@ function uiLang() {
 }
 
 const EN = {
+  "Аудио": "Audio", "только слушать: фраза и перевод звучат, экран можно выключить": "listen only: the phrase and translation are spoken, you can turn the screen off", "Предыдущая": "Previous", "Перевод вслух": "Say translation", "после фразы звучит перевод": "the translation is spoken after the phrase", "Дальше само": "Auto next", "следующая фраза — без нажатия": "next phrase without tapping", "Конец урока": "End of lesson", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "You can turn the screen off: ⏯ on the lock screen or headphones repeats, ⏭ next, ⏮ previous.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "With the screen off only the neural voice works — sign in. The device voice is used now.",
+  "Как играть?": "How to play?", "слово звучит вслух, «Знаю / Не знаю»": "the word is spoken aloud, “Know / Don't know”",
   "Женский": "Female", "Мужской": "Male",
   "Зелёный": "Green", "Жёлтый": "Yellow", "Красный": "Red",
   "Войдите в аккаунт, чтобы выбрать голос": "Sign in to choose a voice", "Нейросетевой голос вам пока не доступен": "The neural voice isn’t available to you yet",
@@ -2774,6 +2803,8 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Аудио": "Lyd", "только слушать: фраза и перевод звучат, экран можно выключить": "bare lytt: setningen og oversettelsen leses opp, skjermen kan slås av", "Предыдущая": "Forrige", "Перевод вслух": "Oversettelse høyt", "после фразы звучит перевод": "oversettelsen leses etter setningen", "Дальше само": "Automatisk videre", "следующая фраза — без нажатия": "neste setning uten å trykke", "Конец урока": "Slutt på leksjonen", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "Du kan slå av skjermen: ⏯ på låseskjermen eller hodetelefonene gjentar, ⏭ neste, ⏮ forrige.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "Med skjermen av fungerer bare den nevrale stemmen — logg inn. Nå brukes enhetens stemme.",
+  "Как играть?": "Hvordan vil du spille?", "слово звучит вслух, «Знаю / Не знаю»": "ordet leses høyt, «Kan / Kan ikke»",
   "Женский": "Kvinne", "Мужской": "Mann",
   "Зелёный": "Grønn", "Жёлтый": "Gul", "Красный": "Rød",
   "Войдите в аккаунт, чтобы выбрать голос": "Logg inn for å velge stemme", "Нейросетевой голос вам пока не доступен": "Den nevrale stemmen er ikke tilgjengelig for deg ennå",
@@ -3002,6 +3033,8 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Аудио": "オーディオ", "только слушать: фраза и перевод звучат, экран можно выключить": "聞くだけ：フレーズと訳が読み上げられ、画面を消しても大丈夫", "Предыдущая": "前へ", "Перевод вслух": "訳も読み上げ", "после фразы звучит перевод": "フレーズの後に訳を読み上げます", "Дальше само": "自動で次へ", "следующая фраза — без нажатия": "タップせずに次のフレーズへ", "Конец урока": "レッスン終了", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "画面を消しても大丈夫：ロック画面やイヤホンの ⏯ で繰り返し、⏭ で次、⏮ で前へ。", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "画面オフで使えるのはニューラル音声だけです。ログインしてください。今は端末の音声です。",
+  "Как играть?": "遊び方は？", "слово звучит вслух, «Знаю / Не знаю»": "単語が読み上げられます（「知ってる／知らない」）",
   "Женский": "女性", "Мужской": "男性",
   "Зелёный": "緑", "Жёлтый": "黄", "Красный": "赤",
   "Войдите в аккаунт, чтобы выбрать голос": "音声を選ぶにはログインしてください", "Нейросетевой голос вам пока не доступен": "ニューラル音声はまだ利用できません",
@@ -3610,12 +3643,41 @@ function openHelp() {
 
 /* ========= УРОК / ЭКЗАМЕН ========= */
 let L = null;
+/* перед каждой игрой — выбор режима: Ввод, Карточки или Слушать (последний выбранный подсвечен).
+   «Ещё раз» после урока играет в том же режиме без вопроса. */
+const MODE_DESC = { type: "вписываете перевод с клавиатуры", cards: "«Знаю / Не знаю», удобно с телефона в дороге", listen: "слово звучит вслух, «Знаю / Не знаю»",
+  audio: "только слушать: фраза и перевод звучат, экран можно выключить" };
+let skipModePick = false;
 function startLesson(node) {
+  if (skipModePick) { skipModePick = false; return beginLesson(node); }
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  sheet.innerHTML = `
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="mp-title">
+      <div class="sheet-head"><h2 id="mp-title">Как играть?</h2>
+        <button class="icon-btn" id="mp-close" aria-label="Закрыть">${svg("close")}</button></div>
+      <div class="mode-pick">${[...MODES, "audio"].map(m => `
+        <button class="mode-opt" data-m="${m}" aria-pressed="${(saved.mode || "type") === m}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS[m]}</svg>
+          <span><b>${modeName(m)}</b><small>${MODE_DESC[m]}</small></span>
+        </button>`).join("")}</div>
+    </div>`;
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  sheet.querySelector("#mp-close").onclick = close;
+  sheet.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { saved.mode = b.dataset.m; store.save(saved); close(); beginLesson(node); });
+  document.body.appendChild(sheet);
+  sheet.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+function beginLesson(node) {
   ttsPrefetch(node.words.map(w => w[0].split("|")[0]), pack().target || saved.target);
   openSection = null; // после урока карта снова раскроет текущий раздел
   const isTrain = node.type === "train";
   const secDone = examPassed(node.si);
   app.style.setProperty("--c", isTrain ? "var(--train)" : sectionColor(secDone, false));
+  if (saved.mode === "audio") return renderAudio(node);
   // в уроки текущей главы подмешиваются жёлтые и красные слова (сначала красные); в тренировку — нет
   let review = [];
   if (!secDone && !isTrain) {
@@ -3634,10 +3696,11 @@ function startLesson(node) {
 const MODE_ICONS = {
   type: '<path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm2 0v12h14V6zm1.5 2h2v2h-2zm3.5 0h2v2h-2zm3.5 0h2v2h-2zm3.5 0h1.5v2H17zm-10.5 3.5h2v2h-2zm3.5 0h2v2h-2zm3.5 0h2v2h-2zm3.5 0h1.5v2H17zM8 15h8v1.5H8z"/>',
   cards: '<path d="M7 3h11a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v13h11V5zM3 7h1v13a1 1 0 0 0 1 1h11v1H5a2 2 0 0 1-2-2z"/>',
-  listen: '<path d="M3 9h4l5-4v14l-5-4H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>'
+  listen: '<path d="M3 9h4l5-4v14l-5-4H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>',
+  audio: '<path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/>'
 };
 const MODES = ["type", "cards", "listen"]; // кнопка в уроке переключает по кругу
-const modeName = m => m === "cards" ? "Карточки" : m === "listen" ? "Слушать" : "Ввод";
+const modeName = m => m === "cards" ? "Карточки" : m === "listen" ? "Слушать" : m === "audio" ? "Аудио" : "Ввод";
 
 /* ----- озвучка -----
    1) Нейросетевые голоса через свой сервер (Cloudflare Worker gww-tts): ключ Google хранится только на сервере,
@@ -3695,11 +3758,152 @@ async function ttsPrefetch(texts, code) {
   for (const t of [...new Set(texts.map(sayText))]) { try { await cloudAudio(t, code); } catch { return; } }
 }
 
+/* ========= РЕЖИМ «АУДИО» =========
+   Фразы урока звучат по очереди (изучаемый язык, потом перевод). Управление — кнопки на экране, на экране блокировки,
+   в шторке и на наушниках (Media Session): ⏯ — повторить, ⏭ — следующая, ⏮ — предыдущая.
+   Чтобы телефон не «усыплял» страницу между фразами, в паузах тот же проигрыватель крутит тишину.
+   С выключенным экраном звучит только голос Google (записанный звук); голос устройства — только при включённом экране.
+   Прогресс и цвета слов не меняются. */
+const AU_ICONS = {
+  prev: '<path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>',
+  next: '<path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/>',
+  again: '<path d="M12 5V2L7 6.5 12 11V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/>'
+};
+let auStop = null; // остановить текущий аудио-урок (при уходе с экрана)
+function renderAudio(node) {
+  screen = "audio";
+  const tgt = pack().target || saved.target, nat = pack().native || saved.native;
+  const items = node.words.map(w => ({ say: sayText(w[0].split("|")[0]), tr: sayText(w[1].split("|")[0]), show: showVariants(w[0], tgt).join(" · "), showTr: joinVariants(showVariants(w[1], nat)) }));
+  let idx = 0, seq = 0, done = false, wake = null;
+  const el = ttsAudio, silence = silentWav(8000); // 1 секунда тишины по кругу
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const idle = () => { el.onended = null; el.loop = true; el.src = silence; el.play().catch(() => {}); };
+  idle(); // сразу по нажатию — так iPhone разрешает звук и дальше
+  // одна фраза: записанный голос Google, иначе голос устройства; промис завершается, когда фраза отзвучала
+  const playOne = async (text, code, my) => {
+    try {
+      if (!ttsCloud()) throw new Error("no cloud");
+      const blob = await cloudAudio(text, code);
+      if (my !== seq) return;
+      await new Promise(res => {
+        wake = res;
+        el.loop = false;
+        if (el.dataset.url) URL.revokeObjectURL(el.dataset.url);
+        el.dataset.url = el.src = URL.createObjectURL(blob);
+        el.onended = res; el.onerror = res;
+        el.play().catch(res);
+      });
+    } catch {
+      if (my !== seq || !canSpeak()) return;
+      el.pause();
+      await new Promise(res => {
+        wake = res;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = SPEECH_LANG[code] || code; u.rate = 0.85;
+        const v = voiceFor(code); if (v) u.voice = v;
+        u.onend = u.onerror = res;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+        setTimeout(res, 12000);
+      });
+    }
+  };
+  const meta = () => {
+    if (!("mediaSession" in navigator)) return;
+    const it = items[idx];
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: it.show, artist: it.showTr, album: `${node.title || "GameWithWords"} · ${idx + 1}/${items.length}`,
+        artwork: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
+      navigator.mediaSession.playbackState = "playing";
+    } catch {}
+  };
+  const play = async i => {
+    const my = ++seq; wake?.(); wake = null;
+    idx = Math.max(0, Math.min(items.length - 1, i)); done = false;
+    draw(); meta();
+    if (canSpeak()) speechSynthesis.cancel();
+    await playOne(items[idx].say, tgt, my);
+    if (my !== seq) return;
+    if (saved.audioTr !== false) {
+      await sleep(700); if (my !== seq) return;
+      await playOne(items[idx].tr, nat, my); if (my !== seq) return;
+    }
+    idle();
+    if (saved.audioAuto) {
+      await sleep(2500); if (my !== seq) return;
+      if (idx < items.length - 1) play(idx + 1); else { done = true; draw(); }
+    }
+  };
+  const next = () => idx < items.length - 1 ? play(idx + 1) : (done = true, ++seq, idle(), draw());
+  const prev = () => play(idx - 1);
+  const again = () => play(idx);
+  const setHandlers = on => {
+    if (!("mediaSession" in navigator)) return;
+    const h = { play: again, pause: again, nexttrack: next, previoustrack: prev, seekforward: next, seekbackward: again };
+    for (const [k, fn] of Object.entries(h)) { try { navigator.mediaSession.setActionHandler(k, on ? fn : null); } catch {} }
+    if (!on) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; } catch {} }
+  };
+  const onKey = e => {
+    if (screen !== "audio" || document.querySelector(".sheet") || e.repeat) return;
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); again(); }
+    else if (e.key === "ArrowRight") next();
+    else if (e.key === "ArrowLeft") prev();
+    else if (e.key === "Escape") exit();
+  };
+  const stop = () => {
+    ++seq; wake?.(); wake = null;
+    el.pause(); el.loop = false; el.onended = null; el.removeAttribute("src"); el.load();
+    if (canSpeak()) speechSynthesis.cancel();
+    setHandlers(false); document.removeEventListener("keydown", onKey); auStop = null;
+  };
+  const exit = () => { stop(); renderMap(); };
+  auStop = stop;
+  const draw = () => {
+    const it = items[idx];
+    app.innerHTML = `
+      <div class="au">
+        <div class="au-top">
+          <button class="icon-btn" id="au-close" aria-label="Закрыть">${svg("close")}</button>
+          <span class="au-title">${esc(node.title || "")}</span>
+          <span class="au-count">${idx + 1} / ${items.length}</span>
+        </div>
+        <div class="au-bar"><i style="width:${((idx + 1) / items.length) * 100}%"></i></div>
+        <div class="au-card">
+          <b class="au-say" data-notr>${esc(it.show)}</b>
+          <span class="au-tr" data-notr>${esc(it.showTr)}</span>
+          ${done ? `<span class="au-done">Конец урока</span>` : ""}
+        </div>
+        <div class="au-ctrl">
+          <button class="au-btn" id="au-prev" aria-label="Предыдущая" ${idx ? "" : "disabled"}><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.prev}</svg></button>
+          <button class="au-btn au-main" id="au-again" aria-label="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.again}</svg></button>
+          <button class="au-btn" id="au-next" aria-label="Следующая" ${idx < items.length - 1 ? "" : "disabled"}><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.next}</svg></button>
+        </div>
+        <div class="toggles au-opts">
+          <button class="toggle" role="switch" id="au-tr" aria-checked="${saved.audioTr !== false}"><span><b>Перевод вслух</b><small>после фразы звучит перевод</small></span><i></i></button>
+          <button class="toggle" role="switch" id="au-auto" aria-checked="${!!saved.audioAuto}"><span><b>Дальше само</b><small>следующая фраза — без нажатия</small></span><i></i></button>
+        </div>
+        <p class="au-note">${ttsCloud()
+          ? "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая."
+          : "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства."}</p>
+      </div>`;
+    app.querySelector("#au-close").onclick = exit;
+    app.querySelector("#au-prev").onclick = prev;
+    app.querySelector("#au-again").onclick = again;
+    app.querySelector("#au-next").onclick = next;
+    app.querySelector("#au-tr").onclick = () => { saved.audioTr = saved.audioTr === false; store.save(saved); draw(); };
+    app.querySelector("#au-auto").onclick = () => { saved.audioAuto = !saved.audioAuto; store.save(saved); draw(); if (saved.audioAuto && el.loop) next(); };
+  };
+  document.addEventListener("keydown", onKey);
+  setHandlers(true);
+  // заранее скачать звук урока, чтобы потом он звучал и без сети
+  if (ttsCloud()) ttsPrefetch(items.map(x => x.say), tgt).then(() => ttsPrefetch(items.map(x => x.tr), nat));
+  play(0);
+}
+
 /* проигрыватель. На iPhone звук разрешён только по нажатию, поэтому один и тот же элемент «разблокируется»
    тишиной при первом касании, а потом им можно играть и после загрузки звука. */
 const ttsAudio = new Audio();
-function silentWav() {
-  const n = 400, b = new ArrayBuffer(44 + n), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+function silentWav(n = 400) {
+  const b = new ArrayBuffer(44 + n), d = new DataView(b), w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
   w(0, "RIFF"); d.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
   d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, "data"); d.setUint32(40, n, true);
   for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
@@ -4025,7 +4229,7 @@ function renderResult() {
       <button class="btn ghost" id="again">${isTrain ? "Ещё тренировка" : passed ? "Пройти ещё раз" : "Попробовать снова"}</button>
     </div>`;
   document.getElementById("home").onclick = renderMap;
-  document.getElementById("again").onclick = () => isTrain ? startTraining(saved.train) : startLesson(node);
+  document.getElementById("again").onclick = () => { skipModePick = true; isTrain ? startTraining(saved.train) : startLesson(node); skipModePick = false; };
 }
 
 /* уменьшает шрифт слова, пока самое длинное слово не влезет в строку целиком (без переноса по буквам) */
