@@ -2487,6 +2487,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Женский": "Female", "Мужской": "Male",
   "Зелёный": "Green", "Жёлтый": "Yellow", "Красный": "Red",
   "Войдите в аккаунт, чтобы выбрать голос": "Sign in to choose a voice", "Нейросетевой голос вам пока не доступен": "The neural voice isn’t available to you yet",
   "Загрузка голосов…": "Loading voices…", "Не удалось загрузить голоса": "Couldn't load voices", "женский": "female", "мужской": "male", "Авто": "Auto",
@@ -2773,6 +2774,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Женский": "Kvinne", "Мужской": "Mann",
   "Зелёный": "Grønn", "Жёлтый": "Gul", "Красный": "Rød",
   "Войдите в аккаунт, чтобы выбрать голос": "Logg inn for å velge stemme", "Нейросетевой голос вам пока не доступен": "Den nevrale stemmen er ikke tilgjengelig for deg ennå",
   "Загрузка голосов…": "Laster stemmer …", "Не удалось загрузить голоса": "Kunne ikke laste stemmer", "женский": "kvinne", "мужской": "mann", "Авто": "Auto",
@@ -3000,6 +3002,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Женский": "女性", "Мужской": "男性",
   "Зелёный": "緑", "Жёлтый": "黄", "Красный": "赤",
   "Войдите в аккаунт, чтобы выбрать голос": "音声を選ぶにはログインしてください", "Нейросетевой голос вам пока не доступен": "ニューラル音声はまだ利用できません",
   "Загрузка голосов…": "音声を読み込み中…", "Не удалось загрузить голоса": "音声を読み込めませんでした", "женский": "女性", "мужской": "男性", "Авто": "自動",
@@ -3454,10 +3457,10 @@ function openSettings() {
       msg("Загрузка голосов…");
       cloudVoicesFor(vCode).then(({ default: def, voices }) => {
         if (my !== fillSeq) return;
-        const cur = (saved.cloudVoices || {})[vCode] || "";
-        const defV = voices.find(v => v.name === def);
-        vSel.innerHTML = `<option value="" data-notr>${esc(uiLang() === "ru" ? "Авто" : tx("Авто"))} — ${esc(defV ? cloudVoiceLabel(defV) : def)}</option>`
-          + voices.map(v => `<option value="${esc(v.name)}" ${v.name === cur ? "selected" : ""} data-notr>${esc(cloudVoiceLabel(v))}</option>`).join("");
+        let cur = (saved.cloudVoices || {})[vCode] || "";
+        if (cur && !voices.some(v => v.name === cur)) { delete saved.cloudVoices[vCode]; store.save(saved); cur = ""; } // старый голос больше не предлагается
+        // только два голоса: женский (он же по умолчанию — пустое значение) и мужской
+        vSel.innerHTML = voices.map(v => `<option value="${v.name === def ? "" : esc(v.name)}" ${v.name === cur ? "selected" : ""} data-notr>${esc(cloudVoiceLabel(v))}</option>`).join("");
         vSel.disabled = false;
       }).catch(() => {
         if (my !== fillSeq) return;
@@ -3681,9 +3684,9 @@ function cloudVoicesFor(code) {
 /* «nb-NO-Wavenet-F» → «Wavenet F · женский» */
 function cloudVoiceLabel(v) {
   const name = v.name.split("-").slice(2).join(" ").replace(/^Chirp3 HD/, "Chirp 3 HD").replace(/^Chirp HD/, "Chirp HD");
-  const g = { FEMALE: "женский", MALE: "мужской" }[v.gender];
+  const g = { FEMALE: "Женский", MALE: "Мужской" }[v.gender];
   const t = x => (uiLang() === "ru" ? x : tx(x));
-  return g ? `${name} · ${t(g)}` : name;
+  return g ? `${t(g)} · ${name}` : name;
 }
 
 /* заранее скачать озвучку списка слов (станция, урок): по одному, без ошибок наружу */

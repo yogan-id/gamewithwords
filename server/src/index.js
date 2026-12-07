@@ -108,38 +108,31 @@ async function permission(env, req, perm) {
   return res;
 }
 
-/* голос Google для языка: выбирается один раз (Neural2 → WaveNet → Chirp 3 HD → Standard) и хранится в KV */
-async function pickVoice(env, lang) {
-  const cached = await env.AUDIO.get("voice/" + lang, "json");
-  if (cached) return cached;
-  const lc = LANGS[lang];
-  const r = await fetch(`https://texttospeech.googleapis.com/v1/voices?languageCode=${encodeURIComponent(lc)}&key=${encodeURIComponent(env.GOOGLE_TTS_KEY)}`);
-  if (!r.ok) throw new Error("voices " + r.status);
-  const { voices = [] } = await r.json();
-  const rank = n => /Neural2/.test(n) ? 0 : /Wavenet/.test(n) ? 1 : /Chirp3-HD/.test(n) ? 2 : /Standard/.test(n) ? 3 : 9;
-  const list = voices.filter(v => (v.languageCodes || []).some(c => c.toLowerCase() === lc.toLowerCase()))
-    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
-  if (!list.length) throw new Error("no voice for " + lc);
-  const v = { name: list[0].name, languageCode: list[0].languageCodes[0], chirp: /Chirp/.test(list[0].name) };
-  await env.AUDIO.put("voice/" + lang, JSON.stringify(v));
-  return v;
-}
-
-/* все подходящие голоса Google для языка (Neural2, WaveNet, Chirp HD, Standard), хранятся в KV сутки.
-   Studio и прочие дорогие голоса не предлагаются. */
-const VOICE_RANK = n => /Neural2/.test(n) ? 0 : /Wavenet/.test(n) ? 1 : /Chirp3-HD/.test(n) ? 2 : /Chirp-HD/.test(n) ? 3 : /Standard/.test(n) ? 4 : 9;
+/* голоса Google для языка: только два — лучший женский и лучший мужской.
+   Качество: Chirp 3 HD → Neural2 → WaveNet → Standard. Среди Chirp 3 HD — проверенные имена.
+   Список хранится в KV сутки. По умолчанию звучит женский. */
+const VOICE_RANK = n => /Chirp3-HD/.test(n) ? 0 : /Neural2/.test(n) ? 1 : /Wavenet/.test(n) ? 2 : /Standard/.test(n) ? 3 : 9;
+const VOICE_PREF = { FEMALE: ["Aoede", "Kore", "Leda", "Zephyr"], MALE: ["Charon", "Puck", "Orus", "Fenrir"] };
 async function voiceList(env, lang) {
-  const cached = await env.AUDIO.get("voices2/" + lang, "json");
+  const cached = await env.AUDIO.get("voices3/" + lang, "json");
   if (cached) return cached;
   const lc = LANGS[lang];
   const r = await fetch(`https://texttospeech.googleapis.com/v1/voices?languageCode=${encodeURIComponent(lc)}&key=${encodeURIComponent(env.GOOGLE_TTS_KEY)}`);
   if (!r.ok) throw new Error("voices " + r.status);
   const { voices = [] } = await r.json();
-  const list = voices.filter(v => (v.languageCodes || []).some(c => c.toLowerCase() === lc.toLowerCase()) && VOICE_RANK(v.name) < 9)
-    .sort((a, b) => VOICE_RANK(a.name) - VOICE_RANK(b.name) || a.name.localeCompare(b.name))
-    .map(v => ({ name: v.name, languageCode: v.languageCodes[0], gender: v.ssmlGender || "" }));
-  await env.AUDIO.put("voices2/" + lang, JSON.stringify(list), { expirationTtl: 86400 });
+  const all = voices.filter(v => (v.languageCodes || []).some(c => c.toLowerCase() === lc.toLowerCase()) && VOICE_RANK(v.name) < 9);
+  const pref = (g, n) => { const i = VOICE_PREF[g].findIndex(p => n.endsWith("-" + p)); return i < 0 ? 99 : i; };
+  const list = ["FEMALE", "MALE"].map(g => all.filter(v => v.ssmlGender === g)
+      .sort((a, b) => VOICE_RANK(a.name) - VOICE_RANK(b.name) || pref(g, a.name) - pref(g, b.name) || a.name.localeCompare(b.name))[0])
+    .filter(Boolean)
+    .map(v => ({ name: v.name, languageCode: v.languageCodes[0], gender: v.ssmlGender }));
+  if (!list.length) throw new Error("no voice for " + lc);
+  await env.AUDIO.put("voices3/" + lang, JSON.stringify(list), { expirationTtl: 86400 });
   return list;
+}
+async function pickVoice(env, lang) {
+  const v = (await voiceList(env, lang))[0];
+  return { name: v.name, languageCode: v.languageCode, chirp: /Chirp/.test(v.name) };
 }
 
 /* проверка лимита в Durable Object (одна сущность на ключ: устройство, IP или «global») */
