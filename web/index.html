@@ -232,6 +232,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .au-card { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; padding: 24px 8px; min-height: 180px; }
 .au-say { font: 700 clamp(24px, 7vw, 34px) var(--display); line-height: 1.2; overflow-wrap: anywhere; }
 .au-tr { color: var(--muted); font-size: 18px; overflow-wrap: anywhere; }
+.au-reveal { background: none; border: 1px dashed var(--rule); border-radius: 10px; padding: 6px 14px; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
 .au-done { color: var(--ok); font: 600 14px var(--display); }
 .au-ctrl { display: flex; justify-content: center; align-items: center; gap: 22px; }
 .au-btn { width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid var(--rule); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
@@ -2537,6 +2538,7 @@ function uiLang() {
 }
 
 const EN = {
+  "только слушать: фразы звучат по очереди, экран можно выключить": "listen only: phrases are spoken one by one, you can turn the screen off", "Показывать перевод": "Show translation", "перевод виден под фразой и на экране блокировки": "the translation is shown under the phrase and on the lock screen",
   "Аудио": "Audio", "только слушать: фраза и перевод звучат, экран можно выключить": "listen only: the phrase and translation are spoken, you can turn the screen off", "Предыдущая": "Previous", "Перевод вслух": "Say translation", "после фразы звучит перевод": "the translation is spoken after the phrase", "Дальше само": "Auto next", "следующая фраза — без нажатия": "next phrase without tapping", "Конец урока": "End of lesson", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "You can turn the screen off: ⏯ on the lock screen or headphones repeats, ⏭ next, ⏮ previous.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "With the screen off only the neural voice works — sign in. The device voice is used now.",
   "Как играть?": "How to play?", "слово звучит вслух, «Знаю / Не знаю»": "the word is spoken aloud, “Know / Don't know”",
   "Женский": "Female", "Мужской": "Male",
@@ -2827,6 +2829,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "только слушать: фразы звучат по очереди, экран можно выключить": "bare lytt: setningene leses opp etter tur, skjermen kan slås av", "Показывать перевод": "Vis oversettelse", "перевод виден под фразой и на экране блокировки": "oversettelsen vises under setningen og på låseskjermen",
   "Аудио": "Lyd", "только слушать: фраза и перевод звучат, экран можно выключить": "bare lytt: setningen og oversettelsen leses opp, skjermen kan slås av", "Предыдущая": "Forrige", "Перевод вслух": "Oversettelse høyt", "после фразы звучит перевод": "oversettelsen leses etter setningen", "Дальше само": "Automatisk videre", "следующая фраза — без нажатия": "neste setning uten å trykke", "Конец урока": "Slutt på leksjonen", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "Du kan slå av skjermen: ⏯ på låseskjermen eller hodetelefonene gjentar, ⏭ neste, ⏮ forrige.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "Med skjermen av fungerer bare den nevrale stemmen — logg inn. Nå brukes enhetens stemme.",
   "Как играть?": "Hvordan vil du spille?", "слово звучит вслух, «Знаю / Не знаю»": "ordet leses høyt, «Kan / Kan ikke»",
   "Женский": "Kvinne", "Мужской": "Mann",
@@ -3057,6 +3060,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "только слушать: фразы звучат по очереди, экран можно выключить": "聞くだけ：フレーズが順番に読み上げられ、画面を消しても大丈夫", "Показывать перевод": "訳を表示", "перевод виден под фразой и на экране блокировки": "訳をフレーズの下とロック画面に表示します",
   "Аудио": "オーディオ", "только слушать: фраза и перевод звучат, экран можно выключить": "聞くだけ：フレーズと訳が読み上げられ、画面を消しても大丈夫", "Предыдущая": "前へ", "Перевод вслух": "訳も読み上げ", "после фразы звучит перевод": "フレーズの後に訳を読み上げます", "Дальше само": "自動で次へ", "следующая фраза — без нажатия": "タップせずに次のフレーズへ", "Конец урока": "レッスン終了", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "画面を消しても大丈夫：ロック画面やイヤホンの ⏯ で繰り返し、⏭ で次、⏮ で前へ。", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "画面オフで使えるのはニューラル音声だけです。ログインしてください。今は端末の音声です。",
   "Как играть?": "遊び方は？", "слово звучит вслух, «Знаю / Не знаю»": "単語が読み上げられます（「知ってる／知らない」）",
   "Женский": "女性", "Мужской": "男性",
@@ -3670,7 +3674,7 @@ let L = null;
 /* перед каждой игрой — выбор режима: Ввод, Карточки или Слушать (последний выбранный подсвечен).
    «Ещё раз» после урока играет в том же режиме без вопроса. */
 const MODE_DESC = { type: "вписываете перевод с клавиатуры", cards: "«Знаю / Не знаю», удобно с телефона в дороге", listen: "слово звучит вслух, «Знаю / Не знаю»",
-  audio: "только слушать: фраза и перевод звучат, экран можно выключить" };
+  audio: "только слушать: фразы звучат по очереди, экран можно выключить" };
 let skipModePick = false;
 function startLesson(node) {
   if (skipModePick) { skipModePick = false; return beginLesson(node); }
@@ -3783,7 +3787,7 @@ async function ttsPrefetch(texts, code) {
 }
 
 /* ========= РЕЖИМ «АУДИО» =========
-   Фразы урока звучат по очереди (изучаемый язык, потом перевод). Управление — кнопки на экране, на экране блокировки,
+   Фразы урока звучат по очереди на изучаемом языке; перевод только показывается (или скрыт до нажатия). Управление — кнопки на экране, на экране блокировки,
    в шторке и на наушниках (Media Session): ⏯ — повторить, ⏭ — следующая, ⏮ — предыдущая.
    Чтобы телефон не «усыплял» страницу между фразами, в паузах тот же проигрыватель крутит тишину.
    С выключенным экраном звучит только голос Google (записанный звук); голос устройства — только при включённом экране.
@@ -3835,7 +3839,7 @@ function renderAudio(node) {
     if (!("mediaSession" in navigator)) return;
     const it = items[idx];
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: it.show, artist: it.showTr, album: `${node.title || "GameWithWords"} · ${idx + 1}/${items.length}`,
+      navigator.mediaSession.metadata = new MediaMetadata({ title: it.show, artist: saved.audioShowTr !== false ? it.showTr : "", album: `${node.title || "GameWithWords"} · ${idx + 1}/${items.length}`,
         artwork: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
       navigator.mediaSession.playbackState = "playing";
     } catch {}
@@ -3847,10 +3851,6 @@ function renderAudio(node) {
     if (canSpeak()) speechSynthesis.cancel();
     await playOne(items[idx].say, tgt, my);
     if (my !== seq) return;
-    if (saved.audioTr !== false) {
-      await sleep(700); if (my !== seq) return;
-      await playOne(items[idx].tr, nat, my); if (my !== seq) return;
-    }
     idle();
     if (saved.audioAuto) {
       await sleep(2500); if (my !== seq) return;
@@ -3893,7 +3893,7 @@ function renderAudio(node) {
         <div class="au-bar"><i style="width:${((idx + 1) / items.length) * 100}%"></i></div>
         <div class="au-card">
           <b class="au-say" data-notr>${esc(it.show)}</b>
-          <span class="au-tr" data-notr>${esc(it.showTr)}</span>
+          ${saved.audioShowTr !== false ? `<span class="au-tr" data-notr>${esc(it.showTr)}</span>` : `<button class="au-tr au-reveal" id="au-reveal">Показать перевод</button>`}
           ${done ? `<span class="au-done">Конец урока</span>` : ""}
         </div>
         <div class="au-ctrl">
@@ -3902,7 +3902,7 @@ function renderAudio(node) {
           <button class="au-btn" id="au-next" aria-label="Следующая" ${idx < items.length - 1 ? "" : "disabled"}><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.next}</svg></button>
         </div>
         <div class="toggles au-opts">
-          <button class="toggle" role="switch" id="au-tr" aria-checked="${saved.audioTr !== false}"><span><b>Перевод вслух</b><small>после фразы звучит перевод</small></span><i></i></button>
+          <button class="toggle" role="switch" id="au-tr" aria-checked="${saved.audioShowTr !== false}"><span><b>Показывать перевод</b><small>перевод виден под фразой и на экране блокировки</small></span><i></i></button>
           <button class="toggle" role="switch" id="au-auto" aria-checked="${!!saved.audioAuto}"><span><b>Дальше само</b><small>следующая фраза — без нажатия</small></span><i></i></button>
         </div>
         <p class="au-note">${ttsCloud()
@@ -3913,13 +3913,14 @@ function renderAudio(node) {
     app.querySelector("#au-prev").onclick = prev;
     app.querySelector("#au-again").onclick = again;
     app.querySelector("#au-next").onclick = next;
-    app.querySelector("#au-tr").onclick = () => { saved.audioTr = saved.audioTr === false; store.save(saved); draw(); };
+    app.querySelector("#au-tr").onclick = () => { saved.audioShowTr = saved.audioShowTr === false; store.save(saved); draw(); meta(); };
+    app.querySelector("#au-reveal")?.addEventListener("click", e => { e.currentTarget.outerHTML = `<span class="au-tr" data-notr>${esc(it.showTr)}</span>`; });
     app.querySelector("#au-auto").onclick = () => { saved.audioAuto = !saved.audioAuto; store.save(saved); draw(); if (saved.audioAuto && el.loop) next(); };
   };
   document.addEventListener("keydown", onKey);
   setHandlers(true);
   // заранее скачать звук урока, чтобы потом он звучал и без сети
-  if (ttsCloud()) ttsPrefetch(items.map(x => x.say), tgt).then(() => ttsPrefetch(items.map(x => x.tr), nat));
+  if (ttsCloud()) ttsPrefetch(items.map(x => x.say), tgt);
   play(0);
 }
 
