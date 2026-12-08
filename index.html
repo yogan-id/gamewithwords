@@ -1554,9 +1554,8 @@ const STATUS_SET = {
   r: { label: "Красный", set: w => Object.assign(w, { m: 2, ty: 0, s: 0, g: false }) }
 };
 function openColorWords(start) {
-  // только три цвета; «всего слов» открывает первый непустой цвет
-  const has = k => Object.entries(wstats()).some(([, w]) => cat(w) === k);
-  let filter = start === "t" ? (["r", "y", "g"].find(has) || "r") : start, open = null, ids = [];
+  // серый счётчик («всего слов») открывает все слова словаря
+  let filter = start === "t" ? "all" : start, open = null, ids = [];
   const sheet = document.createElement("div");
   sheet.className = "sheet st-page";
   document.body.classList.add("no-scroll");
@@ -1574,14 +1573,14 @@ function openColorWords(start) {
   const colorOf = id => cat(wstats()[id]) || "n";
   const pick = () => {
     const rank = { r: 0, y: 1, g: 2, n: 3 };
-    ids = Object.keys(wstats()).filter(id => words.has(id) && colorOf(id) === filter)
-      .sort((a, b) => rank[colorOf(a)] - rank[colorOf(b)]);
+    ids = filter === "all" ? [...words.keys()] // все слова словаря по порядку
+      : Object.keys(wstats()).filter(id => words.has(id) && colorOf(id) === filter).sort((a, b) => rank[colorOf(a)] - rank[colorOf(b)]);
     open = null;
   };
   const dotColor = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)", n: "transparent" };
   const draw = focusSel => {
     const ws = wstats();
-    const count = k => Object.keys(ws).filter(id => words.has(id) && colorOf(id) === k).length;
+    const count = k => k === "all" ? words.size : Object.keys(ws).filter(id => words.has(id) && colorOf(id) === k).length;
     sheet.innerHTML = `
       <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="cw-title">
         <div class="st-top">
@@ -1589,8 +1588,8 @@ function openColorWords(start) {
           <div class="st-head"><h2 id="cw-title">Мои слова</h2></div>
         </div>
         <div class="chips cw-chips">
-          ${[["g", "Зелёные"], ["y", "Жёлтые"], ["r", "Красные"]].map(([k, v]) =>
-            `<button class="chip-btn c-${k}" data-f="${k}" aria-pressed="${filter === k}">${v}<small>${count(k)}</small></button>`).join("")}
+          ${[["g", "Зелёные"], ["y", "Жёлтые"], ["r", "Красные"], ["all", "Все"]].map(([k, v]) =>
+            `<button class="chip-btn c-${k === "all" ? "n" : k}" data-f="${k}" aria-pressed="${filter === k}">${v}<small>${count(k)}</small></button>`).join("")}
         </div>
         ${ids.length ? `<ul class="st-words">${ids.map(id => {
           const w = words.get(id), st = ws[id], c = colorOf(id), bad = c === "y" || c === "r";
@@ -1611,7 +1610,7 @@ function openColorWords(start) {
     sheet.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; pick(); draw(`[data-f="${filter}"]`); });
     sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { open = open === b.dataset.id ? null : b.dataset.id; draw(`.st-word[data-id="${CSS.escape(b.dataset.id)}"]`); });
     sheet.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
-      STATUS_SET[b.dataset.set].set(wstats()[open]);
+      STATUS_SET[b.dataset.set].set(wstats()[open] ||= {}); // новое слово тоже можно отметить
       store.save(saved); refreshHeader();
       draw(`[data-set="${b.dataset.set}"]`);
     });
