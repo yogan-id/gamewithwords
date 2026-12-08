@@ -596,7 +596,11 @@ body.no-scroll { overflow: hidden; }
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 12px;
   border: 1px solid var(--rule); background: var(--surface); text-align: left;
 }
-.lang-pick b { font: 500 18px var(--display); }
+.lang-pick b { font: 500 18px var(--display); flex: 1; }
+.lang-pick { align-items: center; }
+.flag { display: inline-block; width: 28px; height: 20px; flex: none; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12); vertical-align: middle; }
+.flag svg { display: block; width: 100%; height: 100%; }
+.dict-name { display: inline-flex; align-items: center; gap: 10px; }
 .lang-pick small { color: var(--muted); font-size: 13px; text-align: right; }
 .lang-pick:hover:not(:disabled) { border-color: var(--l2); }
 .lang-pick:disabled { opacity: .5; cursor: default; }
@@ -1830,6 +1834,18 @@ const BOOK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2
 const dictWords = d => d.sections.reduce((a, s) => a + s.levels.reduce((b, l) => b + l.words.length, 0), 0);
 const dictKind = k => !BUILTIN_DB[k] ? "ваш" : saved.customDB[k] ? "изменён" : DB[k].template ? "стартовый" : "встроенный";
 
+/* флаги стран для языков (картинкой: эмодзи-флаги на Windows не показываются) */
+const FLAGS = {
+  ru: '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 9 6"><path fill="#fff" d="M0 0h9v2H0z"/><path fill="#0039a6" d="M0 2h9v2H0z"/><path fill="#d52b1e" d="M0 4h9v2H0z"/></svg>',
+  en: '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 60 30"><clipPath id="fl-uk"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="m0 0 60 30m0-30L0 30"/><path stroke="#c8102e" stroke-width="4" d="m0 0 60 30m0-30L0 30" clip-path="url(#fl-uk)"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg>',
+  no: '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 22 16"><path fill="#ba0c2f" d="M0 0h22v16H0z"/><path fill="#fff" d="M6 0h4v16H6zM0 6h22v4H0z"/><path fill="#00205b" d="M7 0h2v16H7zM0 7h22v2H0z"/></svg>',
+  ja: '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 3 2"><path fill="#fff" d="M0 0h3v2H0z"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>',
+  uk: '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 3 2"><path fill="#0057b7" d="M0 0h3v1H0z"/><path fill="#ffd700" d="M0 1h3v1H0z"/></svg>',
+  fi: '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 18 11"><path fill="#fff" d="M0 0h18v11H0z"/><path fill="#002f6c" d="M5 0h3v11H5zM0 4h18v3H0z"/></svg>',
+  it: '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 3 2"><path fill="#009246" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ce2b37" d="M2 0h1v2H2z"/></svg>'
+};
+const flag = code => FLAGS[code] ? `<span class="flag" aria-hidden="true">${FLAGS[code]}</span>` : "";
+
 function dictBar() {
   return `<button class="dict-bar" onclick="renderDicts()" title="Сменить словарь">
     ${BOOK_ICON}<span>${esc(pack().name)}</span><small>сменить</small></button>`;
@@ -1846,7 +1862,7 @@ function renderDicts() {
     const d = DB[k], [passed, levels] = prog0(k);
     return `<div class="dict-card ${k === saved.lang ? "active" : ""}">
       <button class="dict-open" data-open="${esc(k)}">
-        <span class="dict-name">${esc(d.name)}</span>
+        <span class="dict-name">${flag(d.target)}<span>${esc(d.name)}</span></span>
         <span class="dict-meta">${dictWords(d)} слов · глав ${d.sections.length} · пройдено станций ${passed}/${levels}</span>
         <span class="dict-counters">${countersFor(k)}</span>
       </button>
@@ -1992,11 +2008,11 @@ function renderOnboarding(native) {
   const langs = Object.entries(LANGS);
   const step = native ? 2 : 1;
   let list = "";
-  if (step === 1) list = langs.map(([k, l]) => `<button class="lang-pick" data-native="${k}"><b data-notr>${esc(l.self)}</b><small>${esc(l.name)}</small></button>`).join("");
+  if (step === 1) list = langs.map(([k, l]) => `<button class="lang-pick" data-native="${k}">${flag(k)}<b data-notr>${esc(l.self)}</b><small>${esc(l.name)}</small></button>`).join("");
   if (step === 2) list = langs.filter(([k]) => k !== native).map(([k, l]) => {
     const ok = !!DB[tplKey(native, k)], have = myDicts().includes(tplKey(native, k));
     return `<button class="lang-pick" data-target="${k}" ${ok ? "" : "disabled"}>
-      <b data-notr>${esc(l.self)}</b><small>${!ok ? "скоро" : have ? "уже добавлен" : esc(l.name)}</small></button>`;
+      ${flag(k)}<b data-notr>${esc(l.self)}</b><small>${!ok ? "скоро" : have ? "уже добавлен" : esc(l.name)}</small></button>`;
   }).join("");
   const titles = { 1: "Ваш родной язык", 2: "Что хотите учить?" };
   const notes = {
