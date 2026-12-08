@@ -979,6 +979,7 @@ let renaming = null; // что сейчас переименовывается: 
 
 function renderMap() {
   auStop?.(); // ушли из режима «Аудио» — остановить звук
+  if (!visibleDicts().length) return renderDicts(); // словарей нет — к списку, там откроется «Добавить»
   app.style.setProperty("--c", "var(--l2)");
   const { nodes, done, locked: lockedAt, current: firstOpen } = mapState();
   screen = "map";
@@ -1894,6 +1895,7 @@ function renderDicts() {
     <button class="btn ghost" id="dict-add" aria-haspopup="dialog">+ Добавить</button>`;
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openDict(b.dataset.open));
   document.getElementById("dict-add").onclick = openAddSheet;
+  if (!groups && !document.querySelector(".sheet")) openAddSheet(); // нет ни одного словаря — сразу предложить добавить
   app.querySelectorAll("[data-rename]").forEach(b => b.onclick = () => { dictRename = b.dataset.rename; dictPair = null; renderDicts(); });
   app.querySelectorAll("[data-pair]").forEach(b => b.onclick = () => { dictPair = b.dataset.pair; dictRename = null; renderDicts(); app.querySelector(".dict-pair-form select")?.focus(); });
   const pf = app.querySelector(".dict-pair-form");
