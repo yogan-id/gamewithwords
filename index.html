@@ -233,6 +233,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .au-say { font: 700 clamp(24px, 7vw, 34px) var(--display); line-height: 1.2; overflow-wrap: anywhere; }
 .au-tr { color: var(--muted); font-size: 18px; overflow-wrap: anywhere; }
 .au-reveal { background: none; border: 1px dashed var(--rule); border-radius: 10px; padding: 6px 14px; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
+.au-load { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
 .au-done { color: var(--ok); font: 600 14px var(--display); }
 .au-ctrl { display: flex; justify-content: center; align-items: center; gap: 22px; }
 .au-btn { width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid var(--rule); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
@@ -2554,6 +2555,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Загрузка звука…": "Loading audio…", "Готовлю дорожку…": "Preparing the track…", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "Server audio didn't load — the device voice is used. Keep the screen on.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "With the screen off only the neural voice works — sign in. The device voice is used now, keep the screen on.",
   "только слушать: фразы звучат по очереди, экран можно выключить": "listen only: phrases are spoken one by one, you can turn the screen off", "Показывать перевод": "Show translation", "перевод виден под фразой и на экране блокировки": "the translation is shown under the phrase and on the lock screen",
   "Аудио": "Audio", "только слушать: фраза и перевод звучат, экран можно выключить": "listen only: the phrase and translation are spoken, you can turn the screen off", "Предыдущая": "Previous", "Перевод вслух": "Say translation", "после фразы звучит перевод": "the translation is spoken after the phrase", "Дальше само": "Auto next", "следующая фраза — без нажатия": "next phrase without tapping", "Конец урока": "End of lesson", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "You can turn the screen off: ⏯ on the lock screen or headphones repeats, ⏭ next, ⏮ previous.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "With the screen off only the neural voice works — sign in. The device voice is used now.",
   "Как играть?": "How to play?", "слово звучит вслух, «Знаю / Не знаю»": "the word is spoken aloud, “Know / Don't know”",
@@ -2668,6 +2670,7 @@ const uiTables = () => (uiLang() === "no" ? { T: NO, L: NO_LOWER, P: NO_PATTERNS
   : { T: EN, L: EN_LOWER, P: EN_PATTERNS, F: EN_PHRASES });
 const tx = s => { const u = uiTables(); return u.T[s] ?? u.L[s] ?? trText(s) ?? s; };
 const EN_PATTERNS = [
+  [/^Загрузка звука (\d+) \/ (\d+)$/, "Loading audio $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "The server asks to wait $1 s…"],
   [/^Синхронизировано (\d+) мин назад$/, "Synced $1 min ago"],
   [/^Начать · (\d+)$/, "Start · $1"],
   [/^Как у станции — (.+)$/, (m, a) => `Same as station — ${tx(a)}`],
@@ -2845,6 +2848,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Загрузка звука…": "Laster lyd …", "Готовлю дорожку…": "Klargjør sporet …", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "Lyd fra serveren ble ikke lastet — enhetens stemme brukes. Ikke slå av skjermen.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "Med skjermen av fungerer bare den nevrale stemmen — logg inn. Nå brukes enhetens stemme, ikke slå av skjermen.",
   "только слушать: фразы звучат по очереди, экран можно выключить": "bare lytt: setningene leses opp etter tur, skjermen kan slås av", "Показывать перевод": "Vis oversettelse", "перевод виден под фразой и на экране блокировки": "oversettelsen vises under setningen og på låseskjermen",
   "Аудио": "Lyd", "только слушать: фраза и перевод звучат, экран можно выключить": "bare lytt: setningen og oversettelsen leses opp, skjermen kan slås av", "Предыдущая": "Forrige", "Перевод вслух": "Oversettelse høyt", "после фразы звучит перевод": "oversettelsen leses etter setningen", "Дальше само": "Automatisk videre", "следующая фраза — без нажатия": "neste setning uten å trykke", "Конец урока": "Slutt på leksjonen", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "Du kan slå av skjermen: ⏯ på låseskjermen eller hodetelefonene gjentar, ⏭ neste, ⏮ forrige.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "Med skjermen av fungerer bare den nevrale stemmen — logg inn. Nå brukes enhetens stemme.",
   "Как играть?": "Hvordan vil du spille?", "слово звучит вслух, «Знаю / Не знаю»": "ordet leses høyt, «Kan / Kan ikke»",
@@ -2944,6 +2948,7 @@ const NO = {
 };
 const NO_LOWER = { "глаголы": "verb", "прилагательные": "adjektiv", "существительные": "substantiv", "наречия": "adverb", "местоимения и вопросы": "pronomen og spørsmål", "числа": "tall", "все категории": "alle kategorier" };
 const NO_PATTERNS = [
+  [/^Загрузка звука (\d+) \/ (\d+)$/, "Laster lyd $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "Serveren ber deg vente $1 s …"],
   [/^Синхронизировано (\d+) мин назад$/, "Synkronisert for $1 min siden"],
   [/^Начать · (\d+)$/, "Start · $1"],
   [/^Как у станции — (.+)$/, (m, a) => `Som stasjonen — ${tx(a)}`],
@@ -3076,6 +3081,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Загрузка звука…": "音声を読み込み中…", "Готовлю дорожку…": "トラックを準備中…", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "サーバーの音声を読み込めませんでした。端末の音声を使います。画面は消さないでください。", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "画面オフで使えるのはニューラル音声だけです。ログインしてください。今は端末の音声なので、画面は消さないでください。",
   "только слушать: фразы звучат по очереди, экран можно выключить": "聞くだけ：フレーズが順番に読み上げられ、画面を消しても大丈夫", "Показывать перевод": "訳を表示", "перевод виден под фразой и на экране блокировки": "訳をフレーズの下とロック画面に表示します",
   "Аудио": "オーディオ", "только слушать: фраза и перевод звучат, экран можно выключить": "聞くだけ：フレーズと訳が読み上げられ、画面を消しても大丈夫", "Предыдущая": "前へ", "Перевод вслух": "訳も読み上げ", "после фразы звучит перевод": "フレーズの後に訳を読み上げます", "Дальше само": "自動で次へ", "следующая фраза — без нажатия": "タップせずに次のフレーズへ", "Конец урока": "レッスン終了", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "画面を消しても大丈夫：ロック画面やイヤホンの ⏯ で繰り返し、⏭ で次、⏮ で前へ。", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "画面オフで使えるのはニューラル音声だけです。ログインしてください。今は端末の音声です。",
   "Как играть?": "遊び方は？", "слово звучит вслух, «Знаю / Не знаю»": "単語が読み上げられます（「知ってる／知らない」）",
@@ -3175,6 +3181,7 @@ const JA = {
 };
 const JA_LOWER = { "глаголы": "動詞", "прилагательные": "形容詞", "существительные": "名詞", "наречия": "副詞", "местоимения и вопросы": "代名詞と疑問詞", "числа": "数字", "все категории": "全カテゴリー" };
 const JA_PATTERNS = [
+  [/^Загрузка звука (\d+) \/ (\d+)$/, "音声を読み込み中 $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "サーバーの指示で $1 秒待機中…"],
   [/^Синхронизировано (\d+) мин назад$/, "$1分前に同期しました"],
   [/^Начать · (\d+)$/, "開始 · $1"],
   [/^Как у станции — (.+)$/, (m, a) => `駅と同じ — ${tx(a)}`],
@@ -3814,71 +3821,98 @@ const AU_ICONS = {
   again: '<path d="M12 5V2L7 6.5 12 11V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/>'
 };
 let auStop = null; // остановить текущий аудио-урок (при уходе с экрана)
+/* звук урока одной дорожкой: MP3 каждой фразы раскодируются и склеиваются в WAV.
+   Так при выключенном экране играет обычный файл и не нужны таймеры (телефон их замораживает). */
+function auWav(chunks, rate) {
+  const n = chunks.reduce((a, c) => a + c.length, 0), buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
+  const w = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
+  let o = 44;
+  for (const c of chunks) for (let i = 0; i < c.length; i++, o += 2) d.setInt16(o, Math.max(-1, Math.min(1, c[i])) * 32767, true);
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
+async function auDecode(blobs) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  try {
+    const out = [];
+    for (const b of blobs) {
+      const ab = await b.arrayBuffer();
+      out.push(await new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)));
+    }
+    return out;
+  } finally { ctx.close?.(); }
+}
+function auMono(buf, rate) { // один канал и общая частота
+  const ch = buf.getChannelData(0);
+  if (buf.sampleRate === rate) return ch;
+  const k = buf.sampleRate / rate, n = Math.floor(ch.length / k), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = ch[Math.floor(i * k)];
+  return out;
+}
+
 function renderAudio(node) {
   screen = "audio";
   const tgt = pack().target || saved.target, nat = pack().native || saved.native;
-  const items = node.words.map(w => ({ say: sayText(w[0].split("|")[0]), tr: sayText(w[1].split("|")[0]), show: showVariants(w[0], tgt).join(" · "), showTr: joinVariants(showVariants(w[1], nat)) }));
-  let idx = 0, seq = 0, done = false, wake = null;
-  const el = ttsAudio, silence = silentWav(8000); // 1 секунда тишины по кругу
+  const items = node.words.map(w => ({ say: sayText(w[0].split("|")[0]), show: showVariants(w[0], tgt).join(" · "), showTr: joinVariants(showVariants(w[1], nat)) }));
+  const n = items.length, el = ttsAudio;
+  let idx = 0, done = false, alive = true, mode = ttsCloud() ? "load" : "device", loadMsg = "Загрузка звука…", seq = 0;
+  let full = null, ph = [], offs = [], cur = "";
+  const urls = [];
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const idle = () => { el.onended = null; el.loop = true; el.src = silence; el.play().catch(() => {}); };
-  idle(); // сразу по нажатию — так iPhone разрешает звук и дальше
-  // одна фраза: записанный голос Google, иначе голос устройства; промис завершается, когда фраза отзвучала
-  const playOne = async (text, code, my) => {
-    try {
-      if (!ttsCloud()) throw new Error("no cloud");
-      const blob = await cloudAudio(text, code);
-      if (my !== seq) return;
-      await new Promise(res => {
-        wake = res;
-        el.loop = false;
-        if (el.dataset.url) URL.revokeObjectURL(el.dataset.url);
-        el.dataset.url = el.src = URL.createObjectURL(blob);
-        el.onended = res; el.onerror = res;
-        el.play().catch(res);
-      });
-    } catch {
-      if (my !== seq || !canSpeak()) return;
-      el.pause();
-      await new Promise(res => {
-        wake = res;
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = SPEECH_LANG[code] || code; u.rate = 0.85;
-        const v = voiceFor(code); if (v) u.voice = v;
-        u.onend = u.onerror = res;
-        speechSynthesis.cancel(); speechSynthesis.speak(u);
-        setTimeout(res, 12000);
-      });
-    }
-  };
+  const auto = () => !!saved.audioAuto;
+  // сразу по нажатию запускаем тишину — так iPhone разрешает звук и дальше
+  el.onended = el.ontimeupdate = null; el.loop = true; el.src = silentWav(8000); el.play().catch(() => {});
+
+  const state = st => { try { navigator.mediaSession.playbackState = st; } catch {} };
   const meta = () => {
     if (!("mediaSession" in navigator)) return;
     const it = items[idx];
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: it.show, artist: saved.audioShowTr !== false ? it.showTr : "", album: `${node.title || "GameWithWords"} · ${idx + 1}/${items.length}`,
+      navigator.mediaSession.metadata = new MediaMetadata({ title: it.show, artist: saved.audioShowTr !== false ? it.showTr : "", album: `${node.title || "GameWithWords"} · ${idx + 1}/${n}`,
         artwork: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
-      navigator.mediaSession.playbackState = "playing";
     } catch {}
   };
-  const play = async i => {
-    const my = ++seq; wake?.(); wake = null;
-    idx = Math.max(0, Math.min(items.length - 1, i)); done = false;
-    draw(); meta();
-    if (canSpeak()) speechSynthesis.cancel();
-    await playOne(items[idx].say, tgt, my);
-    if (my !== seq) return;
-    idle();
-    if (saved.audioAuto) {
-      await sleep(2500); if (my !== seq) return;
-      if (idx < items.length - 1) play(idx + 1); else { done = true; draw(); }
-    }
+  const setSrc = u => { if (cur !== u) { cur = u; el.loop = false; el.src = u; } };
+  const seek = t => { if (el.readyState >= 1) el.currentTime = t; else el.addEventListener("loadedmetadata", () => { el.currentTime = t; }, { once: true }); };
+
+  /* --- голос устройства (нет входа или звук не скачался): работает только при включённом экране --- */
+  const devPlay = i => {
+    const my = ++seq;
+    idx = Math.max(0, Math.min(n - 1, i)); done = false; draw(); meta();
+    if (!canSpeak()) return;
+    const u = new SpeechSynthesisUtterance(items[idx].say);
+    u.lang = SPEECH_LANG[tgt] || tgt; u.rate = 0.85;
+    const v = voiceFor(tgt); if (v) u.voice = v;
+    u.onend = () => { if (my !== seq || !auto()) return; setTimeout(() => { if (my !== seq || !alive) return; idx < n - 1 ? devPlay(idx + 1) : (done = true, draw()); }, 2500); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
   };
-  const next = () => idx < items.length - 1 ? play(idx + 1) : (done = true, ++seq, idle(), draw());
+
+  /* --- записанный звук --- */
+  const play = i => {
+    if (mode === "device") return devPlay(i);
+    if (mode !== "ready") return;
+    idx = Math.max(0, Math.min(n - 1, i)); done = false;
+    if (auto()) { setSrc(full); seek(offs[idx]); } else { cur = ""; setSrc(ph[idx]); }
+    el.play().catch(() => {});
+    state("playing"); meta(); draw();
+  };
+  el.ontimeupdate = () => {
+    if (mode !== "ready" || cur !== full) return;
+    let i = 0; while (i + 1 < n && offs[i + 1] <= el.currentTime + 0.05) i++;
+    if (i !== idx) { idx = i; meta(); if (!document.hidden) draw(); }
+  };
+  el.onended = () => { if (mode !== "ready") return; if (cur === full) { done = true; draw(); } state("paused"); };
+
+  const next = () => idx < n - 1 ? play(idx + 1) : (done = true, el.pause(), ++seq, state("paused"), draw());
   const prev = () => play(idx - 1);
   const again = () => play(idx);
+  const onPlay = () => (mode === "ready" && auto() && cur === full && el.paused && !el.ended && !done) ? (el.play().catch(() => {}), state("playing")) : again();
+  const onPause = () => (mode === "ready" && auto()) ? (el.pause(), state("paused")) : again();
   const setHandlers = on => {
     if (!("mediaSession" in navigator)) return;
-    const h = { play: again, pause: again, nexttrack: next, previoustrack: prev, seekforward: next, seekbackward: again };
+    const h = { play: onPlay, pause: onPause, nexttrack: next, previoustrack: prev, seekforward: next, seekbackward: again };
     for (const [k, fn] of Object.entries(h)) { try { navigator.mediaSession.setActionHandler(k, on ? fn : null); } catch {} }
     if (!on) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; } catch {} }
   };
@@ -3890,40 +3924,44 @@ function renderAudio(node) {
     else if (e.key === "Escape") exit();
   };
   const stop = () => {
-    ++seq; wake?.(); wake = null;
-    el.pause(); el.loop = false; el.onended = null; el.removeAttribute("src"); el.load();
+    alive = false; ++seq;
+    el.pause(); el.loop = false; el.onended = el.ontimeupdate = null; el.removeAttribute("src"); el.load();
+    urls.forEach(u => URL.revokeObjectURL(u));
     if (canSpeak()) speechSynthesis.cancel();
     setHandlers(false); document.removeEventListener("keydown", onKey); auStop = null;
   };
   const exit = () => { stop(); renderMap(); };
   auStop = stop;
+
   const draw = () => {
-    const it = items[idx];
+    if (!alive) return;
+    const it = items[idx], ok = mode === "ready" || mode === "device";
     app.innerHTML = `
       <div class="au">
         <div class="au-top">
           <button class="icon-btn" id="au-close" aria-label="Закрыть">${svg("close")}</button>
           <span class="au-title">${esc(node.title || "")}</span>
-          <span class="au-count">${idx + 1} / ${items.length}</span>
+          <span class="au-count">${idx + 1} / ${n}</span>
         </div>
-        <div class="au-bar"><i style="width:${((idx + 1) / items.length) * 100}%"></i></div>
+        <div class="au-bar"><i style="width:${((idx + 1) / n) * 100}%"></i></div>
         <div class="au-card">
           <b class="au-say" data-notr>${esc(it.show)}</b>
           ${saved.audioShowTr !== false ? `<span class="au-tr" data-notr>${esc(it.showTr)}</span>` : `<button class="au-tr au-reveal" id="au-reveal">Показать перевод</button>`}
           ${done ? `<span class="au-done">Конец урока</span>` : ""}
+          ${mode === "load" ? `<span class="au-load"><span class="ai-spin" aria-hidden="true"></span>${esc(loadMsg)}</span>` : ""}
         </div>
         <div class="au-ctrl">
-          <button class="au-btn" id="au-prev" aria-label="Предыдущая" ${idx ? "" : "disabled"}><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.prev}</svg></button>
-          <button class="au-btn au-main" id="au-again" aria-label="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.again}</svg></button>
-          <button class="au-btn" id="au-next" aria-label="Следующая" ${idx < items.length - 1 ? "" : "disabled"}><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.next}</svg></button>
+          <button class="au-btn" id="au-prev" aria-label="Предыдущая" ${ok && idx ? "" : "disabled"}><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.prev}</svg></button>
+          <button class="au-btn au-main" id="au-again" aria-label="Повторить" ${ok ? "" : "disabled"}><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.again}</svg></button>
+          <button class="au-btn" id="au-next" aria-label="Следующая" ${ok && idx < n - 1 ? "" : "disabled"}><svg viewBox="0 0 24 24" aria-hidden="true">${AU_ICONS.next}</svg></button>
         </div>
         <div class="toggles au-opts">
           <button class="toggle" role="switch" id="au-tr" aria-checked="${saved.audioShowTr !== false}"><span><b>Показывать перевод</b><small>перевод виден под фразой и на экране блокировки</small></span><i></i></button>
-          <button class="toggle" role="switch" id="au-auto" aria-checked="${!!saved.audioAuto}"><span><b>Дальше само</b><small>следующая фраза — без нажатия</small></span><i></i></button>
+          <button class="toggle" role="switch" id="au-auto" aria-checked="${auto()}"><span><b>Дальше само</b><small>следующая фраза — без нажатия</small></span><i></i></button>
         </div>
-        <p class="au-note">${ttsCloud()
-          ? "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая."
-          : "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства."}</p>
+        <p class="au-note">${mode === "device"
+          ? (ttsCloud() ? "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте." : "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.")
+          : "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая."}</p>
       </div>`;
     app.querySelector("#au-close").onclick = exit;
     app.querySelector("#au-prev").onclick = prev;
@@ -3931,13 +3969,41 @@ function renderAudio(node) {
     app.querySelector("#au-next").onclick = next;
     app.querySelector("#au-tr").onclick = () => { saved.audioShowTr = saved.audioShowTr === false; store.save(saved); draw(); meta(); };
     app.querySelector("#au-reveal")?.addEventListener("click", e => { e.currentTarget.outerHTML = `<span class="au-tr" data-notr>${esc(it.showTr)}</span>`; });
-    app.querySelector("#au-auto").onclick = () => { saved.audioAuto = !saved.audioAuto; store.save(saved); draw(); if (saved.audioAuto && el.loop) next(); };
+    app.querySelector("#au-auto").onclick = () => { saved.audioAuto = !saved.audioAuto; store.save(saved); if (!done) play(idx); else draw(); };
   };
+
+  // скачать звук всех фраз, раскодировать и склеить: по фразе отдельно и весь урок одной дорожкой (паузы 2,5 с)
+  const prepare = async () => {
+    const blobs = [];
+    for (let i = 0; i < n; i++) {
+      for (;;) {
+        if (!alive) return;
+        loadMsg = `Загрузка звука ${i + 1} / ${n}`; draw();
+        try { blobs[i] = await cloudAudio(items[i].say, tgt); break; }
+        catch (e) {
+          const wait = ttsPauseUntil - Date.now();
+          if (wait > 0 && wait <= 120000) { loadMsg = `Сервер просит подождать ${Math.ceil(wait / 1000)} с…`; draw(); await sleep(wait + 300); continue; }
+          throw e;
+        }
+      }
+    }
+    loadMsg = "Готовлю дорожку…"; draw();
+    const bufs = await auDecode(blobs);
+    const rate = bufs[0].sampleRate, gap = new Float32Array(Math.round(rate * 2.5)), pre = new Float32Array(Math.round(rate * 0.15)), post = new Float32Array(Math.round(rate * 0.35));
+    const monos = bufs.map(b => auMono(b, rate));
+    ph = monos.map(m => auWav([pre, m, post], rate)); urls.push(...ph);
+    const chunks = [pre]; let t = pre.length;
+    monos.forEach((m, i) => { offs.push(t / rate); chunks.push(m); t += m.length; if (i < n - 1) { chunks.push(gap); t += gap.length; } });
+    chunks.push(post);
+    full = auWav(chunks, rate); urls.push(full);
+  };
+
   document.addEventListener("keydown", onKey);
   setHandlers(true);
-  // заранее скачать звук урока, чтобы потом он звучал и без сети
-  if (ttsCloud()) ttsPrefetch(items.map(x => x.say), tgt);
-  play(0);
+  meta(); draw();
+  if (mode === "device") { el.pause(); devPlay(0); }
+  else prepare().then(() => { if (!alive) return; mode = "ready"; play(0); })
+    .catch(() => { if (!alive) return; mode = "device"; el.pause(); devPlay(idx); });
 }
 
 /* проигрыватель. На iPhone звук разрешён только по нажатию, поэтому один и тот же элемент «разблокируется»
