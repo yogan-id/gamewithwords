@@ -145,6 +145,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .sheet ul.st-words li.cw-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px 12px 12px; border-top: 0; }
 .cw-pick .chip-btn { padding: 7px 4px; font-size: 12px; gap: 5px; justify-content: center; white-space: nowrap; min-width: 0; }
 @media (max-width: 360px) { .sheet ul.st-words li.cw-pick { gap: 4px; padding-inline: 8px; } .cw-pick .chip-btn { font-size: 11px; padding-inline: 2px; gap: 3px; } .cw-pick .chip-btn::before { width: 6px; height: 6px; } }
+.sheet ul.st-words li.cw-pick { scroll-margin-bottom: 130px; } /* не прятать под кнопкой «Начать» */
 .cw-pick .chip-btn[aria-pressed="true"] { background: var(--k); border-color: var(--k); }
 .sheet ul.st-words li.cw-open, .sheet ul.st-words li.cw-pick { background: color-mix(in srgb, var(--fg) 5%, var(--surface)); }
 .cnt::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
@@ -1578,7 +1579,10 @@ function openColorWords(start) {
     open = null;
   };
   const dotColor = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)", n: "transparent" };
+  let topScroll = false; // после смены фильтра — к началу списка, иначе место прокрутки сохраняется
   const draw = focusSel => {
+    const sc = () => sheet.querySelector(".sheet-card"); // прокручивается карточка, а она пересоздаётся при каждой перерисовке
+    const keep = topScroll ? 0 : (sc()?.scrollTop || 0); topScroll = false;
     const ws = wstats();
     const count = k => k === "all" ? words.size : Object.keys(ws).filter(id => words.has(id) && colorOf(id) === k).length;
     sheet.innerHTML = `
@@ -1607,7 +1611,7 @@ function openColorWords(start) {
         </div>
       </div>`;
     sheet.querySelector("#cw-close").onclick = close;
-    sheet.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; pick(); draw(`[data-f="${filter}"]`); });
+    sheet.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; pick(); topScroll = true; draw(`[data-f="${filter}"]`); });
     sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { open = open === b.dataset.id ? null : b.dataset.id; draw(`.st-word[data-id="${CSS.escape(b.dataset.id)}"]`); });
     sheet.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
       STATUS_SET[b.dataset.set].set(wstats()[open] ||= {}); // новое слово тоже можно отметить
@@ -1631,6 +1635,8 @@ function openColorWords(start) {
     };
     if (!sheet.isConnected) { document.body.appendChild(sheet); setTimeout(() => sheet.classList.add("shown"), 300); }
     (focusSel ? sheet.querySelector(focusSel) : sheet.querySelector("#cw-close"))?.focus({ preventScroll: true });
+    if (sc()) sc().scrollTop = keep; // экран не прыгает наверх при нажатии на слово
+    sheet.querySelector("li.cw-pick")?.scrollIntoView({ block: "nearest" }); // кнопки цвета под словом видны целиком
   };
   pick();
   ttsPrefetch(ids.slice(0, 40).map(id => words.get(id)[0].split("|")[0]), tgt);
