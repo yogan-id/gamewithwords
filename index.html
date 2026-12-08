@@ -842,23 +842,23 @@ saved.wordStats ||= {};
 const wstats = () => (saved.wordStats[saved.lang] ||= {});
 
 function counterRow(g, y, r, t, big, link) {
-  const lbl = big ? ["с первого раза", "1 ошибка", "2+ ошибки", "всего слов"] : ["", "", "", ""];
+  const lbl = big ? ["знаю", "почти", "ошибки", "всего слов"] : ["", "", "", ""];
   const c = (cls, n, i, title) => link
     ? `<button type="button" class="cnt ${cls}" title="${title}" onclick="openColorWords('${cls}')">${n}</button>`
     : `<span class="cnt ${cls}" title="${title}">${n}${big ? `<small>${lbl[i]}</small>` : ""}</span>`;
   return `<div class="counters ${big ? "big" : ""}">
     ${c("g", g, 0, "Вписал с первого раза и ни разу не ошибся")}
-    ${c("y", y, 1, "Ошибся один раз")}
-    ${c("r", r, 2, "Ошибся больше одного раза")}
-    ${c("t", t, 3, "Всего встретилось слов")}
+    ${c("y", y, 1, "Жёлтые: в зелёные переносите сами, когда уверены")}
+    ${c("r", r, 2, "Красные: была ошибка, нужно отмыть")}
+    ${c("t", t, 3, "Всего слов в словаре")}
   </div>`;
 }
-/* Повторение: красное слово после N правильных ответов подряд становится жёлтым, жёлтое — зелёным.
-   N для жёлтых и красных задаётся в настройках (redeemYellow / redeemRed). */
+/* Повторение: ошибка сразу делает слово красным; красное после N правильных ответов подряд становится жёлтым
+   (N — настройка redeemRed). Жёлтое в зелёное пользователь переносит сам («Мои слова»), когда уверен. */
 const REDEEM_MIN = 1, REDEEM_MAX = 20;
 /* какие слова подмешивать в уроки сюжета для отмывания кармы (настройки reviewYellow / reviewRed) */
 const reviewColors = () => [saved.reviewYellow && "y", saved.reviewRed && "r"].filter(Boolean);
-const redeemFor = w => (w && w.m >= 2 ? saved.redeemRed : saved.redeemYellow);
+const redeemFor = () => saved.redeemRed;
 const REVIEW_MAX = 5; // сколько слов повторения подмешивать в один урок
 /* категория слова: g — зелёное, y — одна ошибка, r — больше одной, null — только встречалось */
 function cat(w) {
@@ -879,10 +879,12 @@ function isTypo(a, b) {
   const [s, l] = a.length < b.length ? [a, b] : [b, a];
   return s.slice(i) === l.slice(i + 1); // пропуск или лишняя буква
 }
+/* сколько разных слов в словаре (серый счётчик) */
+const dictTotal = d => { const ids = new Set(); (d?.sections || []).forEach(sec => sec.levels.forEach(l => l.words.forEach(w => ids.add(wid(w[0]))))); return ids.size; };
 function countersFor(k) {
   const all = Object.values((saved.wordStats || {})[k] || {});
   return counterRow(all.filter(w => cat(w) === "g").length, all.filter(w => cat(w) === "y").length,
-    all.filter(w => cat(w) === "r").length, all.length, false);
+    all.filter(w => cat(w) === "r").length, dictTotal(DB[k]), false);
 }
 function globalCounters() {
   const all = Object.values(wstats());
@@ -890,7 +892,7 @@ function globalCounters() {
     all.filter(w => cat(w) === "g").length,
     all.filter(w => cat(w) === "y").length,
     all.filter(w => cat(w) === "r").length,
-    all.length, false, true);
+    dictTotal(pack()), false, true);
 }
 const app = document.getElementById("app");
 const pack = () => DB[saved.lang];
@@ -1348,6 +1350,7 @@ function openStation(i) {
 const ruPlural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
 function wordKarma(w, dotsOnly) {
   const label = w.m ? `${w.m} ${ruPlural(w.m, "ошибка", "ошибки", "ошибок")}` : `${w.ty} ${ruPlural(w.ty, "опечатка", "опечатки", "опечаток")}`;
+  if (cat(w) !== "r") return dotsOnly ? "" : `<span class="st-meta"><span>${label}</span></span>`; // жёлтые не отмываются
   const need = redeemFor(w), have = Math.min(w.s || 0, need);
   const dots = Array.from({ length: need }, (_, i) => `<i class="${i < have ? "on" : ""}"></i>`).join("");
   return `<span class="st-meta">${dotsOnly ? "" : `<span>${label}</span>`}<span class="st-dots" title="${have}/${need}" aria-label="${have}/${need}">${dots}</span></span>`;
@@ -1926,7 +1929,7 @@ function renderDicts() {
   const confirmTwice = (b, text, act) => { if (!b.dataset.confirm) { b.dataset.confirm = 1; b.textContent = text; b.classList.add("dict-danger", "confirm"); return; } act(); };
   app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => confirmTwice(b, "Точно?", () => {
     deleteFromList(b.dataset.del);
-    visibleDicts().length ? renderDicts() : renderOnboarding();
+    renderDicts(); // если словарей не осталось, там сразу откроется «Добавить»
   }));
 }
 /* «+ Добавить» — всплывающая панель: язык (стартовый курс), свой словарь, загрузка CSV */
@@ -2557,6 +2560,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Всего слов в словаре": "Total words in the dictionary", "Жёлтые: в зелёные переносите сами, когда уверены": "Yellow: move them to green yourself when you're sure", "Красные: была ошибка, нужно отмыть": "Red: there was a mistake, needs clearing", "знаю": "know", "почти": "almost", "ошибки": "mistakes", "повторение": "review", "Жёлтые слова сами не зеленеют: когда уверены, что знаете слово, перенесите его в зелёные — нажмите на жёлтый счётчик в шапке.": "Yellow words don't turn green by themselves: when you're sure you know a word, move it to green — tap the yellow counter at the top.",
   "Загрузка звука…": "Loading audio…", "Готовлю дорожку…": "Preparing the track…", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "Server audio didn't load — the device voice is used. Keep the screen on.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "With the screen off only the neural voice works — sign in. The device voice is used now, keep the screen on.",
   "только слушать: фразы звучат по очереди, экран можно выключить": "listen only: phrases are spoken one by one, you can turn the screen off", "Показывать перевод": "Show translation", "перевод виден под фразой и на экране блокировки": "the translation is shown under the phrase and on the lock screen",
   "Аудио": "Audio", "только слушать: фраза и перевод звучат, экран можно выключить": "listen only: the phrase and translation are spoken, you can turn the screen off", "Предыдущая": "Previous", "Перевод вслух": "Say translation", "после фразы звучит перевод": "the translation is spoken after the phrase", "Дальше само": "Auto next", "следующая фраза — без нажатия": "next phrase without tapping", "Конец урока": "End of lesson", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "You can turn the screen off: ⏯ on the lock screen or headphones repeats, ⏭ next, ⏮ previous.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "With the screen off only the neural voice works — sign in. The device voice is used now.",
@@ -2797,9 +2801,9 @@ function helpEN(dot) {
       <h3>Review</h3>
       <p>Each lesson of the current chapter mixes in up to ${REVIEW_MAX} words to clear, red ones first.
       Which ones — yellow, red or none — is set in Settings (now: ${reviewNow}).
-      Such a word shows “review · 2/${saved.redeemYellow}” above it.
-      A red word turns yellow after ${saved.redeemRed} correct answers in a row, and a yellow one turns green after ${saved.redeemYellow}. Two real mistakes on a yellow word make it red again.
-      A mistake resets the streak. These numbers can be changed in Settings.</p>
+      A mistake turns a word red right away. A red word shows “review · 2/${saved.redeemRed}” above it and turns yellow after ${saved.redeemRed} correct answers in a row.
+      A yellow word doesn't turn green by itself — when you're sure you know it, move it to green: tap the yellow counter at the top.
+      A mistake resets the streak. The number of answers can be changed in Settings.</p>
 
       <h3>Chapters and stations</h3>
       <ul>
@@ -2850,6 +2854,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Всего слов в словаре": "Ord i ordboken totalt", "Жёлтые: в зелёные переносите сами, когда уверены": "Gule: flytt dem til grønt selv når du er sikker", "Красные: была ошибка, нужно отмыть": "Røde: det var en feil, må renses", "знаю": "kan", "почти": "nesten", "ошибки": "feil", "повторение": "repetisjon", "Жёлтые слова сами не зеленеют: когда уверены, что знаете слово, перенесите его в зелёные — нажмите на жёлтый счётчик в шапке.": "Gule ord blir ikke grønne av seg selv: når du er sikker på at du kan et ord, flytt det til grønt — trykk på den gule telleren øverst.",
   "Загрузка звука…": "Laster lyd …", "Готовлю дорожку…": "Klargjør sporet …", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "Lyd fra serveren ble ikke lastet — enhetens stemme brukes. Ikke slå av skjermen.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "Med skjermen av fungerer bare den nevrale stemmen — logg inn. Nå brukes enhetens stemme, ikke slå av skjermen.",
   "только слушать: фразы звучат по очереди, экран можно выключить": "bare lytt: setningene leses opp etter tur, skjermen kan slås av", "Показывать перевод": "Vis oversettelse", "перевод виден под фразой и на экране блокировки": "oversettelsen vises under setningen og på låseskjermen",
   "Аудио": "Lyd", "только слушать: фраза и перевод звучат, экран можно выключить": "bare lytt: setningen og oversettelsen leses opp, skjermen kan slås av", "Предыдущая": "Forrige", "Перевод вслух": "Oversettelse høyt", "после фразы звучит перевод": "oversettelsen leses etter setningen", "Дальше само": "Automatisk videre", "следующая фраза — без нажатия": "neste setning uten å trykke", "Конец урока": "Slutt på leksjonen", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "Du kan slå av skjermen: ⏯ på låseskjermen eller hodetelefonene gjentar, ⏭ neste, ⏮ forrige.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "Med skjermen av fungerer bare den nevrale stemmen — logg inn. Nå brukes enhetens stemme.",
@@ -3030,9 +3035,9 @@ function helpNO(dot) {
       <h3>Repetisjon</h3>
       <p>Hver leksjon i nåværende kapittel blander inn opptil ${REVIEW_MAX} ord som skal renses, røde først.
       Hvilke — gule, røde eller ingen — velges i Innstillinger (nå: ${reviewNow}).
-      Over et slikt ord står «repetisjon · 2/${saved.redeemYellow}».
-      Et rødt ord blir gult etter ${saved.redeemRed} riktige svar på rad, og et gult blir grønt etter ${saved.redeemYellow}. To ekte feil på et gult ord gjør det rødt igjen.
-      En feil nullstiller rekken. Tallene kan endres i Innstillinger.</p>
+      En feil gjør ordet rødt med en gang. Over et rødt ord står «repetisjon · 2/${saved.redeemRed}», og det blir gult etter ${saved.redeemRed} riktige svar på rad.
+      Et gult ord blir ikke grønt av seg selv — når du er sikker på at du kan det, flytt det til grønt: trykk på den gule telleren øverst.
+      En feil nullstiller rekken. Antallet svar kan endres i Innstillinger.</p>
 
       <h3>Kapitler og stasjoner</h3>
       <ul>
@@ -3083,6 +3088,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Всего слов в словаре": "辞書の単語数", "Жёлтые: в зелёные переносите сами, когда уверены": "黄：確信したら自分で緑に移します", "Красные: была ошибка, нужно отмыть": "赤：ミスあり、浄化が必要", "знаю": "覚えた", "почти": "あと少し", "ошибки": "ミス", "повторение": "復習", "Жёлтые слова сами не зеленеют: когда уверены, что знаете слово, перенесите его в зелёные — нажмите на жёлтый счётчик в шапке.": "黄色の単語は自動では緑になりません。覚えたと確信したら、上の黄色のカウンターをタップして緑に移してください。",
   "Загрузка звука…": "音声を読み込み中…", "Готовлю дорожку…": "トラックを準備中…", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "サーバーの音声を読み込めませんでした。端末の音声を使います。画面は消さないでください。", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "画面オフで使えるのはニューラル音声だけです。ログインしてください。今は端末の音声なので、画面は消さないでください。",
   "только слушать: фразы звучат по очереди, экран можно выключить": "聞くだけ：フレーズが順番に読み上げられ、画面を消しても大丈夫", "Показывать перевод": "訳を表示", "перевод виден под фразой и на экране блокировки": "訳をフレーズの下とロック画面に表示します",
   "Аудио": "オーディオ", "только слушать: фраза и перевод звучат, экран можно выключить": "聞くだけ：フレーズと訳が読み上げられ、画面を消しても大丈夫", "Предыдущая": "前へ", "Перевод вслух": "訳も読み上げ", "после фразы звучит перевод": "フレーズの後に訳を読み上げます", "Дальше само": "自動で次へ", "следующая фраза — без нажатия": "タップせずに次のフレーズへ", "Конец урока": "レッスン終了", "Можно выключить экран: ⏯ на экране блокировки или наушниках — повторить, ⏭ — следующая, ⏮ — предыдущая.": "画面を消しても大丈夫：ロック画面やイヤホンの ⏯ で繰り返し、⏭ で次、⏮ で前へ。", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства.": "画面オフで使えるのはニューラル音声だけです。ログインしてください。今は端末の音声です。",
@@ -3263,8 +3269,8 @@ function helpJA(dot) {
       <h3>復習</h3>
       <p>現在の章のレッスンには、浄化する単語が最大${REVIEW_MAX}語混ざります（赤が先）。
       黄・赤・なしのどれを混ぜるかは設定で選べます（現在：${reviewNow}）。
-      その単語の上には「復習 · 2/${saved.redeemYellow}」と表示されます。
-      赤の単語は${saved.redeemRed}回連続で正解すると黄色に、黄色の単語は${saved.redeemYellow}回連続で正解すると緑になります。黄色の単語で本当のミスが2回になると、また赤に戻ります。
+      ミスするとその単語はすぐ赤になります。赤の単語の上には「復習 · 2/${saved.redeemRed}」と表示され、${saved.redeemRed}回連続で正解すると黄色になります。
+      黄色の単語は自動では緑になりません。覚えたと確信したら、上の黄色のカウンターをタップして緑に移してください。
       ミスすると連続記録はリセットされます。回数は設定で変更できます。</p>
 
       <h3>章とステーション</h3>
@@ -3407,7 +3413,7 @@ function openSettings() {
 
       <h3>Отмывание кармы</h3>
       <div class="toggles">
-        ${[["redeemYellow", "y", "Жёлтое слово"], ["redeemRed", "r", "Красное слово"]].map(([k, c, label]) => `
+        ${[["redeemRed", "r", "Красное слово"]].map(([k, c, label]) => `
         <div class="stepper-row">
           <span><b><span class="hdot" style="--k:var(${c === "y" ? "--gold" : "--bad"})"></span>${label}</b><small>${c === "y" ? "правильных ответов подряд, чтобы стало зелёным" : "правильных ответов подряд, чтобы стало жёлтым"}</small></span>
           <div class="stepper" data-key="${k}">
@@ -3416,6 +3422,7 @@ function openSettings() {
             <button data-d="1" aria-label="Больше">+</button>
           </div>
         </div>`).join("")}
+        <p class="ai-set-note">Жёлтые слова сами не зеленеют: когда уверены, что знаете слово, перенесите его в зелёные — нажмите на жёлтый счётчик в шапке.</p>
         <button class="toggle" role="switch" data-key="reviewYellow" aria-checked="${saved.reviewYellow}">
           <span><b><span class="hdot" style="--k:var(--gold)"></span>Добавлять жёлтые в упражнения</b><small>жёлтые слова подмешиваются в уроки текущей главы</small></span><i></i>
         </button>
@@ -3633,9 +3640,9 @@ function openHelp() {
       <p>В каждый урок текущей главы подмешивается до ${REVIEW_MAX} слов на отмывание, сначала красные.
       Какие подмешивать — жёлтые, красные или никакие — выбирается в настройках
       (сейчас: ${reviewColors().length ? reviewColors().map(c => c === "y" ? "жёлтые" : "красные").join(" и ") : "не подмешиваются"}).
-      Над таким словом написано «повторение · 2/${saved.redeemYellow}».
-      Красное слово после ${saved.redeemRed} правильных ответов подряд станет жёлтым, а жёлтое после ${saved.redeemYellow} — зелёным. Если на жёлтом слове снова набрать 2 настоящие ошибки, оно опять станет красным.
-      Ошибка обнуляет серию. Эти числа меняются в настройках.</p>
+      Ошибка сразу делает слово красным. Над красным словом написано «повторение · 2/${saved.redeemRed}»: после ${saved.redeemRed} правильных ответов подряд оно станет жёлтым.
+      Жёлтое слово само не зеленеет — когда уверены, что знаете его, перенесите в зелёные: нажмите на жёлтый счётчик в шапке.
+      Ошибка обнуляет серию. Число ответов меняется в настройках.</p>
 
       <h3>Главы и станции</h3>
       <ul>
@@ -4111,7 +4118,9 @@ function renderLesson() {
       </button>
     </div>
     <div class="prompt-area">
-      ${L.review.has(en) ? `<div class="rev ${cat(ws[en])}" title="Слово на повторении: ответьте ${redeemFor(ws[en])} раз подряд без ошибок, чтобы оно стало ${cat(ws[en]) === "r" ? "жёлтым" : "зелёным"}">повторение · ${ws[en].s || 0}/${redeemFor(ws[en])}</div>` : ""}
+      ${L.review.has(en) ? (cat(ws[en]) === "r"
+        ? `<div class="rev r" title="Слово на повторении: ответьте ${redeemFor()} раз подряд без ошибок, чтобы оно стало жёлтым">повторение · ${ws[en].s || 0}/${redeemFor()}</div>`
+        : `<div class="rev ${cat(ws[en])}">повторение</div>`) : ""}
       ${cards
         ? `<div class="card-word">${listen
             ? `<button class="play-btn" id="play" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button>
@@ -4150,11 +4159,8 @@ function recordCorrect(en) {
   // в тренировке верный ответ продвигает серию, только если это включено в настройках
   if (L.node.type !== "train" || saved.trainRedeem) {
     w.s = (w.s || 0) + 1; // серия правильных ответов подряд
-    // карма отмывается ступенями: красное → жёлтое (как после одной ошибки), жёлтое → зелёное
-    if ((w.m > 0 || w.ty > 0) && !w.g && w.s >= redeemFor(w)) {
-      if (w.m >= 2) { w.m = 1; w.ty = 0; w.s = 0; (L.toYellow ||= new Set()).add(en); } // ещё одна грубая ошибка — и снова красное
-      else w.g = true;
-    }
+    // красное после серии правильных ответов становится жёлтым; жёлтое само не зеленеет — его переносят вручную
+    if (cat(w) === "r" && w.s >= redeemFor(w)) { w.m = 1; w.ty = 0; w.s = 0; (L.toYellow ||= new Set()).add(en); }
   }
   store.save(saved);
 }
@@ -4165,7 +4171,7 @@ function recordWrong(en, typo) {
   // в тренировке ошибки пишутся в статистику слова, только если это включено в настройках
   const record = L.node.type !== "train" || saved.trainErrors;
   if (typo) { L.typoCount[en] = (L.typoCount[en] || 0) + 1; if (record) w.ty = (w.ty || 0) + 1; } // опечатка — максимум жёлтый
-  else { L.missCount[en] = (L.missCount[en] || 0) + 1; if (record) w.m++; }
+  else { L.missCount[en] = (L.missCount[en] || 0) + 1; if (record) w.m = Math.max((w.m || 0) + 1, 2); } // ошибка — сразу красное
   if (record) { w.s = 0; w.g = false; } // ошибка или опечатка обнуляет серию
   store.save(saved);
   refreshHeader();
@@ -4317,7 +4323,7 @@ function renderResult() {
       <div class="wordlist">
         <div class="wl-head"><span>Повторение</span><span>подряд без ошибок</span></div>
         ${L.reviewWords.map(([e, ru]) => { const w = ws[wid(e)], c = cat(w);
-          return `<div><span class="cnt ${c}" data-notr>${e.replace(/\|/g, ", ")}</span><span>${c === "g" ? "стало зелёным" : L.toYellow && L.toYellow.has(wid(e)) ? "стало жёлтым" : `${w.s || 0}/${redeemFor(w)}`}</span></div>`; }).join("")}
+          return `<div><span class="cnt ${c}" data-notr>${e.replace(/\|/g, ", ")}</span><span>${L.toYellow && L.toYellow.has(wid(e)) ? "стало жёлтым" : c === "r" ? `${w.s || 0}/${redeemFor()}` : ""}</span></div>`; }).join("")}
       </div>` : "";
   app.innerHTML = `
     ${headerBar()}
