@@ -1280,7 +1280,7 @@ function openStation(i) {
               const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
               return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${bad ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" title="Изменить слово">
-                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b><small><span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>${own}</small>${bad ? wordKarma(st, true) : ""}</span>
+                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${own ? `<small>${own}</small>` : ""}${bad ? wordKarma(st, true) : ""}</span>
                 </button>
                 ${cdots(wid(t), c)}
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
