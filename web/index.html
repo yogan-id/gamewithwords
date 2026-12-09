@@ -140,7 +140,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 button.cnt { border: 0; color: inherit; cursor: pointer; }
 button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface)); }
 .cw-chips { margin-top: 12px; }
-.st-foot .train-go { margin-top: 0; }
+.st-foot .btn.train-go { margin-top: 0; } /* в нижней панели кнопки одной высоты */
 .st-page .st-foot.cw-foot { grid-template-columns: 1fr; }
 .sheet ul.st-words li.cw-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 2px 12px 12px; border-top: 0; }
 .cw-pick .chip-btn { padding: 7px 4px; font-size: 12px; gap: 5px; justify-content: center; white-space: nowrap; min-width: 0; }
@@ -234,6 +234,10 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .au-say { font: 700 clamp(24px, 7vw, 34px) var(--display); line-height: 1.2; overflow-wrap: anywhere; }
 .au-tr { color: var(--muted); font-size: 18px; overflow-wrap: anywhere; }
 .au-reveal { background: none; border: 1px dashed var(--rule); border-radius: 10px; padding: 6px 14px; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
+.ai-focus { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.ai-focus b { font: 600 15px var(--body); } .ai-focus small { color: var(--muted); font-size: 12px; }
+.ai-focus .chips { margin-top: 6px; }
+.ai-focus-plan { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 14px; line-height: 1.45; }
 .au-load { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
 .au-done { color: var(--ok); font: 600 14px var(--display); }
 .au-ctrl { display: flex; justify-content: center; align-items: center; gap: 22px; }
@@ -514,6 +518,12 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .st-txt b { font: 600 17px/1.25 var(--display); overflow-wrap: anywhere; }
 .st-txt small { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.3; }
 .sheet ul.st-words li.st-row { position: relative; }
+.cdots { display: flex; gap: 2px; flex: none; }
+.cdot { width: 26px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.cdot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--k); opacity: .55; transition: transform .12s; }
+.cdot[aria-pressed="true"]::before { background: var(--k); opacity: 1; transform: scale(1.15); }
+.cdot:hover::before { opacity: 1; }
+@media (max-width: 360px) { .cdot { width: 22px; } .cdot::before { width: 10px; height: 10px; } }
 .st-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--k); }
 .st-meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--muted); opacity: .8; }
 .st-row[class*="k-"] .st-meta { color: var(--k); opacity: 1; }
@@ -848,7 +858,7 @@ function counterRow(g, y, r, t, big, link) {
     ? `<button type="button" class="cnt ${cls}" title="${title}" onclick="openColorWords('${cls}')">${n}</button>`
     : `<span class="cnt ${cls}" title="${title}">${n}${big ? `<small>${lbl[i]}</small>` : ""}</span>`;
   return `<div class="counters ${big ? "big" : ""}">
-    ${c("g", g, 0, "Вписал с первого раза и ни разу не ошибся")}
+    ${c("g", g, 0, "Зелёные: слово знаете")}
     ${c("y", y, 1, "Жёлтые: в зелёные переносите сами, когда уверены")}
     ${c("r", r, 2, "Красные: была ошибка, нужно отмыть")}
     ${c("t", t, 3, "Всего слов в словаре")}
@@ -1249,6 +1259,7 @@ function openStation(i) {
   const langName = k => (k && LANGS[k] ? LANGS[k].name : "");
 
   const draw = focusSel => {
+    const keep = sheet.querySelector(".st-card")?.scrollTop || 0; // карточка пересоздаётся — место прокрутки возвращаем
     const lv = level(), ws = wstats(), lvCat = lv.cat || levelCat(lv.id);
     const { locked } = mapState();
     if (view === "list") {
@@ -1269,8 +1280,9 @@ function openStation(i) {
               const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
               return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${bad ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" title="Изменить слово">
-                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b><small><span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>${own}</small>${bad ? wordKarma(st) : ""}</span>
+                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b><small><span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>${own}</small>${bad ? wordKarma(st, true) : ""}</span>
                 </button>
+                ${cdots(wid(t), c)}
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
             }).join("")}
           </ul>` : `<div class="st-empty"><b>Здесь пока нет слов</b><span>Добавьте первое кнопкой «+ Слово» внизу.</span></div>`}
@@ -1288,6 +1300,7 @@ function openStation(i) {
       wireLabelSelect(sheet, "st-cat", key => { if (key && key !== lvCat) setStationCat(si, li, key); draw(); });
       sheet.querySelector("#st-cat").setAttribute("aria-label", "Ярлык станции");
       sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { view = +b.dataset.wi; delArmed = false; draw("#w-t"); });
+      sheet.querySelectorAll("[data-cd]").forEach(b => b.onclick = () => { setWordColor(b.dataset.cd, b.dataset.k); draw(`[data-cd="${CSS.escape(b.dataset.cd)}"][data-k="${b.dataset.k}"]`); });
       const tgt = pack().target || saved.target;
       ttsPrefetch(lv.words.map(w => w[0].split("|")[0]), tgt);
       sheet.querySelectorAll(".st-play").forEach(b => {
@@ -1341,7 +1354,7 @@ function openStation(i) {
       });
     }
     if (!sheet.isConnected) { document.body.appendChild(sheet); setTimeout(() => sheet.classList.add("shown"), 300); }
-    if (!focusSel || focusSel === "#w-t") sheet.querySelector(".st-card").scrollTop = 0;
+    sheet.querySelector(".st-card").scrollTop = !focusSel || focusSel === "#w-t" ? 0 : keep;
     (focusSel ? sheet.querySelector(focusSel) : sheet.querySelector(".st-back"))?.focus({ preventScroll: true });
   };
   draw();
@@ -1549,6 +1562,16 @@ function openTraining() {
 /* ========= МОИ СЛОВА ПО ЦВЕТУ (нажатие на счётчик в шапке) =========
    Список встреченных слов одного цвета: можно послушать, вручную поменять статус и сыграть только этими словами.
    Список запоминается при открытии и при смене фильтра, поэтому слово со сменённым статусом не пропадает сразу. */
+/* маленький выбор цвета слова: три кружка. Повторное нажатие на выбранный цвет снимает его (слово снова «новое») */
+const CDOT_COLOR = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)" };
+const cdots = (id, c) => `<span class="cdots" role="group" aria-label="Цвет слова">${["g", "y", "r"].map(k =>
+  `<button type="button" class="cdot" data-cd="${esc(id)}" data-k="${k}" style="--k:${CDOT_COLOR[k]}" aria-pressed="${c === k}" aria-label="${STATUS_SET[k].label}" title="${STATUS_SET[k].label}"></button>`).join("")}</span>`;
+function setWordColor(id, k) {
+  const w = (wstats()[id] ||= {});
+  if (cat(w) === k) Object.assign(w, { ok: false, m: 0, ty: 0, s: 0, g: false }); // снять цвет
+  else STATUS_SET[k].set(w);
+  store.save(saved); refreshHeader();
+}
 const STATUS_SET = {
   g: { label: "Зелёный", set: w => Object.assign(w, { ok: true, m: 0, ty: 0, s: 0, g: false }) },
   y: { label: "Жёлтый", set: w => Object.assign(w, { m: 1, ty: 0, s: 0, g: false }) },
@@ -1598,13 +1621,12 @@ function openColorWords(start) {
         ${ids.length ? `<ul class="st-words">${ids.map(id => {
           const w = words.get(id), st = ws[id], c = colorOf(id), bad = c === "y" || c === "r";
           const row = `<li class="st-row ${bad ? "k-" + c : ""} ${open === id ? "cw-open" : ""}" style="--k:${dotColor[c]}">
-            <button class="st-word" data-id="${esc(id)}" aria-expanded="${open === id}" title="Изменить статус">
+            <button class="st-word" data-id="${esc(id)}" aria-expanded="${open === id}" title="Показать перевод">
               <span class="st-txt"><b data-notr>${esc(showVariants(w[0], tgt).join(" · "))}</b>${open === id ? `<small><span data-notr>${esc(joinVariants(showVariants(w[1], nat)))}</span></small>` : ""}${bad && st ? wordKarma(st, true) : ""}</span>
             </button>
+            ${cdots(id, c)}
             <button class="st-play" data-say="${esc(id)}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
-          const pickRow = open === id ? `<li class="cw-pick" role="group" aria-label="Статус слова">${Object.entries(STATUS_SET).map(([k, v]) =>
-            `<button class="chip-btn c-${k}" style="--k:${dotColor[k]}" data-set="${k}" aria-pressed="${c === k}">${v.label}</button>`).join("")}</li>` : "";
-          return row + pickRow;
+          return row;
         }).join("")}</ul>` : `<div class="st-empty"><b>Здесь пока нет слов</b></div>`}
         <div class="st-foot cw-foot">
           <button class="btn st-go train-go" id="cw-go" ${ids.length ? "" : "disabled"}>${ids.length ? `Начать · ${ids.length}` : "Нет слов"}</button>
@@ -1613,11 +1635,7 @@ function openColorWords(start) {
     sheet.querySelector("#cw-close").onclick = close;
     sheet.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; pick(); topScroll = true; draw(`[data-f="${filter}"]`); });
     sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { open = open === b.dataset.id ? null : b.dataset.id; draw(`.st-word[data-id="${CSS.escape(b.dataset.id)}"]`); });
-    sheet.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
-      STATUS_SET[b.dataset.set].set(wstats()[open] ||= {}); // новое слово тоже можно отметить
-      store.save(saved); refreshHeader();
-      draw(`[data-set="${b.dataset.set}"]`);
-    });
+    sheet.querySelectorAll("[data-cd]").forEach(b => b.onclick = () => { setWordColor(b.dataset.cd, b.dataset.k); draw(`[data-cd="${CSS.escape(b.dataset.cd)}"][data-k="${b.dataset.k}"]`); });
     sheet.querySelectorAll(".st-play").forEach(b => {
       if (!canSay()) return b.remove();
       b.onclick = () => {
@@ -1636,7 +1654,6 @@ function openColorWords(start) {
     if (!sheet.isConnected) { document.body.appendChild(sheet); setTimeout(() => sheet.classList.add("shown"), 300); }
     (focusSel ? sheet.querySelector(focusSel) : sheet.querySelector("#cw-close"))?.focus({ preventScroll: true });
     if (sc()) sc().scrollTop = keep; // экран не прыгает наверх при нажатии на слово
-    sheet.querySelector("li.cw-pick")?.scrollIntoView({ block: "nearest" }); // кнопки цвета под словом видны целиком
   };
   pick();
   ttsPrefetch(ids.slice(0, 40).map(id => words.get(id)[0].split("|")[0]), tgt);
@@ -2157,7 +2174,23 @@ function aiSchema(catKeys) {
   }, ["chapter", "stations"]);
 }
 
-async function aiGenerateChapter(topic, nStations, nWords, ctx = null) {
+/* слова пользователя нужного цвета (r, y) для фраз с AI: «слово — перевод» */
+/* сколько фраз максимум за раз: станция — 20, глава — до 6 станций по 10 */
+const FOCUS_MAX_ST = 20, FOCUS_PER_ST = 10, FOCUS_MAX_CH = 60;
+function focusWords(colors) {
+  const ws = wstats(), seen = new Set(), out = [];
+  // фразы, которые уже есть в словаре: слова, для которых фраза уже составлена, идут в конец очереди
+  const phrases = pack().sections.flatMap(sec => sec.levels.flatMap(l => l.words.map(w => " " + norm(w[0].split("|")[0]) + " ").filter(p => p.trim().includes(" "))));
+  pack().sections.forEach(sec => sec.levels.forEach(l => l.words.forEach(w => {
+    const id = wid(w[0]), word = w[0].split("|")[0];
+    if (seen.has(id) || !colors.includes(cat(ws[id])) || word.trim().includes(" ")) return; // только слова, не фразы
+    seen.add(id);
+    const used = phrases.some(p => p.includes(" " + norm(word) + " ") || p.includes(" " + norm(word)));
+    out.push({ text: `${word} — ${w[1].split("|")[0]}`, used });
+  })));
+  return [...out.filter(x => !x.used), ...out.filter(x => x.used)].map(x => x.text);
+}
+async function aiGenerateChapter(topic, nStations, nWords, ctx = null, focus = null) {
   const Anthropic = await loadAiSdk();
   const d = pack(), native = d.native || saved.native, target = d.target || saved.target;
   const lang = k => (LANGS[k] ? `${LANGS[k].self} (${k})` : k);
@@ -2175,12 +2208,16 @@ Write chapter and station titles in the native language. "word" is in the target
 Use dictionary forms (infinitive without "to" for English verbs), everyday frequent vocabulary, and accurate, natural translations.
 Phrases and sentences get exactly one version and one translation: no synonyms, no alternatives. Start them with a capital letter.
 Group words into stations by meaning. Pick each station's label from these keys: ${cats.map(([k, v]) => `${k} = ${v}`).join(", ")}.
-Do not repeat words the learner already has.`,
+Do not repeat words the learner already has.${focus && focus.length ? `
+This time build every station from short, natural everyday phrases (3–8 words) in the target language, not single words, and give them the label "phr".
+These are words the learner keeps getting wrong. Write exactly one phrase for each of them, in this order, and build the phrase around that word (other words of the list may appear too).
+The number of phrases must equal the number of words: ${focus.length}. Split them across the stations evenly.
+${focus.join("; ")}` : ""}`,
     messages: [{
       role: "user",
       content: `${ctx && ctx.station ? `Add new words to the existing station "${ctx.station}" in the chapter "${ctx.chapter}". It already has: ${ctx.have.join(", ") || "nothing yet"}. Return exactly one station with the same title, containing only new words that fit it.\n` : ctx ? `This goes into the existing chapter "${ctx.chapter}". Its stations already are: ${ctx.stations.join(", ") || "none"}. Make a new station that fits this chapter and does not repeat them.\n` : ""}Topic: ${topic || (ctx && ctx.station ? "more words on the station's topic" : ctx ? "choose a useful topic that fits the chapter" : "")}
 Make ${nStations} ${nStations === 1 ? "station" : "stations"} with ${nWords} words each.
-Words already in the dictionary (skip them): ${existing.join(", ") || "none"}`
+${focus && focus.length ? "" : `Words already in the dictionary (skip them): ${existing.join(", ") || "none"}`}`
     }]
   });
   if (res.stop_reason === "refusal") throw new Error("refusal");
@@ -2220,7 +2257,14 @@ function openAiChapter(opts = {}) {
   const sheet = document.createElement("div");
   sheet.className = "sheet st-page";
   document.body.classList.add("no-scroll");
-  const st = { topic: "", nSt: isSt || isW ? 1 : 3, nW: isW ? 5 : 10, busy: false, result: null, err: "" };
+  const st = { topic: "", nSt: isSt || isW ? 1 : opts.focus ? 1 : 3, nW: isW ? 5 : 10, busy: false, result: null, err: "", focus: opts.focus ? [opts.focus] : [] };
+  const focusCount = k => focusWords([k]).length;
+  // сколько фраз и станций получится из выбранных слов
+  const focusPlan = () => {
+    const all = focusWords(st.focus).length, take = Math.min(all, isSt ? FOCUS_MAX_ST : FOCUS_MAX_CH);
+    const stN = isSt ? 1 : Math.max(1, Math.ceil(take / FOCUS_PER_ST));
+    return { all, take, st: stN, per: Math.ceil(take / stN) };
+  };
   const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); renderMap(); if (isW) openStation(opts.back); };
   const onKey = e => { if (e.key === "Escape" && !st.busy) close(); };
   document.addEventListener("keydown", onKey);
@@ -2249,8 +2293,14 @@ function openAiChapter(opts = {}) {
         : !r ? `
           <form class="st-form" id="ai-form" novalidate>
             <label class="ed-field">${isW ? "Какие слова добавить?" : isSt ? "О чём станция?" : "О чём глава?"}<textarea class="ed-in ai-topic" id="ai-topic" rows="3" placeholder="${isW ? "Можно оставить пустым — AI добавит слова по теме станции" : isSt ? "Можно оставить пустым — AI подберёт тему под главу" : "Например: глаголы движения"}">${esc(st.topic)}</textarea></label>
-            ${isSt || isW ? "" : `<div class="ai-ideas">${ideas.map(t => `<button type="button" class="chip-btn" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
-            <div class="toggles">${isSt || isW ? "" : stepper("nSt", 1, 6, 1, "Станций")}${stepper("nW", 5, 20, 5, isSt || isW ? "Слов" : "Слов в станции")}</div>
+            ${isSt || isW || st.focus.length ? "" : `<div class="ai-ideas">${ideas.map(t => `<button type="button" class="chip-btn" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
+            ${isW ? "" : `<div class="ai-focus"><b>Фразы из моих слов</b><small>AI составит фразы, в которых встречаются эти слова</small>
+              <div class="chips">${[["r", "Красные"], ["y", "Жёлтые"]].map(([k, v]) => `<button type="button" class="chip-btn c-${k}" data-focus="${k}" aria-pressed="${st.focus.includes(k)}" ${focusCount(k) ? "" : "disabled"}>${v}<small>${focusCount(k)}</small></button>`).join("")}</div></div>`}
+            ${st.focus.length ? (() => { const p = focusPlan(), ph = n => ruPlural(n, "фраза", "фразы", "фраз");
+              return `<p class="ai-focus-plan">${p.take < p.all
+                ? `<span>Будет ${p.take} ${ph(p.take)} — по одной на ${p.take} из ${p.all} слов.</span> <span>Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.</span>`
+                : `<span>Будет ${p.take} ${ph(p.take)} — по одной на каждое слово.</span>`}${p.st > 1 ? ` <span>Станций: ${p.st}.</span>` : ""}</p>`; })()
+              : `<div class="toggles">${isSt || isW ? "" : stepper("nSt", 1, 6, 1, "Станций")}${stepper("nW", 5, 20, 5, isSt || isW ? "Слов" : "Слов в станции")}</div>`}
             ${st.err ? `<p class="st-err" role="alert">${esc(st.err)}</p>` : ""}
             <div class="st-foot"><button type="submit" class="btn ai-go" ${st.busy ? "disabled" : ""}>${st.busy ? `<span class="ai-spin" aria-hidden="true"></span>Генерирую… обычно до минуты` : `${svg("spark")}<span>Сгенерировать</span>`}</button></div>
           </form>`
@@ -2274,6 +2324,7 @@ function openAiChapter(opts = {}) {
       const ta = form.querySelector("#ai-topic");
       ta.oninput = () => { st.topic = ta.value; };
       form.querySelectorAll("[data-idea]").forEach(b => b.onclick = () => { st.topic = b.textContent.trim(); ta.value = st.topic; ta.focus(); });
+      form.querySelectorAll("[data-focus]").forEach(b => b.onclick = () => { const k = b.dataset.focus; st.focus = st.focus.includes(k) ? st.focus.filter(x => x !== k) : [...st.focus, k]; draw(); });
       form.querySelectorAll(".stepper[data-ai]").forEach(sp => sp.querySelectorAll("button").forEach(b => b.onclick = () => {
         const k = sp.dataset.ai, v = st[k] + +sp.dataset.step * +b.dataset.d;
         st[k] = Math.min(+sp.dataset.max, Math.max(+sp.dataset.min, v));
@@ -2282,12 +2333,13 @@ function openAiChapter(opts = {}) {
       form.onsubmit = async e => {
         e.preventDefault();
         if (st.busy) return;
-        if (!isSt && !isW && !st.topic.trim()) { st.err = "Напишите, о чём должна быть глава."; return draw(); }
+        if (!isSt && !isW && !st.topic.trim() && !st.focus.length) { st.err = "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов»."; return draw(); }
         st.busy = true; st.err = ""; draw();
         const ctx = isW ? { chapter: pack().sections[si].title, station: lvNow().title, have: lvNow().words.map(([w]) => wid(w)) }
           : isSt ? { chapter: pack().sections[si].title, stations: pack().sections[si].levels.map(l => l.title) } : null;
         try {
-          st.result = await aiGenerateChapter(st.topic.trim(), st.nSt, st.nW, ctx);
+          const fp = st.focus.length ? focusPlan() : null;
+          st.result = await aiGenerateChapter(st.topic.trim() || (fp ? "everyday phrases with the learner's difficult words" : ""), fp ? fp.st : st.nSt, fp ? fp.per : st.nW, ctx, fp ? focusWords(st.focus).slice(0, fp.take) : null);
           if (isSt || isW) st.result.stations = st.result.stations.slice(0, 1);
           if (isW) { const have = new Set(lvNow().words.map(([w]) => norm(wid(w)))); st.result.stations[0].words = st.result.stations[0].words.filter(([w]) => !have.has(norm(wid(w)))); }
         }
@@ -2565,6 +2617,9 @@ function uiLang() {
 }
 
 const EN = {
+  "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "The other words next time: words that already have phrases go to the end of the queue.",
+  "Фраз": "Phrases", "Фраз в станции": "Phrases per station", "Зелёные: слово знаете": "Green: you know the word",
+  "Цвет слова": "Word colour", "Станция с фразами из этих слов": "A station with phrases using these words", "Фразы из моих слов": "Phrases with my words", "AI составит фразы, в которых встречаются эти слова": "AI will write phrases that use these words", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "Write what the chapter should be about, or choose “Phrases with my words”.",
   "Всего слов в словаре": "Total words in the dictionary", "Жёлтые: в зелёные переносите сами, когда уверены": "Yellow: move them to green yourself when you're sure", "Красные: была ошибка, нужно отмыть": "Red: there was a mistake, needs clearing", "знаю": "know", "почти": "almost", "ошибки": "mistakes", "повторение": "review", "Жёлтые слова сами не зеленеют: когда уверены, что знаете слово, перенесите его в зелёные — нажмите на жёлтый счётчик в шапке.": "Yellow words don't turn green by themselves: when you're sure you know a word, move it to green — tap the yellow counter at the top.",
   "Загрузка звука…": "Loading audio…", "Готовлю дорожку…": "Preparing the track…", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "Server audio didn't load — the device voice is used. Keep the screen on.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "With the screen off only the neural voice works — sign in. The device voice is used now, keep the screen on.",
   "только слушать: фразы звучат по очереди, экран можно выключить": "listen only: phrases are spoken one by one, you can turn the screen off", "Показывать перевод": "Show translation", "перевод виден под фразой и на экране блокировки": "the translation is shown under the phrase and on the lock screen",
@@ -2681,6 +2736,7 @@ const uiTables = () => (uiLang() === "no" ? { T: NO, L: NO_LOWER, P: NO_PATTERNS
   : { T: EN, L: EN_LOWER, P: EN_PATTERNS, F: EN_PHRASES });
 const tx = s => { const u = uiTables(); return u.T[s] ?? u.L[s] ?? trText(s) ?? s; };
 const EN_PATTERNS = [
+  [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$1 phrases — one for $2 of $3 words."], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "$1 phrases — one for each word."], [/^Станций: (d+).$/, "Stations: $1."],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "Loading audio $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "The server asks to wait $1 s…"],
   [/^Синхронизировано (\d+) мин назад$/, "Synced $1 min ago"],
   [/^Начать · (\d+)$/, "Start · $1"],
@@ -2859,6 +2915,9 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "Resten av ordene neste gang: ord som allerede har setninger, kommer sist i køen.",
+  "Фраз": "Setninger", "Фраз в станции": "Setninger per stasjon", "Зелёные: слово знаете": "Grønne: du kan ordet",
+  "Цвет слова": "Ordets farge", "Станция с фразами из этих слов": "En stasjon med setninger med disse ordene", "Фразы из моих слов": "Setninger med mine ord", "AI составит фразы, в которых встречаются эти слова": "AI lager setninger som bruker disse ordene", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "Skriv hva kapittelet skal handle om, eller velg «Setninger med mine ord».",
   "Всего слов в словаре": "Ord i ordboken totalt", "Жёлтые: в зелёные переносите сами, когда уверены": "Gule: flytt dem til grønt selv når du er sikker", "Красные: была ошибка, нужно отмыть": "Røde: det var en feil, må renses", "знаю": "kan", "почти": "nesten", "ошибки": "feil", "повторение": "repetisjon", "Жёлтые слова сами не зеленеют: когда уверены, что знаете слово, перенесите его в зелёные — нажмите на жёлтый счётчик в шапке.": "Gule ord blir ikke grønne av seg selv: når du er sikker på at du kan et ord, flytt det til grønt — trykk på den gule telleren øverst.",
   "Загрузка звука…": "Laster lyd …", "Готовлю дорожку…": "Klargjør sporet …", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "Lyd fra serveren ble ikke lastet — enhetens stemme brukes. Ikke slå av skjermen.", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "Med skjermen av fungerer bare den nevrale stemmen — logg inn. Nå brukes enhetens stemme, ikke slå av skjermen.",
   "только слушать: фразы звучат по очереди, экран можно выключить": "bare lytt: setningene leses opp etter tur, skjermen kan slås av", "Показывать перевод": "Vis oversettelse", "перевод виден под фразой и на экране блокировки": "oversettelsen vises under setningen og på låseskjermen",
@@ -2960,6 +3019,7 @@ const NO = {
 };
 const NO_LOWER = { "глаголы": "verb", "прилагательные": "adjektiv", "существительные": "substantiv", "наречия": "adverb", "местоимения и вопросы": "pronomen og spørsmål", "числа": "tall", "все категории": "alle kategorier" };
 const NO_PATTERNS = [
+  [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$1 setninger — én for $2 av $3 ord."], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "$1 setninger — én for hvert ord."], [/^Станций: (d+).$/, "Stasjoner: $1."],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "Laster lyd $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "Serveren ber deg vente $1 s …"],
   [/^Синхронизировано (\d+) мин назад$/, "Synkronisert for $1 min siden"],
   [/^Начать · (\d+)$/, "Start · $1"],
@@ -3093,6 +3153,9 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "残りの単語は次回に。すでにフレーズがある単語は後回しになります。",
+  "Фраз": "フレーズ", "Фраз в станции": "駅ごとのフレーズ", "Зелёные: слово знаете": "緑：覚えた単語",
+  "Цвет слова": "単語の色", "Станция с фразами из этих слов": "これらの単語を使ったフレーズの駅", "Фразы из моих слов": "自分の単語でフレーズ", "AI составит фразы, в которых встречаются эти слова": "AIがこれらの単語を使ったフレーズを作ります", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "章のテーマを書くか、「自分の単語でフレーズ」を選んでください。",
   "Всего слов в словаре": "辞書の単語数", "Жёлтые: в зелёные переносите сами, когда уверены": "黄：確信したら自分で緑に移します", "Красные: была ошибка, нужно отмыть": "赤：ミスあり、浄化が必要", "знаю": "覚えた", "почти": "あと少し", "ошибки": "ミス", "повторение": "復習", "Жёлтые слова сами не зеленеют: когда уверены, что знаете слово, перенесите его в зелёные — нажмите на жёлтый счётчик в шапке.": "黄色の単語は自動では緑になりません。覚えたと確信したら、上の黄色のカウンターをタップして緑に移してください。",
   "Загрузка звука…": "音声を読み込み中…", "Готовлю дорожку…": "トラックを準備中…", "Звук с сервера не загрузился — звучит голос устройства. Экран не выключайте.": "サーバーの音声を読み込めませんでした。端末の音声を使います。画面は消さないでください。", "С выключенным экраном работает только нейросетевой голос — войдите в аккаунт. Сейчас звучит голос устройства, экран не выключайте.": "画面オフで使えるのはニューラル音声だけです。ログインしてください。今は端末の音声なので、画面は消さないでください。",
   "только слушать: фразы звучат по очереди, экран можно выключить": "聞くだけ：フレーズが順番に読み上げられ、画面を消しても大丈夫", "Показывать перевод": "訳を表示", "перевод виден под фразой и на экране блокировки": "訳をフレーズの下とロック画面に表示します",
@@ -3194,6 +3257,7 @@ const JA = {
 };
 const JA_LOWER = { "глаголы": "動詞", "прилагательные": "形容詞", "существительные": "名詞", "наречия": "副詞", "местоимения и вопросы": "代名詞と疑問詞", "числа": "数字", "все категории": "全カテゴリー" };
 const JA_PATTERNS = [
+  [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$3語のうち$2語に1つずつ、$1フレーズを作ります。"], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "各単語に1つずつ、$1フレーズを作ります。"], [/^Станций: (d+).$/, "駅の数：$1。"],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "音声を読み込み中 $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "サーバーの指示で $1 秒待機中…"],
   [/^Синхронизировано (\d+) мин назад$/, "$1分前に同期しました"],
   [/^Начать · (\d+)$/, "開始 · $1"],
