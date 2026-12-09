@@ -248,6 +248,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .au-btn.au-main svg { width: 36px; height: 36px; }
 .au-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; text-align: center; }
 .mode-pick { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.mp-which { margin-top: 14px; }
 .mode-opt { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; cursor: pointer;
   background: var(--surface); color: var(--fg); border: 1.5px solid var(--rule); border-radius: 14px; font: inherit; }
 .mode-opt:hover { border-color: var(--fg); }
@@ -545,6 +546,11 @@ body.no-scroll { overflow: hidden; }
 @keyframes fade { from { opacity: 0; } }
 .st-top { display: flex; align-items: center; gap: 10px; }
 .st-top .st-back { margin-left: -8px; flex: none; }
+/* шапка (назад + название) всегда видна при прокрутке */
+.st-page .st-top { position: sticky; top: calc(-14px - env(safe-area-inset-top, 0px)); z-index: 4; background: var(--bg);
+  margin: calc(-14px - env(safe-area-inset-top, 0px)) calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--rule); }
 .st-page .st-foot { margin-top: auto; padding-top: 16px; margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .st-head h2 { font: 700 24px/1.2 var(--display); margin: 0; overflow-wrap: anywhere; }
@@ -859,24 +865,24 @@ function counterRow(g, y, r, t, big, link) {
     : `<span class="cnt ${cls}" title="${title}">${n}${big ? `<small>${lbl[i]}</small>` : ""}</span>`;
   return `<div class="counters ${big ? "big" : ""}">
     ${c("g", g, 0, "Зелёные: слово знаете")}
-    ${c("y", y, 1, "Жёлтые: в зелёные переносите сами, когда уверены")}
-    ${c("r", r, 2, "Красные: была ошибка, нужно отмыть")}
+    ${c("r", r, 2, "Красные: слово не знаете — была ошибка")}
     ${c("t", t, 3, "Всего слов в словаре")}
   </div>`;
 }
-/* Повторение: ошибка сразу делает слово красным; красное после N правильных ответов подряд становится жёлтым
-   (N — настройка redeemRed). Жёлтое в зелёное пользователь переносит сам («Мои слова»), когда уверен. */
+/* Два цвета: знаю (зелёный) или не знаю (красный). Ошибка сразу делает слово красным; после N правильных ответов подряд
+   (настройка redeemRed) красный снимается — слово становится без цвета. В зелёное пользователь переносит сам. */
 const REDEEM_MIN = 1, REDEEM_MAX = 20;
 /* какие слова подмешивать в уроки сюжета для отмывания кармы (настройки reviewYellow / reviewRed) */
-const reviewColors = () => [saved.reviewYellow && "y", saved.reviewRed && "r"].filter(Boolean);
+const reviewColors = () => [saved.reviewRed && "r"].filter(Boolean);
 const redeemFor = () => saved.redeemRed;
 const REVIEW_MAX = 5; // сколько слов повторения подмешивать в один урок
-/* категория слова: g — зелёное, y — одна ошибка, r — больше одной, null — только встречалось */
+/* категория слова: g — знаю, r — не знаю (была ошибка, карма не отмыта), null — без цвета.
+   Опечатки цвет не меняют; m = 1 — красный снят отмыванием, в зелёное слово переносят вручную */
 function cat(w) {
   if (!w) return null;
-  if (!w.m && !w.ty) return w.ok ? "g" : null;
+  if (!w.m) return w.ok ? "g" : null;
   if (w.g) return "g";
-  return w.m >= 2 ? "r" : "y"; // 1 ошибка или любые опечатки — жёлтый
+  return w.m >= 2 ? "r" : null;
 }
 /* опечатка: расстояние в 1 правку (вставка, удаление, замена или перестановка соседних букв); слова от 3 букв */
 function isTypo(a, b) {
@@ -1276,9 +1282,9 @@ function openStation(i) {
           ${n ? `<ul class="st-words">
             ${lv.words.map((w, wi) => {
               const [t, nat] = w, st = ws[wid(t)], c = cat(st);
-              const bad = c === "y" || c === "r"; // край и строка кармы — только у слов с ошибками
+              const bad = c === "r"; // строка кармы — только у красных; полоска слева — у зелёных и красных
               const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
-              return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${bad ? dotColor[c] : "transparent"}">
+              return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${c ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" title="Изменить слово">
                   <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${own ? `<small>${own}</small>` : ""}${bad ? wordKarma(st, true) : ""}</span>
                 </button>
@@ -1471,7 +1477,7 @@ function addCustomCat(name) {
 const levelCat = id => id.split("-")[1];
 const nodeCat = n => n.cat || levelCat(n.id); // у импортированных уровней категория хранится явно
 const wordCat = (w, n) => w[2] || nodeCat(n); // свой ярлык слова (третье значение) или ярлык станции
-const COLOR_NAMES = { r: "Красные", y: "Жёлтые", g: "Зелёные", n: "Новые" };
+const COLOR_NAMES = { r: "Красные", g: "Зелёные", n: "Без цвета" };
 saved.train ||= { cat: "verbs", colors: ["r", "y", "g", "n"], size: 20 };
 
 /* слова из открытых станций, подходящие под фильтр (без повторов) */
@@ -1564,7 +1570,7 @@ function openTraining() {
    Список запоминается при открытии и при смене фильтра, поэтому слово со сменённым статусом не пропадает сразу. */
 /* маленький выбор цвета слова: три кружка. Повторное нажатие на выбранный цвет снимает его (слово снова «новое») */
 const CDOT_COLOR = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)" };
-const cdots = (id, c) => `<span class="cdots" role="group" aria-label="Цвет слова">${["g", "y", "r"].map(k =>
+const cdots = (id, c) => `<span class="cdots" role="group" aria-label="Цвет слова">${["g", "r"].map(k =>
   `<button type="button" class="cdot" data-cd="${esc(id)}" data-k="${k}" style="--k:${CDOT_COLOR[k]}" aria-pressed="${c === k}" aria-label="${STATUS_SET[k].label}" title="${STATUS_SET[k].label}"></button>`).join("")}</span>`;
 function setWordColor(id, k) {
   const w = (wstats()[id] ||= {});
@@ -1574,7 +1580,6 @@ function setWordColor(id, k) {
 }
 const STATUS_SET = {
   g: { label: "Зелёный", set: w => Object.assign(w, { ok: true, m: 0, ty: 0, s: 0, g: false }) },
-  y: { label: "Жёлтый", set: w => Object.assign(w, { m: 1, ty: 0, s: 0, g: false }) },
   r: { label: "Красный", set: w => Object.assign(w, { m: 2, ty: 0, s: 0, g: false }) }
 };
 function openColorWords(start) {
@@ -1615,11 +1620,11 @@ function openColorWords(start) {
           <div class="st-head"><h2 id="cw-title">Мои слова</h2></div>
         </div>
         <div class="chips cw-chips">
-          ${[["g", "Зелёные"], ["y", "Жёлтые"], ["r", "Красные"], ["all", "Все"]].map(([k, v]) =>
+          ${[["g", "Зелёные"], ["r", "Красные"], ["all", "Все"]].map(([k, v]) =>
             `<button class="chip-btn c-${k === "all" ? "n" : k}" data-f="${k}" aria-pressed="${filter === k}">${v}<small>${count(k)}</small></button>`).join("")}
         </div>
         ${ids.length ? `<ul class="st-words">${ids.map(id => {
-          const w = words.get(id), st = ws[id], c = colorOf(id), bad = c === "y" || c === "r";
+          const w = words.get(id), st = ws[id], c = colorOf(id), bad = c === "r";
           const row = `<li class="st-row ${bad ? "k-" + c : ""} ${open === id ? "cw-open" : ""}" style="--k:${dotColor[c]}">
             <button class="st-word" data-id="${esc(id)}" aria-expanded="${open === id}" title="Показать перевод">
               <span class="st-txt"><b data-notr>${esc(showVariants(w[0], tgt).join(" · "))}</b>${open === id ? `<small><span data-notr>${esc(joinVariants(showVariants(w[1], nat)))}</span></small>` : ""}${bad && st ? wordKarma(st, true) : ""}</span>
@@ -2295,7 +2300,7 @@ function openAiChapter(opts = {}) {
             <label class="ed-field">${isW ? "Какие слова добавить?" : isSt ? "О чём станция?" : "О чём глава?"}<textarea class="ed-in ai-topic" id="ai-topic" rows="3" placeholder="${isW ? "Можно оставить пустым — AI добавит слова по теме станции" : isSt ? "Можно оставить пустым — AI подберёт тему под главу" : "Например: глаголы движения"}">${esc(st.topic)}</textarea></label>
             ${isSt || isW || st.focus.length ? "" : `<div class="ai-ideas">${ideas.map(t => `<button type="button" class="chip-btn" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
             ${isW ? "" : `<div class="ai-focus"><b>Фразы из моих слов</b><small>AI составит фразы, в которых встречаются эти слова</small>
-              <div class="chips">${[["r", "Красные"], ["y", "Жёлтые"]].map(([k, v]) => `<button type="button" class="chip-btn c-${k}" data-focus="${k}" aria-pressed="${st.focus.includes(k)}" ${focusCount(k) ? "" : "disabled"}>${v}<small>${focusCount(k)}</small></button>`).join("")}</div></div>`}
+              <div class="chips">${[["r", "Красные"]].map(([k, v]) => `<button type="button" class="chip-btn c-${k}" data-focus="${k}" aria-pressed="${st.focus.includes(k)}" ${focusCount(k) ? "" : "disabled"}>${v}<small>${focusCount(k)}</small></button>`).join("")}</div></div>`}
             ${st.focus.length ? (() => { const p = focusPlan(), ph = n => ruPlural(n, "фраза", "фразы", "фраз");
               return `<p class="ai-focus-plan">${p.take < p.all
                 ? `<span>Будет ${p.take} ${ph(p.take)} — по одной на ${p.take} из ${p.all} слов.</span> <span>Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.</span>`
@@ -2617,6 +2622,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Красные: слово не знаете — была ошибка": "Red: you don't know the word — there was a mistake", "правильных ответов подряд, чтобы снять красный": "correct answers in a row to clear red", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "A cleared word doesn't turn green by itself: when you're sure you know it, mark it with the green dot.", "красный снят": "red cleared", "Без цвета": "No colour", "Все слова": "All words", "Только красные": "Red only",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "The other words next time: words that already have phrases go to the end of the queue.",
   "Фраз": "Phrases", "Фраз в станции": "Phrases per station", "Зелёные: слово знаете": "Green: you know the word",
   "Цвет слова": "Word colour", "Станция с фразами из этих слов": "A station with phrases using these words", "Фразы из моих слов": "Phrases with my words", "AI составит фразы, в которых встречаются эти слова": "AI will write phrases that use these words", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "Write what the chapter should be about, or choose “Phrases with my words”.",
@@ -2701,7 +2707,7 @@ const EN = {
   "Главы": "Chapters", "Экзамены в главах": "Chapter exams",
   "экзамен в конце главы из всех её слов; без него глава закрывается последним уровнем": "an exam with all the chapter's words at its end; without it the chapter ends with its last station",
   "Отмывать карму": "Clear karma", "верные ответы в тренировке продвигают серию 5/5": "correct answers in training advance the streak",
-  "Записывать ошибки": "Record mistakes", "ошибки в тренировке делают слово жёлтым или красным": "mistakes in training turn words yellow or red",
+  "Записывать ошибки": "Record mistakes", "ошибки в тренировке делают слово красным": "mistakes in training turn words yellow or red",
   "База слов": "Word base", "Экспорт CSV": "Export CSV", "Импорт CSV": "Import CSV", "Вернуть встроенную базу": "Restore built-in base",
   "Это": "This is", "ваш словарь": "your dictionary", "Встроенный словарь": "Built-in dictionary",
   "Режим админа": "Admin mode", "создание и редактирование словарей: главы, станции, слова": "create and edit dictionaries: chapters, stations, words",
@@ -2750,7 +2756,7 @@ const EN_PATTERNS = [
   [/^(\d+) сл\.$/, "$1 w."], [/^(\d+) ст\. · (\d+) сл\.$/, "$1 st. · $2 w."],
   [/^повторение · (\d+)\/(\d+)$/, "review · $1/$2"],
   [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало зелёным$/, "Review word: answer it $1 times in a row without mistakes to turn it green"],
-  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало жёлтым$/, "Review word: answer it $1 times in a row without mistakes to turn it yellow"],
+  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы снять красный$/, "Review word: answer it $1 times in a row without mistakes to clear red"],
   [/^Начать · (\d+) слов$/, "Start · $1 words"],
   [/^Тренировка · (.+)$/, (m, a) => `Training · ${tx(a)}`],
   [/^Шаг (\d) из 2$/, "Step $1 of 2"],
@@ -2915,6 +2921,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Красные: слово не знаете — была ошибка": "Røde: du kan ikke ordet — det var en feil", "правильных ответов подряд, чтобы снять красный": "riktige svar på rad for å fjerne rødt", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "Et renset ord blir ikke grønt av seg selv: når du er sikker, merk det med den grønne prikken.", "ошибки в тренировке делают слово красным": "feil i trening gjør ordet rødt", "красный снят": "rødt fjernet", "Без цвета": "Uten farge", "Все слова": "Alle ord", "Только красные": "Bare røde",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "Resten av ordene neste gang: ord som allerede har setninger, kommer sist i køen.",
   "Фраз": "Setninger", "Фраз в станции": "Setninger per stasjon", "Зелёные: слово знаете": "Grønne: du kan ordet",
   "Цвет слова": "Ordets farge", "Станция с фразами из этих слов": "En stasjon med setninger med disse ordene", "Фразы из моих слов": "Setninger med mine ord", "AI составит фразы, в которых встречаются эти слова": "AI lager setninger som bruker disse ordene", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "Skriv hva kapittelet skal handle om, eller velg «Setninger med mine ord».",
@@ -3033,7 +3040,7 @@ const NO_PATTERNS = [
   [/^(\d+) сл\.$/, "$1 ord"], [/^(\d+) ст\. · (\d+) сл\.$/, "$1 st. · $2 ord"],
   [/^повторение · (\d+)\/(\d+)$/, "repetisjon · $1/$2"],
   [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало зелёным$/, "Repetisjonsord: svar riktig $1 ganger på rad for å gjøre det grønt"],
-  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало жёлтым$/, "Repetisjonsord: svar riktig $1 ganger på rad for å gjøre det gult"],
+  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы снять красный$/, "Repetisjonsord: svar riktig $1 ganger på rad for å fjerne rødt"],
   [/^Начать · (\d+) слов$/, "Start · $1 ord"],
   [/^Тренировка · (.+)$/, (m, a) => `Trening · ${tx(a)}`],
   [/^Шаг (\d) из 2$/, "Steg $1 av 2"],
@@ -3153,6 +3160,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Красные: слово не знаете — была ошибка": "赤：知らない単語（間違えた）", "правильных ответов подряд, чтобы снять красный": "連続正解で赤を解除", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "解除された単語は自動で緑になりません。覚えたら緑の丸を押してください。", "ошибки в тренировке делают слово красным": "トレーニングの間違いで単語が赤になります", "красный снят": "赤を解除", "Без цвета": "色なし", "Все слова": "すべての単語", "Только красные": "赤のみ",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "残りの単語は次回に。すでにフレーズがある単語は後回しになります。",
   "Фраз": "フレーズ", "Фраз в станции": "駅ごとのフレーズ", "Зелёные: слово знаете": "緑：覚えた単語",
   "Цвет слова": "単語の色", "Станция с фразами из этих слов": "これらの単語を使ったフレーズの駅", "Фразы из моих слов": "自分の単語でフレーズ", "AI составит фразы, в которых встречаются эти слова": "AIがこれらの単語を使ったフレーズを作ります", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "章のテーマを書くか、「自分の単語でフレーズ」を選んでください。",
@@ -3271,7 +3279,7 @@ const JA_PATTERNS = [
   [/^(\d+) сл\.$/, "$1語"], [/^(\d+) ст\. · (\d+) сл\.$/, "$1駅 · $2語"],
   [/^повторение · (\d+)\/(\d+)$/, "復習 · $1/$2"],
   [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало зелёным$/, "復習中の単語：$1回連続で正解すると緑になります"],
-  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы оно стало жёлтым$/, "復習中の単語：$1回連続で正解すると黄色になります"],
+  [/^Слово на повторении: ответьте (\d+) раз подряд без ошибок, чтобы снять красный$/, "復習中の単語：$1回連続で正解すると赤が解除されます"],
   [/^Начать · (\d+) слов$/, "開始 · $1語"],
   [/^Тренировка · (.+)$/, (m, a) => `トレーニング · ${tx(a)}`],
   [/^Шаг (\d) из 2$/, "ステップ $1/2"],
@@ -3484,17 +3492,14 @@ function openSettings() {
       <div class="toggles">
         ${[["redeemRed", "r", "Красное слово"]].map(([k, c, label]) => `
         <div class="stepper-row">
-          <span><b><span class="hdot" style="--k:var(${c === "y" ? "--gold" : "--bad"})"></span>${label}</b><small>${c === "y" ? "правильных ответов подряд, чтобы стало зелёным" : "правильных ответов подряд, чтобы стало жёлтым"}</small></span>
+          <span><b><span class="hdot" style="--k:var(${c === "y" ? "--gold" : "--bad"})"></span>${label}</b><small>правильных ответов подряд, чтобы снять красный</small></span>
           <div class="stepper" data-key="${k}">
             <button data-d="-1" aria-label="Меньше">−</button>
             <output aria-live="polite">${saved[k]}</output>
             <button data-d="1" aria-label="Больше">+</button>
           </div>
         </div>`).join("")}
-        <p class="ai-set-note">Жёлтые слова сами не зеленеют: когда уверены, что знаете слово, перенесите его в зелёные — нажмите на жёлтый счётчик в шапке.</p>
-        <button class="toggle" role="switch" data-key="reviewYellow" aria-checked="${saved.reviewYellow}">
-          <span><b><span class="hdot" style="--k:var(--gold)"></span>Добавлять жёлтые в упражнения</b><small>жёлтые слова подмешиваются в уроки текущей главы</small></span><i></i>
-        </button>
+        <p class="ai-set-note">Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.</p>
         <button class="toggle" role="switch" data-key="reviewRed" aria-checked="${saved.reviewRed}">
           <span><b><span class="hdot" style="--k:var(--bad)"></span>Добавлять красные в упражнения</b><small>красные слова подмешиваются в уроки текущей главы</small></span><i></i>
         </button>
@@ -3677,9 +3682,8 @@ function openHelp() {
 
       <h3>Счётчики слов</h3>
       <ul>
-        <li>${dot("var(--ok)")}<span><b>Зелёный</b> — вписано с первого раза и ни разу не ошибались, или «отмыто» повторением</span></li>
-        <li>${dot("var(--gold)")}<span><b>Жёлтый</b> — была 1 ошибка или опечатка</span></li>
-        <li>${dot("var(--bad)")}<span><b>Красный</b> — больше 1 ошибки (опечатки в красный не переводят)</span></li>
+        <li>${dot("var(--ok)")}<span><b>Зелёный</b> — знаю: вписано с первого раза или отмечено вручную</span></li>
+        <li>${dot("var(--bad)")}<span><b>Красный</b> — не знаю: была ошибка (опечатки цвет не меняют)</span></li>
         <li>${dot("var(--muted)")}<span><b>Серый</b> — сколько всего разных слов встретилось</span></li>
       </ul>
 
@@ -3707,10 +3711,9 @@ function openHelp() {
 
       <h3>Повторение</h3>
       <p>В каждый урок текущей главы подмешивается до ${REVIEW_MAX} слов на отмывание, сначала красные.
-      Какие подмешивать — жёлтые, красные или никакие — выбирается в настройках
-      (сейчас: ${reviewColors().length ? reviewColors().map(c => c === "y" ? "жёлтые" : "красные").join(" и ") : "не подмешиваются"}).
-      Ошибка сразу делает слово красным. Над красным словом написано «повторение · 2/${saved.redeemRed}»: после ${saved.redeemRed} правильных ответов подряд оно станет жёлтым.
-      Жёлтое слово само не зеленеет — когда уверены, что знаете его, перенесите в зелёные: нажмите на жёлтый счётчик в шапке.
+      Подмешивать ли красные, выбирается в настройках (сейчас: ${reviewColors().length ? "подмешиваются" : "не подмешиваются"}).
+      Ошибка сразу делает слово красным. Над красным словом написано «повторение · 2/${saved.redeemRed}»: после ${saved.redeemRed} правильных ответов подряд красный снимается.
+      В зелёное слово само не переходит — когда уверены, что знаете его, отметьте зелёным кружком.
       Ошибка обнуляет серию. Число ответов меняется в настройках.</p>
 
       <h3>Главы и станции</h3>
@@ -3724,7 +3727,7 @@ function openHelp() {
 
       <h3>Тренировка</h3>
       <p>Кнопка-гантелька в шапке: выберите категорию (например, только глаголы), цвет слов и сколько слов за раз.
-      Берутся слова из уже открытых станций, сначала красные, потом жёлтые.
+      Берутся слова из уже открытых станций, сначала красные.
       В настройках (шестерёнка) можно включить или выключить отмывание кармы в тренировке (по умолчанию выключено)
       и запись ошибок тренировки в статистику слов (по умолчанию включено). Сейчас: ${trainRulesText().replace(" Меняется в настройках.", "")}</p>
 
@@ -3755,7 +3758,7 @@ function openHelp() {
       <ul class="plain">
         <li><b>Enter</b> — проверить. Верно — сразу следующее слово.</li>
         <li>Ошибка — правильный ответ красным в поле, Enter — дальше. Слово вернётся позже в этом же уроке.</li>
-        <li>Опечатка (одна буква лишняя, пропущена, не та или две соседние переставлены) — правильный ответ жёлтым. Для процента засчитывается как верный, но серия повторения обнуляется и слово становится жёлтым — карма не отмыта. Слово вернётся позже в этом уроке.</li>
+        <li>Опечатка (одна буква лишняя, пропущена, не та или две соседние переставлены) — правильный ответ жёлтым. Для процента засчитывается как верный, но серия повторения обнуляется — карма не отмыта. Слово вернётся позже в этом уроке.</li>
         <li>Засчитывается любой из синонимов: говорить → speak, talk, say, tell.</li>
         <li>Регистр не важен, ё = е, «to go» = «go».</li>
         <li>Языковая пара, направление перевода (RU → EN или EN → RU) и сброс прогресса — в настройках, кнопка-шестерёнка в шапке.</li>
@@ -3779,6 +3782,8 @@ const MODE_DESC = { type: "вписываете перевод с клавиат
 let skipModePick = false;
 function startLesson(node) {
   if (skipModePick) { skipModePick = false; return beginLesson(node); }
+  const ws = wstats(), reds = node.type === "train" ? [] : node.words.filter(([e]) => cat(ws[wid(e)]) === "r"), redN = reds.length;
+  let onlyRed = false;
   const sheet = document.createElement("div");
   sheet.className = "sheet";
   const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); };
@@ -3788,6 +3793,10 @@ function startLesson(node) {
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="mp-title">
       <div class="sheet-head"><h2 id="mp-title">Как играть?</h2>
         <button class="icon-btn" id="mp-close" aria-label="Закрыть">${svg("close")}</button></div>
+      ${redN && redN < node.words.length ? `<div class="chips mp-which">
+        <button type="button" class="chip-btn" data-which="all" aria-pressed="${!onlyRed}">Все слова<small>${node.words.length}</small></button>
+        <button type="button" class="chip-btn c-r" data-which="r" aria-pressed="${onlyRed}">Только красные<small>${redN}</small></button>
+      </div>` : ""}
       <div class="mode-pick">${[...MODES, "audio"].map(m => `
         <button class="mode-opt" data-m="${m}" aria-pressed="${(saved.mode || "type") === m}">
           <svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS[m]}</svg>
@@ -3796,7 +3805,13 @@ function startLesson(node) {
     </div>`;
   sheet.onclick = e => { if (e.target === sheet) close(); };
   sheet.querySelector("#mp-close").onclick = close;
-  sheet.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { saved.mode = b.dataset.m; store.save(saved); close(); beginLesson(node); });
+  sheet.querySelectorAll("[data-which]").forEach(b => b.onclick = () => {
+    onlyRed = b.dataset.which === "r";
+    sheet.querySelectorAll("[data-which]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  });
+  // «только красные» — тренировка этих слов: прохождение станции не засчитывается
+  sheet.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { saved.mode = b.dataset.m; store.save(saved); close();
+    beginLesson(onlyRed ? { id: "train", type: "train", title: `${node.title} · Красные`, si: -1, words: reds } : node); });
   document.body.appendChild(sheet);
   sheet.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
@@ -4188,7 +4203,7 @@ function renderLesson() {
     </div>
     <div class="prompt-area">
       ${L.review.has(en) ? (cat(ws[en]) === "r"
-        ? `<div class="rev r" title="Слово на повторении: ответьте ${redeemFor()} раз подряд без ошибок, чтобы оно стало жёлтым">повторение · ${ws[en].s || 0}/${redeemFor()}</div>`
+        ? `<div class="rev r" title="Слово на повторении: ответьте ${redeemFor()} раз подряд без ошибок, чтобы снять красный">повторение · ${ws[en].s || 0}/${redeemFor()}</div>`
         : `<div class="rev ${cat(ws[en])}">повторение</div>`) : ""}
       ${cards
         ? `<div class="card-word">${listen
@@ -4228,8 +4243,8 @@ function recordCorrect(en) {
   // в тренировке верный ответ продвигает серию, только если это включено в настройках
   if (L.node.type !== "train" || saved.trainRedeem) {
     w.s = (w.s || 0) + 1; // серия правильных ответов подряд
-    // красное после серии правильных ответов становится жёлтым; жёлтое само не зеленеет — его переносят вручную
-    if (cat(w) === "r" && w.s >= redeemFor(w)) { w.m = 1; w.ty = 0; w.s = 0; (L.toYellow ||= new Set()).add(en); }
+    // после серии правильных ответов красный снимается; в зелёное слово переносят вручную
+    if (cat(w) === "r" && w.s >= redeemFor(w)) { w.m = 1; w.ty = 0; w.s = 0; w.ok = false; (L.toYellow ||= new Set()).add(en); }
   }
   store.save(saved);
 }
@@ -4239,7 +4254,7 @@ function recordWrong(en, typo) {
   const w = wstats()[en];
   // в тренировке ошибки пишутся в статистику слова, только если это включено в настройках
   const record = L.node.type !== "train" || saved.trainErrors;
-  if (typo) { L.typoCount[en] = (L.typoCount[en] || 0) + 1; if (record) w.ty = (w.ty || 0) + 1; } // опечатка — максимум жёлтый
+  if (typo) { L.typoCount[en] = (L.typoCount[en] || 0) + 1; if (record) w.ty = (w.ty || 0) + 1; } // опечатка цвет не меняет
   else { L.missCount[en] = (L.missCount[en] || 0) + 1; if (record) w.m = Math.max((w.m || 0) + 1, 2); } // ошибка — сразу красное
   if (record) { w.s = 0; w.g = false; } // ошибка или опечатка обнуляет серию
   store.save(saved);
@@ -4381,8 +4396,7 @@ function renderResult() {
   const lcat = id => {
     const m = L.missCount[id] || 0, t = L.typoCount[id] || 0;
     if (!m && !t) return "g";
-    const own = m >= 2 ? "r" : "y", real = cat(wstats()[id]);
-    return real === "r" ? "r" : own;
+    return m || cat(wstats()[id]) === "r" ? "r" : "g"; // опечатка — не ошибка
   };
   const mc = node.words.map(([e]) => lcat(wid(e)));
   const lessonCounters = counterRow(
@@ -4392,7 +4406,7 @@ function renderResult() {
       <div class="wordlist">
         <div class="wl-head"><span>Повторение</span><span>подряд без ошибок</span></div>
         ${L.reviewWords.map(([e, ru]) => { const w = ws[wid(e)], c = cat(w);
-          return `<div><span class="cnt ${c}" data-notr>${e.replace(/\|/g, ", ")}</span><span>${L.toYellow && L.toYellow.has(wid(e)) ? "стало жёлтым" : c === "r" ? `${w.s || 0}/${redeemFor()}` : ""}</span></div>`; }).join("")}
+          return `<div><span class="cnt ${c}" data-notr>${e.replace(/\|/g, ", ")}</span><span>${L.toYellow && L.toYellow.has(wid(e)) ? "красный снят" : c === "r" ? `${w.s || 0}/${redeemFor()}` : ""}</span></div>`; }).join("")}
       </div>` : "";
   app.innerHTML = `
     ${headerBar()}
