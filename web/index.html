@@ -249,6 +249,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .au-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; text-align: center; }
 .mode-pick { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .mp-which { margin-top: 14px; }
+.toggle.mp-loop { margin-top: 12px; }
 .mode-opt { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; cursor: pointer;
   background: var(--surface); color: var(--fg); border: 1.5px solid var(--rule); border-radius: 14px; font: inherit; }
 .mode-opt:hover { border-color: var(--fg); }
@@ -2390,7 +2391,7 @@ const SB_URL = "https://yuvgdzwgsjlmbgbyglgf.supabase.co";
 const SB_KEY = "sb_publishable_cWK8rr03Cj-UxFZRsd-Btg_2mAuTfN1"; // публичный ключ: без входа по нему ничего не прочитать (правила доступа в базе)
 const SB_SDK = "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SYNC_KEY = "gww-sync";
-const SYNC_SETTINGS = ["mode", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
+const SYNC_SETTINGS = ["mode", "loop", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
   "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart", "cloudVoices"]; // голоса устройства (voices) у каждого устройства свои и не синхронизируются
 const acct = { sb: null, session: null, perms: null, status: "", at: 0, error: "" };
 let sbLoading = null;
@@ -2622,6 +2623,7 @@ function uiLang() {
 }
 
 const EN = {
+  "По кругу": "Loop", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "mistakes come back again and again until you answer “Know”",
   "Красные: слово не знаете — была ошибка": "Red: you don't know the word — there was a mistake", "правильных ответов подряд, чтобы снять красный": "correct answers in a row to clear red", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "A cleared word doesn't turn green by itself: when you're sure you know it, mark it with the green dot.", "красный снят": "red cleared", "Без цвета": "No colour", "Все слова": "All words", "Только красные": "Red only",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "The other words next time: words that already have phrases go to the end of the queue.",
   "Фраз": "Phrases", "Фраз в станции": "Phrases per station", "Зелёные: слово знаете": "Green: you know the word",
@@ -2921,6 +2923,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "По кругу": "I loop", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "feil kommer igjen og igjen til du svarer «Kan»",
   "Красные: слово не знаете — была ошибка": "Røde: du kan ikke ordet — det var en feil", "правильных ответов подряд, чтобы снять красный": "riktige svar på rad for å fjerne rødt", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "Et renset ord blir ikke grønt av seg selv: når du er sikker, merk det med den grønne prikken.", "ошибки в тренировке делают слово красным": "feil i trening gjør ordet rødt", "красный снят": "rødt fjernet", "Без цвета": "Uten farge", "Все слова": "Alle ord", "Только красные": "Bare røde",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "Resten av ordene neste gang: ord som allerede har setninger, kommer sist i køen.",
   "Фраз": "Setninger", "Фраз в станции": "Setninger per stasjon", "Зелёные: слово знаете": "Grønne: du kan ordet",
@@ -3160,6 +3163,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "По кругу": "ループ", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "「知ってる」と答えるまで間違いが繰り返し出ます",
   "Красные: слово не знаете — была ошибка": "赤：知らない単語（間違えた）", "правильных ответов подряд, чтобы снять красный": "連続正解で赤を解除", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "解除された単語は自動で緑になりません。覚えたら緑の丸を押してください。", "ошибки в тренировке делают слово красным": "トレーニングの間違いで単語が赤になります", "красный снят": "赤を解除", "Без цвета": "色なし", "Все слова": "すべての単語", "Только красные": "赤のみ",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "残りの単語は次回に。すでにフレーズがある単語は後回しになります。",
   "Фраз": "フレーズ", "Фраз в станции": "駅ごとのフレーズ", "Зелёные: слово знаете": "緑：覚えた単語",
@@ -3757,7 +3761,7 @@ function openHelp() {
       <h3>Ввод ответа</h3>
       <ul class="plain">
         <li><b>Enter</b> — проверить. Верно — сразу следующее слово.</li>
-        <li>Ошибка — правильный ответ красным в поле, Enter — дальше. Слово вернётся позже в этом же уроке.</li>
+        <li>Ошибка — правильный ответ красным в поле, Enter — дальше. Если включено «По кругу», слово вернётся позже в этом же уроке.</li>
         <li>Опечатка (одна буква лишняя, пропущена, не та или две соседние переставлены) — правильный ответ жёлтым. Для процента засчитывается как верный, но серия повторения обнуляется — карма не отмыта. Слово вернётся позже в этом уроке.</li>
         <li>Засчитывается любой из синонимов: говорить → speak, talk, say, tell.</li>
         <li>Регистр не важен, ё = е, «to go» = «go».</li>
@@ -3797,6 +3801,8 @@ function startLesson(node) {
         <button type="button" class="chip-btn" data-which="all" aria-pressed="${!onlyRed}">Все слова<small>${node.words.length}</small></button>
         <button type="button" class="chip-btn c-r" data-which="r" aria-pressed="${onlyRed}">Только красные<small>${redN}</small></button>
       </div>` : ""}
+      <button type="button" class="toggle mp-loop" role="switch" id="mp-loop" aria-checked="${saved.loop !== false}">
+        <span><b>По кругу</b><small>ошибки повторяются снова и снова, пока не ответите «Знаю»</small></span><i></i></button>
       <div class="mode-pick">${[...MODES, "audio"].map(m => `
         <button class="mode-opt" data-m="${m}" aria-pressed="${(saved.mode || "type") === m}">
           <svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS[m]}</svg>
@@ -3805,6 +3811,10 @@ function startLesson(node) {
     </div>`;
   sheet.onclick = e => { if (e.target === sheet) close(); };
   sheet.querySelector("#mp-close").onclick = close;
+  sheet.querySelector("#mp-loop").onclick = e => {
+    saved.loop = saved.loop === false; store.save(saved);
+    e.currentTarget.setAttribute("aria-checked", String(saved.loop));
+  };
   sheet.querySelectorAll("[data-which]").forEach(b => b.onclick = () => {
     onlyRed = b.dataset.which === "r";
     sheet.querySelectorAll("[data-which]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
@@ -4260,8 +4270,10 @@ function recordWrong(en, typo) {
   store.save(saved);
   refreshHeader();
 }
-/* слово снова замешивается в оставшиеся (не сразу следующим, если есть другие) */
+/* слово снова замешивается в оставшиеся (не сразу следующим, если есть другие).
+   «По кругу» выключено (saved.loop === false) — ошибка второй раз в этом уроке не показывается */
 function requeue(word) {
+  if (saved.loop === false) return;
   const pos = L.queue.length ? 1 + Math.floor(Math.random() * L.queue.length) : 0;
   L.queue.splice(pos, 0, word);
 }
