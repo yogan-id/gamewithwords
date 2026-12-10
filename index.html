@@ -521,6 +521,9 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .st-txt small { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.3; }
 .sheet ul.st-words li.st-row { position: relative; }
 .cdots { display: flex; gap: 2px; flex: none; }
+.st-edit { width: 34px; height: 34px; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.st-edit svg { width: 18px; height: 18px; fill: currentColor; }
+.st-edit:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
 .cdot { width: 26px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .cdot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--k); opacity: .55; transition: transform .12s; }
 .cdot[aria-pressed="true"]::before { background: var(--k); opacity: 1; transform: scale(1.15); }
@@ -1247,19 +1250,26 @@ function wireLabelSelect(sheet, id, onPick) {
   if (onPick) inp.onblur = () => { if (inp.value.trim()) onPick(labelValue(sheet, id)); };
 }
 
-function openStation(i) {
+/* opts.edit — сразу открыть правку слова с этим номером (из «Мои слова»); «назад» тогда закрывает страницу и зовёт opts.onClose */
+function openStation(i, opts = {}) {
   const n0 = buildNodes()[i];
   if (!n0) return;
   const si = n0.si, li = buildNodes().slice(0, i).filter(n => n.si === si && n.type === "level").length;
   const level = () => pack().sections[si].levels[li];
-  let view = "list", delArmed = false; // view: "list" | номер слова | "new"
+  let view = opts.edit ?? "list", delArmed = false; // view: "list" | номер слова | "new"
+  let open = null, listTop = 0; // open — у какого слова показан перевод; listTop — где был список до правки
+  const editOnly = opts.edit != null;
   const sheet = document.createElement("div");
   sheet.className = "sheet st-page"; // отдельная страница на весь экран, карта под ней не видна
   document.body.classList.add("no-scroll");
-  const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); renderMap(); app.querySelector(`.stop[data-i="${i}"]`)?.focus(); };
+  const close = () => {
+    sheet.remove(); document.removeEventListener("keydown", onKey);
+    if (editOnly) return opts.onClose?.(); // под страницей осталась «Мои слова»
+    document.body.classList.remove("no-scroll"); renderMap(); app.querySelector(`.stop[data-i="${i}"]`)?.focus();
+  };
   const onKey = e => {
     if (e.key !== "Escape") return;
-    view === "list" ? close() : (view = "list", draw());
+    view === "list" || editOnly ? close() : (view = "list", draw());
   };
   document.addEventListener("keydown", onKey);
   const dotColor = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)" };
@@ -1286,9 +1296,10 @@ function openStation(i) {
               const bad = c === "r"; // строка кармы — только у красных; полоска слева — у зелёных и красных
               const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
               return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${c ? dotColor[c] : "transparent"}">
-                <button class="st-word" data-wi="${wi}" title="Изменить слово">
-                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${own ? `<small>${own}</small>` : ""}${bad ? wordKarma(st, true) : ""}</span>
+                <button class="st-word" data-wi="${wi}" aria-expanded="${open === wi}" title="Показать перевод">
+                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${open === wi || own ? `<small>${open === wi ? `<span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>` : ""}${own}</small>` : ""}${bad ? wordKarma(st, true) : ""}</span>
                 </button>
+                ${open === wi ? `<button class="st-edit" data-edit="${wi}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>` : ""}
                 ${cdots(wid(t), c)}
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
             }).join("")}
@@ -1306,7 +1317,9 @@ function openStation(i) {
       // ярлык станции — в строке под названием; меняется сразу
       wireLabelSelect(sheet, "st-cat", key => { if (key && key !== lvCat) setStationCat(si, li, key); draw(); });
       sheet.querySelector("#st-cat").setAttribute("aria-label", "Ярлык станции");
-      sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { view = +b.dataset.wi; delArmed = false; draw("#w-t"); });
+      // нажатие на слово — показать/спрятать перевод; карандаш рядом — правка
+      sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { const wi = +b.dataset.wi; open = open === wi ? null : wi; draw(`.st-word[data-wi="${wi}"]`); });
+      sheet.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { listTop = sheet.querySelector(".st-card").scrollTop; view = +b.dataset.edit; delArmed = false; draw("#w-t"); });
       sheet.querySelectorAll("[data-cd]").forEach(b => b.onclick = () => { setWordColor(b.dataset.cd, b.dataset.k); draw(`[data-cd="${CSS.escape(b.dataset.cd)}"][data-k="${b.dataset.k}"]`); });
       const tgt = pack().target || saved.target;
       ttsPrefetch(lv.words.map(w => w[0].split("|")[0]), tgt);
@@ -1340,7 +1353,10 @@ function openStation(i) {
             ${isNew ? "" : `<button type="button" class="btn ghost dict-danger st-del ${delArmed ? "confirm" : ""}" id="st-del">${delArmed ? "Точно?" : "Удалить слово"}</button>`}
           </form>
         </div>`;
-      const back = () => { view = "list"; draw(); };
+      const back = () => {
+        if (editOnly) return close();
+        view = "list"; draw("#st-close"); sheet.querySelector(".st-card").scrollTop = listTop; // список — там же, где был
+      };
       sheet.querySelector("#st-back").onclick = back;
       sheet.querySelector("#st-cancel").onclick = back;
       wireLabelSelect(sheet, "w-cat");
@@ -1599,8 +1615,8 @@ function openColorWords(start) {
   document.addEventListener("keydown", onKey);
   const tgt = pack().target || saved.target, nat = pack().native || saved.native;
   // слова словаря по id (первое появление), чтобы показать перевод и сыграть
-  const words = new Map();
-  pack().sections.forEach(sec => sec.levels.forEach(l => l.words.forEach(w => { const id = wid(w[0]); if (!words.has(id)) words.set(id, w); })));
+  const words = new Map(), where = new Map(); // where — станция слова, чтобы открыть его правку
+  pack().sections.forEach((sec, si) => sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
   const colorOf = id => cat(wstats()[id]) || "n";
   const pick = () => {
     const rank = { r: 0, y: 1, g: 2, n: 3 };
@@ -1631,6 +1647,7 @@ function openColorWords(start) {
             <button class="st-word" data-id="${esc(id)}" aria-expanded="${open === id}" title="Показать перевод">
               <span class="st-txt"><b data-notr>${esc(showVariants(w[0], tgt).join(" · "))}</b>${open === id ? `<small><span data-notr>${esc(joinVariants(showVariants(w[1], nat)))}</span></small>` : ""}${bad && st ? wordKarma(st, true) : ""}</span>
             </button>
+            ${open === id ? `<button class="st-edit" data-edit="${esc(id)}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>` : ""}
             ${cdots(id, c)}
             <button class="st-play" data-say="${esc(id)}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
           return row;
@@ -1643,6 +1660,19 @@ function openColorWords(start) {
     sheet.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; pick(); topScroll = true; draw(`[data-f="${filter}"]`); });
     sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { open = open === b.dataset.id ? null : b.dataset.id; draw(`.st-word[data-id="${CSS.escape(b.dataset.id)}"]`); });
     sheet.querySelectorAll("[data-cd]").forEach(b => b.onclick = () => { setWordColor(b.dataset.cd, b.dataset.k); draw(`[data-cd="${CSS.escape(b.dataset.cd)}"][data-k="${b.dataset.k}"]`); });
+    sheet.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+      const loc = where.get(b.dataset.edit), nodes = buildNodes();
+      // номер станции на карте: li-я станция главы si
+      const i = nodes.findIndex(n => n.type === "level" && n.si === loc.si && nodes.slice(0, nodes.indexOf(n)).filter(x => x.si === loc.si && x.type === "level").length === loc.li);
+      if (i < 0) return;
+      const top = sheet.querySelector(".sheet-card").scrollTop;
+      openStation(i, { edit: loc.wi, onClose: () => {
+        // слово могли переименовать или удалить — собрать список заново, место прокрутки сохранить
+        words.clear(); where.clear();
+        pack().sections.forEach((sec, si) => sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
+        const o = open; pick(); open = words.has(o) ? o : null; draw(); sheet.querySelector(".sheet-card").scrollTop = top; refreshHeader();
+      } });
+    });
     sheet.querySelectorAll(".st-play").forEach(b => {
       if (!canSay()) return b.remove();
       b.onclick = () => {
