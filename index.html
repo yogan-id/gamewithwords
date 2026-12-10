@@ -3990,11 +3990,14 @@ const modeName = m => m === "cards" ? "Карточки" : m === "listen" ? "С�
 /* ----- озвучка -----
    1) Нейросетевые голоса через свой сервер (Cloudflare Worker gww-tts): ключ Google хранится только на сервере,
       там же общий кэш (каждое слово озвучивается один раз для всех) и лимиты. Готовый звук хранится и на устройстве
-      (Cache Storage "gww-tts-2") — дальше звучит мгновенно и без интернета.
+      (Cache Storage "gww-tts-3") — дальше звучит мгновенно и без интернета.
+      В адресе всегда есть имя голоса: сменился голос — звук скачивается заново, а не играет старая запись.
    2) Если сервер недоступен, лимит исчерпан или нет связи — голос устройства (Web Speech API). */
 const SPEECH_LANG = { ru: "ru-RU", en: "en-US", no: "nb-NO", ja: "ja-JP", uk: "uk-UA", fi: "fi-FI", it: "it-IT" };
 const TTS_URL = "https://gww-tts.gamewithwords.workers.dev"; // пусто — только голос устройства
-const TTS_CACHE = "gww-tts-2";
+const TTS_CACHE = "gww-tts-3";
+// старые записи хранились без имени голоса и могли звучать прежним (обычным) голосом — удаляем
+if (typeof caches !== "undefined") caches.keys().then(ks => ks.filter(k => /^gww-tts-[12]$/.test(k)).forEach(k => caches.delete(k))).catch(() => {});
 const ttsCloud = () => !!TTS_URL && saved.ttsCloud !== false && typeof caches !== "undefined" && !!(acct.session && acct.perms && acct.perms.can_tts);
 const canSpeak = () => typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
 const canSay = () => ttsCloud() || canSpeak(); // есть хоть какой-то голос — показывать кнопки звука
@@ -4007,13 +4010,17 @@ let ttsPauseUntil = 0; // сервер сказал «подождите» (ли
 async function cloudAudio(text, code) {
   if (!SPEECH_LANG[code]) throw new Error("lang");
   const cv = (saved.cloudVoices || {})[code];
-  const key = `${TTS_URL}/tts?lang=${code}&text=${encodeURIComponent(text)}${cv ? "&voice=" + encodeURIComponent(cv) : ""}`;
+  // голос «Авто» — какой сейчас по умолчанию на сервере (список голосов запрашивается раз за запуск)
+  let voice = cv;
+  if (!voice) { try { voice = (await cloudVoicesFor(code)).default; } catch {} }
+  const key = `${TTS_URL}/tts?lang=${code}&text=${encodeURIComponent(text)}${voice ? "&voice=" + encodeURIComponent(voice) : ""}`;
   const cache = await caches.open(TTS_CACHE);
   const hit = await cache.match(key);
   if (hit) return hit.blob();
   if (navigator.onLine === false) throw new Error("offline");
   if (Date.now() < ttsPauseUntil) throw new Error("paused");
   const r = await fetch(key, { headers: { "X-Device": ttsDevice(), "Authorization": "Bearer " + acct.session.access_token } });
+  if (r.status === 400 && !cv) delete cloudVoiceCache[code];
   if (r.status === 400 && cv) { delete saved.cloudVoices[code]; store.save(saved); throw new Error("bad voice"); } // голос пропал у Google — обратно «Авто»
   if (r.status === 401 || r.status === 403) { ttsPauseUntil = Date.now() + 300000; loadPerms(); throw new Error("no access"); }
   if (r.status === 429) { ttsPauseUntil = Date.now() + 1000 * (+r.headers.get("Retry-After") || 60); throw new Error("limited"); }
