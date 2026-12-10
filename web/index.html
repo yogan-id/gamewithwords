@@ -3821,7 +3821,7 @@ function startLesson(node) {
   });
   // «только красные» — тренировка этих слов: прохождение станции не засчитывается
   sheet.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { saved.mode = b.dataset.m; store.save(saved); close();
-    beginLesson(onlyRed ? { id: "train", type: "train", title: `${node.title} · Красные`, si: -1, words: reds } : node); });
+    beginLesson(onlyRed ? { id: "train", type: "train", redeem: true, title: `${node.title} · Красные`, si: -1, words: reds } : node); });
   document.body.appendChild(sheet);
   sheet.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
@@ -4251,7 +4251,7 @@ function recordCorrect(en) {
   const w = wstats()[en];
   w.ok = true;
   // в тренировке верный ответ продвигает серию, только если это включено в настройках
-  if (L.node.type !== "train" || saved.trainRedeem) {
+  if (L.node.type !== "train" || saved.trainRedeem || L.node.redeem) { // «Только красные» со станции отмывает всегда
     w.s = (w.s || 0) + 1; // серия правильных ответов подряд
     // после серии правильных ответов красный снимается; в зелёное слово переносят вручную
     if (cat(w) === "r" && w.s >= redeemFor(w)) { w.m = 1; w.ty = 0; w.s = 0; w.ok = false; (L.toYellow ||= new Set()).add(en); }
