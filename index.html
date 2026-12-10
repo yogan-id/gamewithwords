@@ -234,6 +234,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .au-say { font: 700 clamp(24px, 7vw, 34px) var(--display); line-height: 1.2; overflow-wrap: anywhere; }
 .au-tr { color: var(--muted); font-size: 18px; overflow-wrap: anywhere; }
 .au-reveal { background: none; border: 1px dashed var(--rule); border-radius: 10px; padding: 6px 14px; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
+.ai-hard { margin: 4px 0 0; }
 .ai-focus { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .ai-focus b { font: 600 15px var(--body); } .ai-focus small { color: var(--muted); font-size: 12px; }
 .ai-focus .chips { margin-top: 6px; }
@@ -248,6 +249,9 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .au-btn.au-main svg { width: 36px; height: 36px; }
 .au-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; text-align: center; }
 .mode-pick { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.aim-title { display: inline-flex; align-items: center; gap: 8px; color: var(--train); } .aim-title svg { width: 22px; height: 22px; fill: currentColor; }
+.aim-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.mode-opt.aim-opt:disabled { opacity: .5; cursor: default; }
 .mp-which { margin-top: 14px; }
 .toggle.mp-loop { margin-top: 12px; }
 .mode-opt { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; cursor: pointer;
@@ -957,7 +961,7 @@ function buildNodes() {
   const nodes = [];
   pack().sections.forEach((sec, si) => {
     sec.levels.forEach(l => nodes.push({ ...l, si, type: "level" }));
-    if (saved.exams) nodes.push({ id: `s${si + 1}-exam`, title: "Экзамен", si, type: "exam", words: sec.levels.flatMap(l => l.words) });
+    if (saved.exams && !sec.hard) nodes.push({ id: `s${si + 1}-exam`, title: "Экзамен", si, type: "exam", words: sec.levels.flatMap(l => l.words) });
   });
   return nodes;
 }
@@ -985,7 +989,7 @@ const examPassed = si => {
 function mapState(nodes = buildNodes()) {
   const ws = wstats();
   const done = nodes.map(n => n.type === "exam" ? examDone(n.si) : stationDone(n));
-  const locked = nodes.map((n, i) => !saved.unlockAll && i > 0 && !done[i - 1] && !(n.type === "level" && levelStarted(n, ws)));
+  const locked = nodes.map((n, i) => !saved.unlockAll && i > 0 && !done[i - 1] && !(n.type === "level" && levelStarted(n, ws)) && !pack().sections[n.si]?.hard);
   const current = nodes.findIndex((n, i) => !locked[i] && !done[i]);
   return { nodes, done, locked, current };
 }
@@ -1048,10 +1052,7 @@ function renderMap() {
           <span class="dot"></span>
           <span class="stop-text"><span class="stop-name">+ Станция</span></span>
         </button>
-        <button class="stop add-stop ai-stop" data-ai-si="${si}">
-          <span class="dot"></span>
-          <span class="stop-text"><span class="stop-name">${svg("spark")}Станция с AI</span></span>
-        </button>`;
+`;
     let added = false;
     secNodes.forEach(({ n, i }) => {
       const locked = lockedAt[i];
@@ -1081,7 +1082,7 @@ function renderMap() {
     if (editMode && !added) html += addStop;
     html += `</div></div></section>`;
   });
-  if (editMode) html += `<div class="add-row"><button class="add-btn add-chapter" id="add-chapter">+ Глава</button><button class="add-btn ai-btn" id="ai-chapter">${svg("spark")}<span>Глава с AI</span></button></div>`;
+  if (editMode) html += `<div class="add-row"><button class="add-btn add-chapter" id="add-chapter">+ Глава</button><button class="add-btn ai-btn" id="ai-chapter">${svg("spark")}<span>AI</span></button></div>`;
   app.innerHTML = html;
 
   // гармошка: открыт только один раздел, клик по заголовку раскрывает/сворачивает
@@ -1107,9 +1108,8 @@ function renderMap() {
   if (!editMode) return;
   app.querySelectorAll(".stop-open").forEach(b => b.onclick = () => openStation(+b.dataset.i));
   app.querySelectorAll(".add-stop:not(.ai-stop)").forEach(b => b.onclick = () => addStation(+b.dataset.si));
-  app.querySelectorAll(".ai-stop").forEach(b => b.onclick = () => openAiChapter({ si: +b.dataset.aiSi }));
   document.getElementById("add-chapter").onclick = addChapter;
-  document.getElementById("ai-chapter").onclick = openAiChapter;
+  document.getElementById("ai-chapter").onclick = openMapAi;
   app.querySelectorAll("[data-ren]").forEach(b => b.onclick = e => { e.stopPropagation(); armDel = null; renaming = b.dataset.ren; renderMap(); });
   app.querySelectorAll("[data-del]").forEach(b => b.onclick = e => {
     e.stopPropagation();
@@ -1199,9 +1199,21 @@ function renameStation(si, li, value) {
 function setStationCat(si, li, key) {
   editDB(db => { const l = db.sections[si].levels[li]; l.cat = key; l.words.forEach(w => { if (w[2] === key) w.length = 2; }); });
 }
+/* новые главы встают перед «Трудными фразами», чтобы та оставалась последней */
+const chapterSlot = db => { const h = db.sections.findIndex(x => x.hard); return h < 0 ? db.sections.length : h; };
+const HARD_TITLE = "Трудные фразы";
+/* красные слова станции, для которых в «Трудных фразах» ещё нет фразы */
+function hardTodo(si, li) {
+  const d = pack(), lv = d.sections[si]?.levels[li];
+  if (!lv || d.sections[si].hard) return [];
+  const hs = d.sections.find(x => x.hard), hl = hs && hs.levels.find(l => l.src === lv.id);
+  const done = new Set(hl ? hl.phraseOf || [] : []), ws = wstats(), seen = new Set();
+  return lv.words.filter(([e]) => { const id = wid(e); if (seen.has(id) || done.has(id) || cat(ws[id]) !== "r") return false; seen.add(id); return true; });
+}
 function addChapter() {
-  editDB(db => { db.sections.push({ title: "Новая глава", levels: [newStation("nouns")] }); });
-  renaming = `ch:${pack().sections.length - 1}`;
+  let at = 0;
+  editDB(db => { at = chapterSlot(db); db.sections.splice(at, 0, { title: "Новая глава", levels: [newStation("nouns")] }); });
+  renaming = `ch:${at}`;
   renderMap();
 }
 function deleteChapter(si) {
@@ -1312,7 +1324,7 @@ function openStation(i, opts = {}) {
       sheet.querySelector("#st-close").onclick = close;
       sheet.querySelector("#st-go").onclick = () => { close(); startLesson(buildNodes()[i]); };
       sheet.querySelector("#st-add").onclick = () => { view = "new"; delArmed = false; draw("#w-t"); };
-      sheet.querySelector("#st-ai").onclick = () => { close(); openAiChapter({ si, li, back: i }); };
+      sheet.querySelector("#st-ai").onclick = () => { close(); openStationAi(i); };
       // ярлык станции — в строке под названием; меняется сразу
       wireLabelSelect(sheet, "st-cat", key => { if (key && key !== lvCat) setStationCat(si, li, key); draw(); });
       sheet.querySelector("#st-cat").setAttribute("aria-label", "Ярлык станции");
@@ -2285,9 +2297,57 @@ function aiErrorText(e) {
   return "Не удалось загрузить AI. Проверьте интернет.";
 }
 
+/* одна кнопка AI: меню действий, которые имеют смысл там, где вы сейчас.
+   items: [{ title, desc, disabled, run }] */
+function openAiMenu(items, sub) {
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  sheet.innerHTML = `
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="aim-title">
+      <div class="sheet-head"><h2 id="aim-title" class="aim-title">${svg("spark")}<span>AI</span></h2>
+        <button class="icon-btn" id="aim-close" aria-label="Закрыть">${svg("close")}</button></div>
+      ${sub ? `<p class="aim-sub">${esc(sub)}</p>` : ""}
+      <div class="mode-pick">${items.map((it, k) => `
+        <button class="mode-opt aim-opt" data-k="${k}" ${it.disabled ? "disabled" : ""}>
+          <span><b>${esc(it.title)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ""}</span>
+        </button>`).join("")}</div>
+    </div>`;
+  sheet.onclick = e => { if (e.target === sheet) close(); };
+  sheet.querySelector("#aim-close").onclick = close;
+  sheet.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { close(); items[+b.dataset.k].run(); });
+  document.body.appendChild(sheet);
+  sheet.querySelector(".aim-opt:not([disabled])")?.focus({ preventScroll: true });
+}
+/* AI на карте: новая глава или новая станция (затем — в какую главу) */
+function openMapAi() {
+  const secs = pack().sections.map((sec, si) => ({ sec, si })).filter(x => !x.sec.hard);
+  openAiMenu([
+    { title: "Новая глава", desc: "AI придумает главу со станциями на вашу тему", run: () => openAiChapter() },
+    { title: "Новая станция", desc: "в одну из глав — выберите дальше", run: () => openAiMenu(
+      secs.map(({ sec, si }) => ({ title: uiTitle(sec.title), desc: `Глава ${si + 1}`, run: () => openAiChapter({ si }) })), "В какую главу?") }
+  ]);
+}
+/* AI на странице станции */
+function openStationAi(i) {
+  const n = buildNodes()[i], si = n.si, li = levelIndex0(i), hard = !!pack().sections[si].hard;
+  const todo = hard ? [] : hardTodo(si, li);
+  const items = [
+    { title: "Добавить слова", desc: "в эту станцию, по её теме", run: () => openAiChapter({ si, li, back: i }) },
+    { title: "Новая станция", desc: `в эту главу`, run: () => openAiChapter({ si }) }
+  ];
+  if (!hard) items.push({ title: `Фразы из красных слов · ${todo.length}`,
+    desc: todo.length ? `по одной фразе на слово — в главу «${HARD_TITLE}»` : "на этой станции нет красных слов без фраз",
+    disabled: !todo.length, run: () => openAiChapter({ si, li, hard: true, back: i }) });
+  openAiMenu(items, n.title);
+}
+
 /* страница «Глава с AI»: тема → генерация → просмотр → «Добавить главу» */
 function openAiChapter(opts = {}) {
-  const si = opts.si, isW = opts.li != null, isSt = si != null && !isW; // «Станция с AI» — новая станция в главу si; «Слова с AI» — слова в станцию li
+  const isH = !!opts.hard; // фразы из красных слов станции li → глава «Трудные фразы»
+  const si = opts.si, isW = opts.li != null && !isH, isSt = si != null && !isW && !isH; // «Станция с AI» — новая станция в главу si; «Слова с AI» — слова в станцию li
   const lvNow = () => pack().sections[si].levels[opts.li];
   const sheet = document.createElement("div");
   sheet.className = "sheet st-page";
@@ -2300,7 +2360,9 @@ function openAiChapter(opts = {}) {
     const stN = isSt ? 1 : Math.max(1, Math.ceil(take / FOCUS_PER_ST));
     return { all, take, st: stN, per: Math.ceil(take / stN) };
   };
-  const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); renderMap(); if (isW) openStation(opts.back); };
+  const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); renderMap(); if (isW || isH) openStation(opts.back); };
+  const hardLv = () => pack().sections[si].levels[opts.li];
+  const todoAll = isH ? hardTodo(si, opts.li) : [], todo = todoAll.slice(0, FOCUS_MAX_ST);
   const onKey = e => { if (e.key === "Escape" && !st.busy) close(); };
   document.addEventListener("keydown", onKey);
   const ideas = ["Глаголы движения", "В аэропорту", "Еда и кафе", "Работа и офис", "Эмоции и чувства"];
@@ -2316,8 +2378,8 @@ function openAiChapter(opts = {}) {
       <div class="sheet-card st-card ai-card" role="dialog" aria-modal="true" aria-labelledby="ai-title">
         <div class="st-top">
           <button class="icon-btn st-back" id="ai-close" aria-label="Назад">${svg("chev")}</button>
-          <div class="st-head"><h2 id="ai-title">${isW ? "Слова с AI" : isSt ? "Станция с AI" : "Глава с AI"}</h2>
-            <p class="st-sub"><span>${isW ? esc(lvNow().title) : isSt ? esc(pack().sections[si].title) : esc(pairLabel(pack()) || "")}</span></p></div>
+          <div class="st-head"><h2 id="ai-title">${isH ? "Фразы из красных слов" : isW ? "Слова с AI" : isSt ? "Станция с AI" : "Глава с AI"}</h2>
+            <p class="st-sub"><span>${isW || isH ? esc(lvNow().title) : isSt ? esc(pack().sections[si].title) : esc(pairLabel(pack()) || "")}</span></p></div>
         </div>
         ${!hasKey ? `
           <div class="st-empty ai-nokey">
@@ -2325,31 +2387,32 @@ function openAiChapter(opts = {}) {
             <span>Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».</span>
             <button class="btn" id="ai-settings">Открыть настройки</button>
           </div>`
+        : !r && isH ? `
+          <form class="st-form" id="ai-form" novalidate>
+            <p class="ai-focus-plan"><span>AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.</span> <span>Фразы попадут в главу «${HARD_TITLE}», станция «${esc(hardLv().title)}».</span>${todoAll.length > todo.length ? ` <span>За раз — ${todo.length} из ${todoAll.length}, остальные в следующий раз.</span>` : ""}</p>
+            <ul class="ai-words ai-hard">${todo.map(([w, t]) => `<li><b data-notr>${esc(w.split("|")[0])}</b><span data-notr>${esc(t.split("|")[0])}</span></li>`).join("")}</ul>
+            ${st.err ? `<p class="st-err" role="alert">${esc(st.err)}</p>` : ""}
+            <div class="st-foot"><button type="submit" class="btn ai-go" ${st.busy || !todo.length ? "disabled" : ""}>${st.busy ? `<span class="ai-spin" aria-hidden="true"></span>Генерирую… обычно до минуты` : `${svg("spark")}<span>Составить ${todo.length} ${ruPlural(todo.length, "фразу", "фразы", "фраз")}</span>`}</button></div>
+          </form>`
         : !r ? `
           <form class="st-form" id="ai-form" novalidate>
             <label class="ed-field">${isW ? "Какие слова добавить?" : isSt ? "О чём станция?" : "О чём глава?"}<textarea class="ed-in ai-topic" id="ai-topic" rows="3" placeholder="${isW ? "Можно оставить пустым — AI добавит слова по теме станции" : isSt ? "Можно оставить пустым — AI подберёт тему под главу" : "Например: глаголы движения"}">${esc(st.topic)}</textarea></label>
             ${isSt || isW || st.focus.length ? "" : `<div class="ai-ideas">${ideas.map(t => `<button type="button" class="chip-btn" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
-            ${isW ? "" : `<div class="ai-focus"><b>Фразы из моих слов</b><small>AI составит фразы, в которых встречаются эти слова</small>
-              <div class="chips">${[["r", "Красные"]].map(([k, v]) => `<button type="button" class="chip-btn c-${k}" data-focus="${k}" aria-pressed="${st.focus.includes(k)}" ${focusCount(k) ? "" : "disabled"}>${v}<small>${focusCount(k)}</small></button>`).join("")}</div></div>`}
-            ${st.focus.length ? (() => { const p = focusPlan(), ph = n => ruPlural(n, "фраза", "фразы", "фраз");
-              return `<p class="ai-focus-plan">${p.take < p.all
-                ? `<span>Будет ${p.take} ${ph(p.take)} — по одной на ${p.take} из ${p.all} слов.</span> <span>Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.</span>`
-                : `<span>Будет ${p.take} ${ph(p.take)} — по одной на каждое слово.</span>`}${p.st > 1 ? ` <span>Станций: ${p.st}.</span>` : ""}</p>`; })()
-              : `<div class="toggles">${isSt || isW ? "" : stepper("nSt", 1, 6, 1, "Станций")}${stepper("nW", 5, 20, 5, isSt || isW ? "Слов" : "Слов в станции")}</div>`}
+            <div class="toggles">${isSt || isW ? "" : stepper("nSt", 1, 6, 1, "Станций")}${stepper("nW", 5, 20, 5, isSt || isW ? "Слов" : "Слов в станции")}</div>
             ${st.err ? `<p class="st-err" role="alert">${esc(st.err)}</p>` : ""}
             <div class="st-foot"><button type="submit" class="btn ai-go" ${st.busy ? "disabled" : ""}>${st.busy ? `<span class="ai-spin" aria-hidden="true"></span>Генерирую… обычно до минуты` : `${svg("spark")}<span>Сгенерировать</span>`}</button></div>
           </form>`
         : `
-          ${isSt || isW ? "" : `<label class="ed-field ai-ch">Название главы<input class="ed-in" id="ai-ch" value="${esc(r.chapter)}"></label>`}
+          ${isSt || isW || isH ? "" : `<label class="ed-field ai-ch">Название главы<input class="ed-in" id="ai-ch" value="${esc(r.chapter)}"></label>`}
           ${r.stations.map((s, i) => `
             <section class="ai-st">
-              <div class="ai-st-head"><b>${isW ? "Новые слова" : esc(s.title)}</b><small>${isW ? "" : esc(catName(s.cat)) + " · "}${s.words.length} слов</small>
-                ${isSt ? "" : `<button class="minus" data-drop="${i}" aria-label="Убрать станцию" title="Убрать станцию">${svg("trash")}</button>`}</div>
-              <ul class="ai-words">${s.words.map(([w, t], wi) => `<li><b data-notr>${esc(w.split("|").join(" · "))}</b><span data-notr>${esc(joinVariants(t.split("|")))}</span>${isW ? `<button class="minus" data-dropw="${wi}" aria-label="Убрать слово" title="Убрать слово">${svg("trash")}</button>` : ""}</li>`).join("")}</ul>
+              <div class="ai-st-head"><b>${isW ? "Новые слова" : isH ? "Новые фразы" : esc(s.title)}</b><small>${isW || isH ? "" : esc(catName(s.cat)) + " · "}${s.words.length} ${isH ? "фраз" : "слов"}</small>
+                ${isSt || isH ? "" : `<button class="minus" data-drop="${i}" aria-label="Убрать станцию" title="Убрать станцию">${svg("trash")}</button>`}</div>
+              <ul class="ai-words">${s.words.map(([w, t], wi) => `<li><b data-notr>${esc(w.split("|").join(" · "))}</b><span data-notr>${esc(joinVariants(t.split("|")))}</span>${isW || isH ? `<button class="minus" data-dropw="${wi}" aria-label="Убрать слово" title="Убрать слово">${svg("trash")}</button>` : ""}</li>`).join("")}</ul>
             </section>`).join("")}
           <div class="st-foot ai-foot">
             <button class="btn ghost" id="ai-again">Другой вариант</button>
-            <button class="btn" id="ai-add" ${r.stations.length && r.stations[0].words.length ? "" : "disabled"}>${isW ? "Добавить слова" : isSt ? "Добавить станцию" : "Добавить главу"}</button>
+            <button class="btn" id="ai-add" ${r.stations.length && r.stations[0].words.length ? "" : "disabled"}>${isH ? "Добавить фразы" : isW ? "Добавить слова" : isSt ? "Добавить станцию" : "Добавить главу"}</button>
           </div>`}
       </div>`;
     sheet.querySelector("#ai-close").onclick = () => { if (!st.busy) close(); };
@@ -2357,9 +2420,8 @@ function openAiChapter(opts = {}) {
     const form = sheet.querySelector("#ai-form");
     if (form) {
       const ta = form.querySelector("#ai-topic");
-      ta.oninput = () => { st.topic = ta.value; };
+      if (ta) ta.oninput = () => { st.topic = ta.value; };
       form.querySelectorAll("[data-idea]").forEach(b => b.onclick = () => { st.topic = b.textContent.trim(); ta.value = st.topic; ta.focus(); });
-      form.querySelectorAll("[data-focus]").forEach(b => b.onclick = () => { const k = b.dataset.focus; st.focus = st.focus.includes(k) ? st.focus.filter(x => x !== k) : [...st.focus, k]; draw(); });
       form.querySelectorAll(".stepper[data-ai]").forEach(sp => sp.querySelectorAll("button").forEach(b => b.onclick = () => {
         const k = sp.dataset.ai, v = st[k] + +sp.dataset.step * +b.dataset.d;
         st[k] = Math.min(+sp.dataset.max, Math.max(+sp.dataset.min, v));
@@ -2368,20 +2430,22 @@ function openAiChapter(opts = {}) {
       form.onsubmit = async e => {
         e.preventDefault();
         if (st.busy) return;
-        if (!isSt && !isW && !st.topic.trim() && !st.focus.length) { st.err = "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов»."; return draw(); }
+        if (!isSt && !isW && !isH && !st.topic.trim()) { st.err = "Напишите, о чём должна быть глава."; return draw(); }
         st.busy = true; st.err = ""; draw();
         const ctx = isW ? { chapter: pack().sections[si].title, station: lvNow().title, have: lvNow().words.map(([w]) => wid(w)) }
           : isSt ? { chapter: pack().sections[si].title, stations: pack().sections[si].levels.map(l => l.title) } : null;
         try {
-          const fp = st.focus.length ? focusPlan() : null;
-          st.result = await aiGenerateChapter(st.topic.trim() || (fp ? "everyday phrases with the learner's difficult words" : ""), fp ? fp.st : st.nSt, fp ? fp.per : st.nW, ctx, fp ? focusWords(st.focus).slice(0, fp.take) : null);
-          if (isSt || isW) st.result.stations = st.result.stations.slice(0, 1);
+          st.result = isH
+            ? await aiGenerateChapter(`everyday phrases with the learner's difficult words from the station "${hardLv().title}"`, 1, todo.length, null,
+                todo.map(([w, t]) => `${w.split("|")[0]} — ${t.split("|")[0]}`))
+            : await aiGenerateChapter(st.topic.trim(), st.nSt, st.nW, ctx);
+          if (isSt || isW || isH) st.result.stations = st.result.stations.slice(0, 1);
           if (isW) { const have = new Set(lvNow().words.map(([w]) => norm(wid(w)))); st.result.stations[0].words = st.result.stations[0].words.filter(([w]) => !have.has(norm(wid(w)))); }
         }
         catch (err) { st.err = aiErrorText(err); }
         st.busy = false; draw();
       };
-      if (!st.busy) ta.focus();
+      if (!st.busy) ta?.focus();
     }
     sheet.querySelectorAll("[data-drop]").forEach(b => b.onclick = () => { st.result.stations.splice(+b.dataset.drop, 1); draw(); });
     sheet.querySelectorAll("[data-dropw]").forEach(b => b.onclick = () => { st.result.stations[0].words.splice(+b.dataset.dropw, 1); draw(); });
@@ -2392,14 +2456,27 @@ function openAiChapter(opts = {}) {
         editDB(db => { db.sections[si].levels[opts.li].words.push(...st.result.stations[0].words); });
         return close(); // вернётся на страницу станции
       }
+      if (isH) {
+        // глава «Трудные фразы» (создаётся при первом разе) → станция с названием исходной; помечаем, для каких слов фразы уже есть
+        const src = hardLv();
+        editDB(db => {
+          let hs = db.sections.find(x => x.hard);
+          if (!hs) { hs = { title: HARD_TITLE, hard: true, levels: [] }; db.sections.push(hs); }
+          let hl = hs.levels.find(l => l.src === src.id);
+          if (!hl) { hl = { id: newLevelId("phr"), title: src.title, cat: "phr", src: src.id, phraseOf: [], words: [] }; hs.levels.push(hl); }
+          hl.words.push(...st.result.stations[0].words.map(w => [w[0], w[1]]));
+          hl.phraseOf = [...new Set([...(hl.phraseOf || []), ...todo.map(([e]) => wid(e))])];
+        });
+        return close();
+      }
       if (isSt) {
         editDB(db => { db.sections[si].levels.push(...st.result.stations.map(toLevel)); });
         close();
         return app.querySelector(`.sec[data-si="${si}"]`)?.scrollIntoView({ block: "start" });
       }
       const title = sheet.querySelector("#ai-ch").value.trim() || st.result.chapter;
-      editDB(db => { db.sections.push({ title, levels: st.result.stations.map(s => ({ id: newLevelId(s.cat), title: s.title, cat: s.cat, words: s.words })) }); });
-      const newSi = pack().sections.length - 1;
+      let newSi = 0;
+      editDB(db => { newSi = chapterSlot(db); db.sections.splice(newSi, 0, { title, levels: st.result.stations.map(s => ({ id: newLevelId(s.cat), title: s.title, cat: s.cat, words: s.words })) }); });
       close();
       app.querySelector(`.sec[data-si="${newSi}"]`)?.scrollIntoView({ block: "start" });
     });
@@ -2655,6 +2732,7 @@ function uiLang() {
 }
 
 const EN = {
+  "AI придумает главу со станциями на вашу тему": "AI will make a chapter with stations on your topic", "в одну из глав — выберите дальше": "in one of the chapters — choose next", "В какую главу?": "Which chapter?", "в эту станцию, по её теме": "to this station, on its topic", "в эту главу": "to this chapter", "на этой станции нет красных слов без фраз": "no red words without phrases at this station", "Фразы из красных слов": "Phrases from red words", "Трудные фразы": "Hard phrases", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "AI will write one phrase for each red word of this station that doesn't have one yet.", "Новые фразы": "New phrases", "Добавить фразы": "Add phrases",
   "По кругу": "Loop", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "mistakes come back again and again until you answer “Know”",
   "Красные: слово не знаете — была ошибка": "Red: you don't know the word — there was a mistake", "правильных ответов подряд, чтобы снять красный": "correct answers in a row to clear red", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "A cleared word doesn't turn green by itself: when you're sure you know it, mark it with the green dot.", "красный снят": "red cleared", "Без цвета": "No colour", "Все слова": "All words", "Только красные": "Red only",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "The other words next time: words that already have phrases go to the end of the queue.",
@@ -2955,6 +3033,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "AI придумает главу со станциями на вашу тему": "AI lager et kapittel med stasjoner om ditt tema", "в одну из глав — выберите дальше": "i et av kapitlene — velg etterpå", "В какую главу?": "Hvilket kapittel?", "в эту станцию, по её теме": "til denne stasjonen, om temaet", "в эту главу": "til dette kapitlet", "на этой станции нет красных слов без фраз": "ingen røde ord uten setninger på denne stasjonen", "Фразы из красных слов": "Setninger fra røde ord", "Трудные фразы": "Vanskelige setninger", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "AI lager én setning for hvert rødt ord på denne stasjonen som ikke har en ennå.", "Новые фразы": "Nye setninger", "Добавить фразы": "Legg til setninger",
   "По кругу": "I loop", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "feil kommer igjen og igjen til du svarer «Kan»",
   "Красные: слово не знаете — была ошибка": "Røde: du kan ikke ordet — det var en feil", "правильных ответов подряд, чтобы снять красный": "riktige svar på rad for å fjerne rødt", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "Et renset ord blir ikke grønt av seg selv: når du er sikker, merk det med den grønne prikken.", "ошибки в тренировке делают слово красным": "feil i trening gjør ordet rødt", "красный снят": "rødt fjernet", "Без цвета": "Uten farge", "Все слова": "Alle ord", "Только красные": "Bare røde",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "Resten av ordene neste gang: ord som allerede har setninger, kommer sist i køen.",
@@ -3195,6 +3274,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "AI придумает главу со станциями на вашу тему": "AIがテーマに沿った駅付きの章を作ります", "в одну из глав — выберите дальше": "章を次に選びます", "В какую главу?": "どの章に？", "в эту станцию, по её теме": "この駅にテーマに沿って", "в эту главу": "この章に", "на этой станции нет красных слов без фраз": "この駅にはフレーズのない赤い単語がありません", "Фразы из красных слов": "赤い単語のフレーズ", "Трудные фразы": "難しいフレーズ", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "この駅の赤い単語のうち、まだフレーズがないものに1つずつフレーズを作ります。", "Новые фразы": "新しいフレーズ", "Добавить фразы": "フレーズを追加",
   "По кругу": "ループ", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "「知ってる」と答えるまで間違いが繰り返し出ます",
   "Красные: слово не знаете — была ошибка": "赤：知らない単語（間違えた）", "правильных ответов подряд, чтобы снять красный": "連続正解で赤を解除", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "解除された単語は自動で緑になりません。覚えたら緑の丸を押してください。", "ошибки в тренировке делают слово красным": "トレーニングの間違いで単語が赤になります", "красный снят": "赤を解除", "Без цвета": "色なし", "Все слова": "すべての単語", "Только красные": "赤のみ",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "残りの単語は次回に。すでにフレーズがある単語は後回しになります。",
