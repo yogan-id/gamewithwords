@@ -1577,6 +1577,7 @@ function setWordColor(id, k) {
   const w = (wstats()[id] ||= {});
   if (cat(w) === k) Object.assign(w, { ok: false, m: 0, ty: 0, s: 0, g: false }); // снять цвет
   else STATUS_SET[k].set(w);
+  w.t = Date.now();
   store.save(saved); refreshHeader();
 }
 const STATUS_SET = {
@@ -2433,7 +2434,10 @@ function localRecords() {
   const s = {}; SYNC_SETTINGS.forEach(k => { if (saved[k] !== undefined) s[k] = saved[k]; });
   return { d, p, w, s };
 }
-const mergeStat = (a, b) => ({ ...a, ...b, m: Math.max(a.m || 0, b.m || 0), ty: Math.max(a.ty || 0, b.ty || 0), ok: !!(a.ok || b.ok) });
+/* слово меняли и здесь, и на другом устройстве: побеждает более позднее изменение (t), иначе — старое правило «ошибки складываются».
+   Без этого отмытое или отмеченное зелёным слово снова становилось красным после синхронизации */
+const mergeStat = (a, b) => (a.t || b.t) ? ((b.t || 0) >= (a.t || 0) ? b : a)
+  : ({ ...a, ...b, m: Math.max(a.m || 0, b.m || 0), ty: Math.max(a.ty || 0, b.ty || 0), ok: !!(a.ok || b.ok) });
 
 let syncTimer = null, syncing = false, syncAgain = false, applying = false;
 function syncSoon() { if (!acct.session || applying) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 3000); }
@@ -4249,7 +4253,7 @@ function renderLesson() {
 function recordCorrect(en) {
   L.correct++;
   const w = wstats()[en];
-  w.ok = true;
+  w.ok = true; w.t = Date.now();
   // в тренировке верный ответ продвигает серию, только если это включено в настройках
   if (L.node.type !== "train" || saved.trainRedeem || L.node.redeem) { // «Только красные» со станции отмывает всегда
     w.s = (w.s || 0) + 1; // серия правильных ответов подряд
@@ -4266,7 +4270,7 @@ function recordWrong(en, typo) {
   const record = L.node.type !== "train" || saved.trainErrors;
   if (typo) { L.typoCount[en] = (L.typoCount[en] || 0) + 1; if (record) w.ty = (w.ty || 0) + 1; } // опечатка цвет не меняет
   else { L.missCount[en] = (L.missCount[en] || 0) + 1; if (record) w.m = Math.max((w.m || 0) + 1, 2); } // ошибка — сразу красное
-  if (record) { w.s = 0; w.g = false; } // ошибка или опечатка обнуляет серию
+  if (record) { w.s = 0; w.g = false; w.t = Date.now(); } // ошибка или опечатка обнуляет серию
   store.save(saved);
   refreshHeader();
 }
