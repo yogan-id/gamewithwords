@@ -1299,8 +1299,7 @@ function openStation(i, opts = {}) {
                 <button class="st-word" data-wi="${wi}" aria-expanded="${open === wi}" title="Показать перевод">
                   <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${open === wi || own ? `<small>${open === wi ? `<span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>` : ""}${own}</small>` : ""}${bad ? wordKarma(st, true) : ""}</span>
                 </button>
-                ${open === wi ? `<button class="st-edit" data-edit="${wi}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>` : ""}
-                ${cdots(wid(t), c)}
+                ${open === wi ? `<button class="st-edit" data-edit="${wi}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>${cdots(wid(t), c)}` : ""}
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
             }).join("")}
           </ul>` : `<div class="st-empty"><b>Здесь пока нет слов</b><span>Добавьте первое кнопкой «+ Слово» внизу.</span></div>`}
@@ -1647,8 +1646,7 @@ function openColorWords(start) {
             <button class="st-word" data-id="${esc(id)}" aria-expanded="${open === id}" title="Показать перевод">
               <span class="st-txt"><b data-notr>${esc(showVariants(w[0], tgt).join(" · "))}</b>${open === id ? `<small><span data-notr>${esc(joinVariants(showVariants(w[1], nat)))}</span></small>` : ""}${bad && st ? wordKarma(st, true) : ""}</span>
             </button>
-            ${open === id ? `<button class="st-edit" data-edit="${esc(id)}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>` : ""}
-            ${cdots(id, c)}
+            ${open === id ? `<button class="st-edit" data-edit="${esc(id)}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>${cdots(id, c)}` : ""}
             <button class="st-play" data-say="${esc(id)}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
           return row;
         }).join("")}</ul>` : `<div class="st-empty"><b>Здесь пока нет слов</b></div>`}
