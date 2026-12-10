@@ -309,6 +309,11 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .add-btn { display: block; width: 100%; padding: 13px; border: 1px dashed var(--rule); background: none; color: var(--l2); font: 600 14px var(--body); cursor: pointer; }
 .add-btn:hover { border-color: var(--l2); }
 .add-chapter { margin: 0; }
+.practice-sep { display: flex; align-items: center; gap: 10px; margin: 28px 0 6px; color: var(--train); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.practice-sep::before, .practice-sep::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--train) 40%, var(--rule)); }
+.practice .sec { border-radius: 14px; background: color-mix(in srgb, var(--train) 6%, transparent); border-bottom: 0; }
+.line-badge.hard-badge { background: var(--train); }
+.line-badge.hard-badge svg { width: 18px; height: 18px; fill: currentColor; }
 .add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 24px; }
 .add-btn.ai-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--train); border-color: color-mix(in srgb, var(--train) 45%, var(--rule)); }
 .add-btn.ai-btn svg { width: 16px; height: 16px; fill: currentColor; }
@@ -905,7 +910,7 @@ function isTypo(a, b) {
   return s.slice(i) === l.slice(i + 1); // пропуск или лишняя буква
 }
 /* сколько разных слов в словаре (серый счётчик) */
-const dictTotal = d => { const ids = new Set(); (d?.sections || []).forEach(sec => sec.levels.forEach(l => l.words.forEach(w => ids.add(wid(w[0]))))); return ids.size; };
+const dictTotal = d => { const ids = new Set(); (d?.sections || []).filter(sec => !sec.hard).forEach(sec => sec.levels.forEach(l => l.words.forEach(w => ids.add(wid(w[0]))))); return ids.size; };
 function countersFor(k) {
   const all = Object.values((saved.wordStats || {})[k] || {});
   return counterRow(all.filter(w => cat(w) === "g").length, all.filter(w => cat(w) === "y").length,
@@ -1020,27 +1025,31 @@ function renderMap() {
   const okBtn = `<button class="pen-btn ren-ok" data-ren-ok aria-label="Сохранить" title="Сохранить">${svg("check")}</button>`;
   const nameField = (key, value, label) => `<input class="ren-in" data-ren-in="${key}" value="${esc(value)}" aria-label="${label}" placeholder="${label}" autocomplete="off" enterkeyhint="done">`;
 
+  let practice = ""; // «Трудные фразы» — отдельный блок под основными главами (и под кнопками правки)
   pack().sections.forEach((sec, si) => {
+    const cut = html.length;
     const secNodes = nodes.map((n, i) => ({ n, i })).filter(x => x.n.si === si);
     const secLocked = secNodes.every(x => lockedAt[x.i]);
     const secDone = examPassed(si);
     const lastSi = secCount - 1;
     const isCurrent = firstOpen === -1 ? si === lastSi : secNodes.some(x => x.i === firstOpen);
-    const color = sectionColor(secDone, !editMode && (secLocked || !isCurrent));
+    const color = sec.hard ? "var(--train)" : sectionColor(secDone, !editMode && (secLocked || !isCurrent));
     const open = editMode || (openSection === null ? isCurrent : openSection === si);
     const status = secDone ? "пройдена" : isCurrent ? "текущая" : secLocked ? "закрыта" : "";
     const chKey = `ch:${si}`;
+    const badge = sec.hard ? `<span class="line-badge hard-badge">${svg("spark")}</span>` : `<span class="line-badge">${si + 1}</span>`;
+    const label = sec.hard ? "Практика" : `Глава ${si + 1}`;
     const head = editMode
       ? `<div class="line-head edit-head">
-           <span class="line-badge">${si + 1}</span>
+           ${badge}
            ${renaming === chKey
-             ? `<span class="line-title"><small>Глава ${si + 1}</small>${nameField(chKey, uiTitle(sec.title), "Название главы")}</span>${okBtn}`
-             : `<span class="line-title"><small>Глава ${si + 1}</small><b>${sec.title}</b></span>${pen(chKey, "Переименовать главу")}`}
+             ? `<span class="line-title"><small>${label}</small>${nameField(chKey, uiTitle(sec.title), "Название главы")}</span>${okBtn}`
+             : `<span class="line-title"><small>${label}</small><b>${sec.title}</b></span>${pen(chKey, "Переименовать главу")}`}
            ${secCount > 1 ? minus(chKey, "Удалить главу") : ""}
          </div>`
       : `<button class="line-head ${secLocked ? "locked" : ""} ${secDone ? "finished" : ""}" aria-expanded="${open}">
-           <span class="line-badge">${si + 1}</span>
-           <span class="line-title"><small>Глава ${si + 1}${status ? ` · ${status}` : ""}</small><b>${sec.title}</b></span>
+           ${badge}
+           <span class="line-title"><small>${sec.hard ? "Фразы с трудными словами" : `Глава ${si + 1}${status ? ` · ${status}` : ""}`}</small><b>${sec.title}</b></span>
            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
          </button>`;
     html += `
@@ -1079,10 +1088,12 @@ function renderMap() {
           <span class="dot"></span>${text}${chip}
         </button>`;
     });
-    if (editMode && !added) html += addStop;
+    if (editMode && !added && !sec.hard) html += addStop;
     html += `</div></div></section>`;
+    if (sec.hard) { practice += html.slice(cut); html = html.slice(0, cut); }
   });
   if (editMode) html += `<div class="add-row"><button class="add-btn add-chapter" id="add-chapter">+ Глава</button><button class="add-btn ai-btn" id="ai-chapter">${svg("spark")}<span>AI</span></button></div>`;
+  if (practice) html += `<div class="practice"><p class="practice-sep"><span>Практика</span></p>${practice}</div>`;
   app.innerHTML = html;
 
   // гармошка: открыт только один раздел, клик по заголовку раскрывает/сворачивает
@@ -1289,7 +1300,7 @@ function openStation(i, opts = {}) {
 
   const draw = focusSel => {
     const keep = sheet.querySelector(".st-card")?.scrollTop || 0; // карточка пересоздаётся — место прокрутки возвращаем
-    const lv = level(), ws = wstats(), lvCat = lv.cat || levelCat(lv.id);
+    const lv = level(), ws = wstats(), lvCat = lv.cat || levelCat(lv.id), isHard = !!pack().sections[si].hard;
     const { locked } = mapState();
     if (view === "list") {
       const n = lv.words.length;
@@ -1304,27 +1315,27 @@ function openStation(i, opts = {}) {
           </div>
           ${n ? `<ul class="st-words">
             ${lv.words.map((w, wi) => {
-              const [t, nat] = w, st = ws[wid(t)], c = cat(st);
+              const [t, nat] = w, st = isHard ? null : ws[wid(t)], c = cat(st);
               const bad = c === "r"; // строка кармы — только у красных; полоска слева — у зелёных и красных
               const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
               return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${c ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" aria-expanded="${open === wi}" title="Показать перевод">
                   <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${open === wi || own ? `<small>${open === wi ? `<span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>` : ""}${own}</small>` : ""}${bad ? wordKarma(st, true) : ""}</span>
                 </button>
-                ${open === wi ? `<button class="st-edit" data-edit="${wi}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>${cdots(wid(t), c)}` : ""}
+                ${open === wi ? `<button class="st-edit" data-edit="${wi}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>${isHard ? "" : cdots(wid(t), c)}` : ""}
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
             }).join("")}
           </ul>` : `<div class="st-empty"><b>Здесь пока нет слов</b><span>Добавьте первое кнопкой «+ Слово» внизу.</span></div>`}
           <div class="st-foot">
             <button class="btn ghost st-addw" id="st-add">${svg("plus")}<span>Слово</span></button>
-            <button class="btn ghost st-addw st-ai" id="st-ai" aria-label="Добавить слова с AI" title="Добавить слова с AI">${svg("spark")}<span>AI</span></button>
+            ${isHard ? "" : `<button class="btn ghost st-addw st-ai" id="st-ai" aria-label="AI" title="AI">${svg("spark")}<span>AI</span></button>`}
             <button class="btn st-go" id="st-go" ${locked[i] || !n ? "disabled" : ""}>${!n ? "Нет слов" : locked[i] ? "Станция закрыта" : `Начать · ${n}`}</button>
           </div>
         </div>`;
       sheet.querySelector("#st-close").onclick = close;
       sheet.querySelector("#st-go").onclick = () => { close(); startLesson(buildNodes()[i]); };
       sheet.querySelector("#st-add").onclick = () => { view = "new"; delArmed = false; draw("#w-t"); };
-      sheet.querySelector("#st-ai").onclick = () => { close(); openStationAi(i); };
+      sheet.querySelector("#st-ai")?.addEventListener("click", () => { close(); openStationAi(i); });
       // ярлык станции — в строке под названием; меняется сразу
       wireLabelSelect(sheet, "st-cat", key => { if (key && key !== lvCat) setStationCat(si, li, key); draw(); });
       sheet.querySelector("#st-cat").setAttribute("aria-label", "Ярлык станции");
@@ -1513,7 +1524,7 @@ function trainPool(t) {
   const { nodes, locked } = mapState();
   const ws = wstats(), seen = new Set();
   return nodes
-    .filter((n, i) => n.type === "level" && !locked[i])
+    .filter((n, i) => n.type === "level" && !locked[i] && !pack().sections[n.si]?.hard)
     .flatMap(n => n.words.filter(w => t.cat === "all" || wordCat(w, n) === t.cat))
     .filter(([e]) => {
       const id = wid(e);
@@ -1627,7 +1638,7 @@ function openColorWords(start) {
   const tgt = pack().target || saved.target, nat = pack().native || saved.native;
   // слова словаря по id (первое появление), чтобы показать перевод и сыграть
   const words = new Map(), where = new Map(); // where — станция слова, чтобы открыть его правку
-  pack().sections.forEach((sec, si) => sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
+  pack().sections.forEach((sec, si) => sec.hard || sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
   const colorOf = id => cat(wstats()[id]) || "n";
   const pick = () => {
     const rank = { r: 0, y: 1, g: 2, n: 3 };
@@ -1679,7 +1690,7 @@ function openColorWords(start) {
       openStation(i, { edit: loc.wi, onClose: () => {
         // слово могли переименовать или удалить — собрать список заново, место прокрутки сохранить
         words.clear(); where.clear();
-        pack().sections.forEach((sec, si) => sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
+        pack().sections.forEach((sec, si) => sec.hard || sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
         const o = open; pick(); open = words.has(o) ? o : null; draw(); sheet.querySelector(".sheet-card").scrollTop = top; refreshHeader();
       } });
     });
@@ -1905,7 +1916,7 @@ function wireDbSection(sheet, close) {
    хранятся в браузере (saved.customDB) и подменяют встроенные с тем же ключом. */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const BOOK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5a.5.5 0 0 0 0 1H20v3H6.5A2.5 2.5 0 0 1 4 19.5zM6 4.5v11.55c.16-.03.33-.05.5-.05H18V4H6.5a.5.5 0 0 0-.5.5z"/></svg>';
-const dictWords = d => d.sections.reduce((a, s) => a + s.levels.reduce((b, l) => b + l.words.length, 0), 0);
+const dictWords = d => d.sections.filter(x => !x.hard).reduce((a, s) => a + s.levels.reduce((b, l) => b + l.words.length, 0), 0);
 const dictKind = k => !BUILTIN_DB[k] ? "ваш" : saved.customDB[k] ? "изменён" : DB[k].template ? "стартовый" : "встроенный";
 
 /* флаги стран для языков (картинкой: эмодзи-флаги на Windows не показываются) */
@@ -1931,13 +1942,14 @@ function renderDicts() {
   screen = "dicts";
   app.style.setProperty("--c", "var(--l2)");
   const prog0 = k => { const d = DB[k], ws = (saved.wordStats || {})[k] || {};
-    return [d.sections.reduce((a, s) => a + s.levels.filter(l => stationDone(l, saved.progress[k] || {})).length, 0), d.sections.reduce((a, s) => a + s.levels.length, 0)]; };
+    const main = d.sections.filter(x => !x.hard);
+    return [main.reduce((a, s) => a + s.levels.filter(l => stationDone(l, saved.progress[k] || {})).length, 0), main.reduce((a, s) => a + s.levels.length, 0)]; };
   const card = k => {
     const d = DB[k], [passed, levels] = prog0(k);
     return `<div class="dict-card ${k === saved.lang ? "active" : ""}">
       <button class="dict-open" data-open="${esc(k)}">
         <span class="dict-name">${flag(d.target)}<span>${esc(d.name)}</span></span>
-        <span class="dict-meta">${dictWords(d)} слов · глав ${d.sections.length} · пройдено станций ${passed}/${levels}</span>
+        <span class="dict-meta">${dictWords(d)} слов · глав ${d.sections.filter(x => !x.hard).length} · пройдено станций ${passed}/${levels}</span>
         <span class="dict-counters">${countersFor(k)}</span>
       </button>
       ${dictPair === k ? `<form class="dict-pair-form" data-key="${esc(k)}">
@@ -2732,6 +2744,8 @@ function uiLang() {
 }
 
 const EN = {
+  "Фразы с трудными словами": "Phrases with hard words",
+  "Практика": "Practice", "Практика · фразы с трудными словами": "Practice · phrases with hard words",
   "AI придумает главу со станциями на вашу тему": "AI will make a chapter with stations on your topic", "в одну из глав — выберите дальше": "in one of the chapters — choose next", "В какую главу?": "Which chapter?", "в эту станцию, по её теме": "to this station, on its topic", "в эту главу": "to this chapter", "на этой станции нет красных слов без фраз": "no red words without phrases at this station", "Фразы из красных слов": "Phrases from red words", "Трудные фразы": "Hard phrases", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "AI will write one phrase for each red word of this station that doesn't have one yet.", "Новые фразы": "New phrases", "Добавить фразы": "Add phrases",
   "По кругу": "Loop", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "mistakes come back again and again until you answer “Know”",
   "Красные: слово не знаете — была ошибка": "Red: you don't know the word — there was a mistake", "правильных ответов подряд, чтобы снять красный": "correct answers in a row to clear red", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "A cleared word doesn't turn green by itself: when you're sure you know it, mark it with the green dot.", "красный снят": "red cleared", "Без цвета": "No colour", "Все слова": "All words", "Только красные": "Red only",
@@ -3033,6 +3047,8 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Фразы с трудными словами": "Setninger med vanskelige ord",
+  "Практика": "Øving", "Практика · фразы с трудными словами": "Øving · setninger med vanskelige ord",
   "AI придумает главу со станциями на вашу тему": "AI lager et kapittel med stasjoner om ditt tema", "в одну из глав — выберите дальше": "i et av kapitlene — velg etterpå", "В какую главу?": "Hvilket kapittel?", "в эту станцию, по её теме": "til denne stasjonen, om temaet", "в эту главу": "til dette kapitlet", "на этой станции нет красных слов без фраз": "ingen røde ord uten setninger på denne stasjonen", "Фразы из красных слов": "Setninger fra røde ord", "Трудные фразы": "Vanskelige setninger", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "AI lager én setning for hvert rødt ord på denne stasjonen som ikke har en ennå.", "Новые фразы": "Nye setninger", "Добавить фразы": "Legg til setninger",
   "По кругу": "I loop", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "feil kommer igjen og igjen til du svarer «Kan»",
   "Красные: слово не знаете — была ошибка": "Røde: du kan ikke ordet — det var en feil", "правильных ответов подряд, чтобы снять красный": "riktige svar på rad for å fjerne rødt", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "Et renset ord blir ikke grønt av seg selv: når du er sikker, merk det med den grønne prikken.", "ошибки в тренировке делают слово красным": "feil i trening gjør ordet rødt", "красный снят": "rødt fjernet", "Без цвета": "Uten farge", "Все слова": "Alle ord", "Только красные": "Bare røde",
@@ -3274,6 +3290,8 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Фразы с трудными словами": "難しい単語のフレーズ",
+  "Практика": "練習", "Практика · фразы с трудными словами": "練習・難しい単語のフレーズ",
   "AI придумает главу со станциями на вашу тему": "AIがテーマに沿った駅付きの章を作ります", "в одну из глав — выберите дальше": "章を次に選びます", "В какую главу?": "どの章に？", "в эту станцию, по её теме": "この駅にテーマに沿って", "в эту главу": "この章に", "на этой станции нет красных слов без фраз": "この駅にはフレーズのない赤い単語がありません", "Фразы из красных слов": "赤い単語のフレーズ", "Трудные фразы": "難しいフレーズ", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "この駅の赤い単語のうち、まだフレーズがないものに1つずつフレーズを作ります。", "Новые фразы": "新しいフレーズ", "Добавить фразы": "フレーズを追加",
   "По кругу": "ループ", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "「知ってる」と答えるまで間違いが繰り返し出ます",
   "Красные: слово не знаете — была ошибка": "赤：知らない単語（間違えた）", "правильных ответов подряд, чтобы снять красный": "連続正解で赤を解除", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "解除された単語は自動で緑になりません。覚えたら緑の丸を押してください。", "ошибки в тренировке делают слово красным": "トレーニングの間違いで単語が赤になります", "красный снят": "赤を解除", "Без цвета": "色なし", "Все слова": "すべての単語", "Только красные": "赤のみ",
@@ -3946,13 +3964,14 @@ function beginLesson(node) {
   if (saved.mode === "audio") return renderAudio(node);
   // в уроки текущей главы подмешиваются жёлтые и красные слова (сначала красные); в тренировку — нет
   let review = [];
-  if (!secDone && !isTrain) {
+  if (!secDone && !isTrain && !pack().sections[node.si]?.hard) {
     const ws = wstats(), inLesson = new Set(node.words.map(([e]) => wid(e))), seen = new Set();
     const bad = pack().sections.flatMap(s => s.levels.flatMap(l => l.words))
       .filter(([e]) => { const id = wid(e); if (inLesson.has(id) || seen.has(id)) return false; seen.add(id); return reviewColors().includes(cat(ws[id])); });
     review = [...shuffle(bad.filter(([e]) => cat(ws[wid(e)]) === "r")), ...shuffle(bad.filter(([e]) => cat(ws[wid(e)]) === "y"))].slice(0, REVIEW_MAX);
   }
-  L = { node, queue: shuffle([...node.words, ...review]), total: node.words.length + review.length,
+  const noStats = !isTrain && !!pack().sections[node.si]?.hard; // «Трудные фразы»: ошибки не пишутся, цвета нет
+  L = { node, noStats, tmp: {}, queue: shuffle([...node.words, ...review]), total: node.words.length + review.length,
         review: new Set(review.map(([e]) => wid(e))), reviewWords: review,
         correct: 0, mistakes: 0, missed: new Set(), missCount: {}, typoCount: {}, state: "ask" };
   renderLesson();
@@ -4300,7 +4319,7 @@ function renderLesson() {
   const askRead = jaReading(askAll, askCode);
   const answers = showVariants(saved.reverse ? ru : enAll, saved.reverse ? natCode : tgtCode0);
   const ws = wstats();
-  if (!ws[en]) { ws[en] = { m: 0, ok: false }; store.save(saved); } // слово попалось на глаза
+  if (!ws[en] && !L.noStats) { ws[en] = { m: 0, ok: false }; store.save(saved); } // слово попалось на глаза
   const pct = Math.round(L.correct / L.total * 100);
   const listen = saved.mode === "listen";
   const cards = saved.mode === "cards" || listen; // «Слушать» — те же карточки, но слово звучит, а не показывается
@@ -4360,7 +4379,7 @@ function renderLesson() {
 /* ----- общий подсчёт ответа (одинаковый для ввода и карточек) ----- */
 function recordCorrect(en) {
   L.correct++;
-  const w = wstats()[en];
+  const w = L.noStats ? (L.tmp[en] ||= {}) : wstats()[en];
   w.ok = true; w.t = Date.now();
   // в тренировке верный ответ продвигает серию, только если это включено в настройках
   if (L.node.type !== "train" || saved.trainRedeem || L.node.redeem) { // «Только красные» со станции отмывает всегда
@@ -4373,7 +4392,7 @@ function recordCorrect(en) {
 function recordWrong(en, typo) {
   // настоящая ошибка снижает процент (слово считается один раз); опечатка процент не снижает
   if (!typo && !L.missed.has(en)) { L.missed.add(en); L.mistakes++; }
-  const w = wstats()[en];
+  const w = L.noStats ? (L.tmp[en] ||= {}) : wstats()[en];
   // в тренировке ошибки пишутся в статистику слова, только если это включено в настройках
   const record = L.node.type !== "train" || saved.trainErrors;
   if (typo) { L.typoCount[en] = (L.typoCount[en] || 0) + 1; if (record) w.ty = (w.ty || 0) + 1; } // опечатка цвет не меняет
