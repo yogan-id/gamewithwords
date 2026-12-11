@@ -396,12 +396,15 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .edit-chev { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform .2s; margin-left: 2px; }
 .sec.open .edit-chev { transform: rotate(180deg); }
 .edit-head.drop-hot { outline: 2px dashed var(--l2); outline-offset: 2px; border-radius: 12px; }
-.ch-actions { display: flex; gap: 8px; margin: 4px 0 14px 52px; flex-wrap: wrap; }
-.ch-act { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border: 1px solid var(--rule); border-radius: 12px; background: none; color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
-.ch-act span { display: flex; flex-direction: column; line-height: 1.15; } .ch-act small { font-weight: 500; color: var(--muted); font-size: 12px; }
-.ch-act svg { width: 18px; height: 18px; fill: var(--c, var(--l2)); flex: none; }
-.ch-act:hover { border-color: var(--c, var(--l2)); }
-.ch-act.ch-ai svg { fill: var(--pink); } .ch-act.ch-ai:hover { border-color: var(--pink); }
+.sec { position: relative; }
+.ch-mini { position: absolute; top: 20px; right: 38px; display: none; gap: 6px; }
+.sec.open .ch-mini { display: flex; }
+.sec.open.mini1 > .line-head .line-title { padding-right: 40px; } .sec.open.mini2 > .line-head .line-title { padding-right: 92px; }
+.mini-btn { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--rule); background: var(--bg); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.mini-btn svg { width: 15px; height: 15px; fill: var(--c, var(--l2)); }
+.mini-btn:hover { border-color: var(--c, var(--l2)); }
+.mini-btn.mini-ai svg { fill: var(--pink); } .mini-btn.mini-ai:hover { border-color: var(--pink); }
+.mini-btn i { position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--pink); color: #fff; font: 700 10px/16px inherit; font-style: normal; }
 .drag-line { position: fixed; z-index: 59; height: 4px; border-radius: 2px; background: var(--l2); pointer-events: none; }
 .dragging { opacity: .3; }
 .stop.edit-stop { align-items: center; padding: 0 4px 0 0; cursor: default; gap: 0; }
@@ -1039,7 +1042,6 @@ let armDel = null;   // что ждёт подтверждения удален�
 let renaming = null; // что сейчас переименовывается: "ch:<si>" или "lv:<индекс узла>"
 
 function renderMap() {
-  mergeHard();
   auStop?.(); // ушли из режима «Аудио» — остановить звук
   if (!visibleDicts().length) return renderDicts(); // словарей нет — к списку, там откроется «Добавить»
   app.style.setProperty("--c", "var(--l2)");
@@ -1086,9 +1088,13 @@ function renderMap() {
            <span class="line-title"><small>${sec.hard ? "Фразы с трудными словами" : `Глава ${si + 1}${status ? ` · ${status}` : ""}`}</small><b>${sec.title}</b></span>
            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
          </button>`;
+    const chN = sec.levels.reduce((a, l) => a + l.words.length, 0), redT = sec.hard ? 0 : hardTodo(si, null).length;
+    const mini = editMode || !chN ? "" : `<div class="ch-mini">${
+      redT ? `<button class="mini-btn mini-ai" data-chai="${si}" aria-label="Фразы из красных слов главы · ${redT}" title="Фразы из красных слов главы · ${redT}">${svg("spark")}<i>${redT}</i></button>` : ""
+    }<button class="mini-btn" data-chplay="${si}" aria-label="${sec.hard ? "Играть все фразы" : "Играть всю главу"} · ${chN}" title="${sec.hard ? "Играть все фразы" : "Играть всю главу"} · ${chN}">${svg("play")}</button></div>`;
     html += `
-      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""} ${sec.hard ? "hard-sec" : ""}" data-si="${si}" style="--c:${color}">
-        ${head}
+      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""} ${sec.hard ? "hard-sec" : ""} ${mini ? (redT ? "mini2" : "mini1") : ""}" data-si="${si}" style="--c:${color}">
+        ${head}${mini}
         <div class="fold" ${open ? "" : "inert"}><div class="line">`;
     const addStop = `
         <button class="stop add-stop" data-si="${si}">
@@ -1123,11 +1129,6 @@ function renderMap() {
           <span class="dot"></span>${text}${chip}
         </button>`;
     });
-    if (!editMode && !sec.hard && sec.levels.some(l => l.words.length)) {
-      const chN = sec.levels.reduce((a, l) => a + l.words.length, 0), redT = hardTodo(si, null).length;
-      html += `<div class="ch-actions"><button class="ch-act" data-chplay="${si}">${svg("play")}<span>Вся глава<small>${chN} слов</small></span></button>${
-        redT ? `<button class="ch-act ch-ai" data-chai="${si}">${svg("spark")}<span>Фразы из красных<small>${redT} без фраз</small></span></button>` : ""}</div>`;
-    }
     if (editMode && !added && !sec.hard) html += addStop.replace('class="stop add-stop"', `class="stop add-stop" data-li="${liC}"`);
     html += `</div></div></section>`;
     if (sec.hard) { practice += html.slice(cut); html = html.slice(0, cut); }
@@ -1156,7 +1157,7 @@ function renderMap() {
   });
   app.querySelectorAll("[data-chplay]").forEach(b => b.onclick = () => {
     const si = +b.dataset.chplay, sec = pack().sections[si];
-    startLesson({ id: "train", type: "train", chapter: true, redeem: true, record: true, si, title: `${uiTitle(sec.title)} · вся глава`, words: sec.levels.flatMap(l => l.words) });
+    startLesson({ id: "train", type: "train", chapter: true, redeem: true, record: true, si, title: `${uiTitle(sec.title)} · ${sec.hard ? "все фразы" : "вся глава"}`, words: sec.levels.flatMap(l => l.words) });
   });
   app.querySelectorAll("[data-chai]").forEach(b => b.onclick = () => openAiChapter({ si: +b.dataset.chai, li: null, hard: true }));
   document.getElementById("edit-hint-close")?.addEventListener("click", () => { saved.editHintSeen = true; store.save(saved); renderMap(); });
@@ -2565,7 +2566,7 @@ function openAiChapter(opts = {}) {
           </div>`
         : !r && isH ? `
           <form class="st-form" id="ai-form" novalidate>
-            <p class="ai-focus-plan"><span>${opts.li == null ? "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет." : "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет."}</span> <span>Фразы попадут в «${HARD_TITLE}» в блоке «Практика».</span>${todoAll.length > todo.length ? ` <span>За раз — ${todo.length} из ${todoAll.length}, остальные в следующий раз.</span>` : ""}</p>
+            <p class="ai-focus-plan"><span>${opts.li == null ? "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет." : "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет."}</span> <span>Фразы попадут в блок «Практика», в станции с названиями исходных станций.</span>${todoAll.length > todo.length ? ` <span>За раз — ${todo.length} из ${todoAll.length}, остальные в следующий раз.</span>` : ""}</p>
             <ul class="ai-words ai-hard">${todo.map(([w, t]) => `<li><b data-notr>${esc(w.split("|")[0])}</b><span data-notr>${esc(t.split("|")[0])}</span></li>`).join("")}</ul>
             ${st.err ? `<p class="st-err" role="alert">${esc(st.err)}</p>` : ""}
             <div class="st-foot"><button type="submit" class="btn ai-go" ${st.busy || !todo.length ? "disabled" : ""}>${st.busy ? `<span class="ai-spin" aria-hidden="true"></span>Генерирую… обычно до минуты` : `${svg("spark")}<span>Составить ${todo.length} ${ruPlural(todo.length, "фразу", "фразы", "фраз")}</span>`}</button></div>
@@ -2637,10 +2638,14 @@ function openAiChapter(opts = {}) {
         editDB(db => {
           let hs = db.sections.find(x => x.hard);
           if (!hs) { hs = { title: HARD_TITLE, hard: true, levels: [] }; db.sections.push(hs); }
-          let hl = hs.levels[0];
-          if (!hl) { hl = { id: newLevelId("phr"), title: HARD_TITLE, cat: "phr", phraseOf: [], words: [] }; hs.levels.push(hl); }
-          hl.words.push(...st.result.stations[0].words.map(w => [w[0], w[1]]));
-          hl.phraseOf = [...new Set([...(hl.phraseOf || []), ...todo.map(([e]) => wid(e))])];
+          // станция фраз для исходной станции (по её ID); фраза i — для слова todo[i]
+          const srcLevels = db.sections[si].levels, phr = st.result.stations[0].words.map(w => [w[0], w[1]]);
+          const lvOf = id => opts.li != null ? srcLevels[opts.li] : srcLevels.find(l => l.words.some(([e]) => wid(e) === id)) || srcLevels[0];
+          const slot = src => { let hl = hs.levels.find(l => l.src === src.id);
+            if (!hl) { hl = { id: newLevelId("phr"), title: src.title, cat: "phr", src: src.id, phraseOf: [], words: [] }; hs.levels.push(hl); } return hl; };
+          const same = phr.length === todo.length;
+          phr.forEach((p, i) => slot(lvOf(same ? wid(todo[i][0]) : wid(todo[0][0]))).words.push(p));
+          todo.forEach(([e]) => { const hl = slot(lvOf(wid(e))); hl.phraseOf = [...new Set([...(hl.phraseOf || []), wid(e)])]; });
         });
         return close();
       }
@@ -2907,6 +2912,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Играть все фразы": "Play all phrases", "Играть всю главу": "Play whole chapter", "Фразы попадут в блок «Практика», в станции с названиями исходных станций.": "Phrases go to the Practice block, into stations named after the source stations.",
   "Вся глава": "Whole chapter", "Фразы из красных": "Phrases from red", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "AI will write one phrase for each red word in this chapter that doesn't have one yet.",
   "Свернуть / развернуть": "Collapse / expand",
   "Переместить станцию": "Move station", "Переместить главу": "Move chapter", "Перетащить станцию": "Drag station", "Перетащить главу": "Drag chapter", "Переместить в главу": "Move to chapter", "эта же глава — в конец": "same chapter — to the end", "уже первая": "already first", "уже последняя": "already last", "В самое начало": "To the very top",
@@ -3035,6 +3041,7 @@ const uiTables = () => (uiLang() === "no" ? { T: NO, L: NO_LOWER, P: NO_PATTERNS
   : { T: EN, L: EN_LOWER, P: EN_PATTERNS, F: EN_PHRASES });
 const tx = s => { const u = uiTables(); return u.T[s] ?? u.L[s] ?? trText(s) ?? s; };
 const EN_PATTERNS = [
+  [/^(.+) · все фразы$/, "$1 · all phrases"], [/^Фразы из красных слов главы · (\d+)$/, "Phrases from the chapter's red words · $1"], [/^Играть (все фразы|всю главу) · (\d+)$/, (m, k, n) => (k === "все фразы" ? "Play all phrases" : "Play whole chapter") + " · " + n],
   [/^(\d+) без фраз$/, "$1 without phrases"], [/^(.+) · вся глава$/, "$1 · whole chapter"], [/^Фразы попадут в «(.+)» в блоке «Практика»\.$/, "Phrases go to “$1” in the Practice block."],
   [/^Глава (\d+) — в конец$/, "Chapter $1 — to the end"], [/^перед «(.+)»$/, "before “$1”"], [/^после «(.+)»$/, "after “$1”"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$1 phrases — one for $2 of $3 words."], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "$1 phrases — one for each word."], [/^Станций: (d+).$/, "Stations: $1."],
@@ -3216,6 +3223,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Играть все фразы": "Spill alle frasene", "Играть всю главу": "Spill hele kapitlet", "Фразы попадут в блок «Практика», в станции с названиями исходных станций.": "Frasene havner i Praksis-blokken, i stasjoner med samme navn som kildestasjonene.",
   "Вся глава": "Hele kapitlet", "Фразы из красных": "Fraser fra røde", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "AI lager én frase for hvert rødt ord i dette kapitlet som ikke har en ennå.",
   "Свернуть / развернуть": "Skjul / vis",
   "Переместить станцию": "Flytt stasjon", "Переместить главу": "Flytt kapittel", "Перетащить станцию": "Dra stasjon", "Перетащить главу": "Dra kapittel", "Переместить в главу": "Flytt til kapittel", "эта же глава — в конец": "samme kapittel — til slutten", "уже первая": "allerede først", "уже последняя": "allerede sist", "В самое начало": "Helt øverst",
@@ -3329,6 +3337,7 @@ const NO = {
 };
 const NO_LOWER = { "глаголы": "verb", "прилагательные": "adjektiv", "существительные": "substantiv", "наречия": "adverb", "местоимения и вопросы": "pronomen og spørsmål", "числа": "tall", "все категории": "alle kategorier" };
 const NO_PATTERNS = [
+  [/^(.+) · все фразы$/, "$1 · alle fraser"], [/^Фразы из красных слов главы · (\d+)$/, "Fraser fra kapitlets røde ord · $1"], [/^Играть (все фразы|всю главу) · (\d+)$/, (m, k, n) => (k === "все фразы" ? "Spill alle frasene" : "Spill hele kapitlet") + " · " + n],
   [/^(\d+) без фраз$/, "$1 uten fraser"], [/^(.+) · вся глава$/, "$1 · hele kapitlet"], [/^Фразы попадут в «(.+)» в блоке «Практика»\.$/, "Frasene havner i «$1» i Praksis-blokken."],
   [/^Глава (\d+) — в конец$/, "Kapittel $1 — til slutten"], [/^перед «(.+)»$/, "før «$1»"], [/^после «(.+)»$/, "etter «$1»"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$1 setninger — én for $2 av $3 ord."], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "$1 setninger — én for hvert ord."], [/^Станций: (d+).$/, "Stasjoner: $1."],
@@ -3465,6 +3474,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Играть все фразы": "全フレーズをプレイ", "Играть всю главу": "章全体をプレイ", "Фразы попадут в блок «Практика», в станции с названиями исходных станций.": "フレーズは「練習」の、元の駅と同じ名前の駅に入ります。",
   "Вся глава": "章全体", "Фразы из красных": "赤からフレーズ", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "この章のフレーズがまだない赤い単語ごとに、AIがフレーズを1つ作ります。",
   "Свернуть / развернуть": "折りたたむ / 開く",
   "Переместить станцию": "駅を移動", "Переместить главу": "章を移動", "Перетащить станцию": "駅をドラッグ", "Перетащить главу": "章をドラッグ", "Переместить в главу": "章へ移動", "эта же глава — в конец": "同じ章の最後へ", "уже первая": "すでに最初", "уже последняя": "すでに最後", "В самое начало": "一番上へ",
@@ -3578,6 +3588,7 @@ const JA = {
 };
 const JA_LOWER = { "глаголы": "動詞", "прилагательные": "形容詞", "существительные": "名詞", "наречия": "副詞", "местоимения и вопросы": "代名詞と疑問詞", "числа": "数字", "все категории": "全カテゴリー" };
 const JA_PATTERNS = [
+  [/^(.+) · все фразы$/, "$1 · 全フレーズ"], [/^Фразы из красных слов главы · (\d+)$/, "章の赤い単語からフレーズ · $1"], [/^Играть (все фразы|всю главу) · (\d+)$/, (m, k, n) => (k === "все фразы" ? "全フレーズをプレイ" : "章全体をプレイ") + " · " + n],
   [/^(\d+) без фраз$/, "フレーズなし $1"], [/^(.+) · вся глава$/, "$1 · 章全体"], [/^Фразы попадут в «(.+)» в блоке «Практика»\.$/, "フレーズは「練習」の「$1」に入ります。"],
   [/^Глава (\d+) — в конец$/, "第$1章の最後へ"], [/^перед «(.+)»$/, "「$1」の前"], [/^после «(.+)»$/, "「$1」の後"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$3語のうち$2語に1つずつ、$1フレーズを作ります。"], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "各単語に1つずつ、$1フレーズを作ります。"], [/^Станций: (d+).$/, "駅の数：$1。"],
@@ -4156,7 +4167,7 @@ function beginLesson(node) {
       .filter(([e]) => { const id = wid(e); if (inLesson.has(id) || seen.has(id)) return false; seen.add(id); return reviewColors().includes(cat(ws[id])); });
     review = [...shuffle(bad.filter(([e]) => cat(ws[wid(e)]) === "r")), ...shuffle(bad.filter(([e]) => cat(ws[wid(e)]) === "y"))].slice(0, REVIEW_MAX);
   }
-  L = { node, ws: isTrain ? wstats() : statsFor(node.si), queue: shuffle([...node.words, ...review]), total: node.words.length + review.length,
+  L = { node, ws: isTrain && !node.chapter ? wstats() : statsFor(node.si), queue: shuffle([...node.words, ...review]), total: node.words.length + review.length,
         review: new Set(review.map(([e]) => wid(e))), reviewWords: review,
         correct: 0, mistakes: 0, missed: new Set(), missCount: {}, typoCount: {}, state: "ask" };
   renderLesson();
