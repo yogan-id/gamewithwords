@@ -383,6 +383,14 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .del-confirm:hover { background: color-mix(in srgb, var(--bad) 20%, transparent); }
 .stop.edit-stop:hover { background: none; }
 .stop.edit-stop.muted { padding: 14px 8px 14px 64px; opacity: .55; }
+.pen-btn[data-move] { margin-right: 0; }
+.edit-stop > .pen-btn[data-ren] + *, .edit-head > .pen-btn[data-ren] + * { margin-left: auto; } /* перенос, корзина и ручка — ровной колонкой справа */
+.drag-h { width: 34px; height: 40px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); cursor: grab; touch-action: none; display: grid; place-items: center; -webkit-user-select: none; user-select: none; }
+.drag-h svg { width: 20px; height: 20px; fill: currentColor; }
+.drag-h:hover { color: var(--fg); }
+.drag-ghost { position: fixed; z-index: 60; pointer-events: none; opacity: .92; overflow: hidden; background: var(--surface); border: 1px solid var(--l2); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.drag-line { position: fixed; z-index: 61; height: 4px; border-radius: 2px; background: var(--l2); pointer-events: none; }
+.dragging { opacity: .3; }
 .stop.edit-stop { align-items: center; padding: 0 4px 0 0; cursor: default; gap: 0; }
 .stop.edit-stop.renaming { padding: 14px 4px 14px 64px; min-height: 72px; gap: 0; }
 .stop.edit-stop.renaming .stop-text { margin-right: 4px; }
@@ -835,6 +843,8 @@ const ICONS = {
   upload: '<path d="M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"/>',
   chev: '<path d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z"/>',
   star: '<path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/>',
+  grip: '<path d="M9 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 16a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>',
+  move: '<path d="M12 2l4 4h-3v5h5V8l4 4-4 4v-3h-5v5h3l-4 4-4-4h3v-5H6v3l-4-4 4-4v3h5V6H8z"/>',
   spark: '<path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.95 2.55L22.5 17.5l-2.55.95L19 21l-.95-2.55L15.5 17.5l2.55-.95z"/>',
   check: '<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
   plus: '<path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/>',
@@ -1027,6 +1037,8 @@ function renderMap() {
     ? `<button class="del-confirm" data-del="${key}">Удалить</button>`
     : `<button class="minus" data-del="${key}" aria-label="${label}" title="${label}">${svg("trash")}</button>`;
   const pen = (key, label) => `<button class="pen-btn" data-ren="${key}" aria-label="${label}" title="${label}">${svg("pen")}</button>`;
+  const moveBtn = (key, label) => `<button class="pen-btn" data-move="${key}" aria-label="${label}" title="${label}">${svg("move")}</button>`;
+  const dragH = (key, label) => `<button class="drag-h" data-drag="${key}" aria-label="${label}" title="${label}">${svg("grip")}</button>`;
   const okBtn = `<button class="pen-btn ren-ok" data-ren-ok aria-label="Сохранить" title="Сохранить">${svg("check")}</button>`;
   const nameField = (key, value, label) => `<input class="ren-in" data-ren-in="${key}" value="${esc(value)}" aria-label="${label}" placeholder="${label}" autocomplete="off" enterkeyhint="done">`;
 
@@ -1049,8 +1061,9 @@ function renderMap() {
            ${badge}
            ${renaming === chKey
              ? `<span class="line-title"><small>${label}</small>${nameField(chKey, uiTitle(sec.title), "Название главы")}</span>${okBtn}`
-             : `<span class="line-title"><small>${label}</small><b>${sec.title}</b></span>${pen(chKey, "Переименовать главу")}`}
+             : `<span class="line-title"><small>${label}</small><b>${sec.title}</b></span>${pen(chKey, "Переименовать главу")}${sec.hard ? "" : moveBtn(chKey, "Переместить главу")}`}
            ${secCount > 1 ? minus(chKey, "Удалить главу") : ""}
+           ${sec.hard ? "" : dragH(chKey, "Перетащить главу")}
          </div>`
       : `<button class="line-head ${secLocked ? "locked" : ""} ${secDone ? "finished" : ""}" aria-expanded="${open}">
            ${badge}
@@ -1058,7 +1071,7 @@ function renderMap() {
            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
          </button>`;
     html += `
-      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""}" data-si="${si}" style="--c:${color}">
+      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""} ${sec.hard ? "hard-sec" : ""}" data-si="${si}" style="--c:${color}">
         ${head}
         <div class="fold" ${open ? "" : "inert"}><div class="line">`;
     const addStop = `
@@ -1067,21 +1080,22 @@ function renderMap() {
           <span class="stop-text"><span class="stop-name">+ Станция</span></span>
         </button>
 `;
-    let added = false;
+    let added = false, liC = 0;
     secNodes.forEach(({ n, i }) => {
+      const li = n.type === "level" ? liC++ : -1;
       const locked = lockedAt[i];
       const current = i === firstOpen;
       const text = `<span class="stop-text"><span class="stop-name">${n.title}</span><span class="stop-meta">${n.words.length} слов</span></span>`;
       if (editMode) {
-        if (n.type === "exam") { html += addStop; added = true; }
+        if (n.type === "exam") { html += addStop.replace('class="stop add-stop"', `class="stop add-stop" data-li="${liC}"`); added = true; }
         const key = `lv:${i}`;
         html += n.type === "exam"
           ? `<div class="stop exam edit-stop muted"><span class="dot"></span>${text}</div>`
           : renaming === key
             ? `<div class="stop edit-stop renaming"><span class="dot"></span><span class="stop-text">${nameField(key, uiTitle(n.title), "Название станции")}<span class="stop-meta">${n.words.length} слов</span></span>${okBtn}${minus(key, "Удалить станцию")}</div>`
-            : `<div class="stop edit-stop">
+            : `<div class="stop edit-stop" data-si="${si}" data-li="${li}" data-hard="${sec.hard ? 1 : 0}">
                 <button class="stop-open" data-i="${i}" aria-label="${n.title}"><span class="dot"></span>${text}</button>
-                ${pen(key, "Переименовать станцию")}${minus(key, "Удалить станцию")}
+                ${pen(key, "Переименовать станцию")}${sec.hard ? "" : moveBtn(key, "Переместить станцию")}${minus(key, "Удалить станцию")}${dragH(key, "Перетащить станцию")}
               </div>`;
         return;
       }
@@ -1093,7 +1107,7 @@ function renderMap() {
           <span class="dot"></span>${text}${chip}
         </button>`;
     });
-    if (editMode && !added && !sec.hard) html += addStop;
+    if (editMode && !added && !sec.hard) html += addStop.replace('class="stop add-stop"', `class="stop add-stop" data-li="${liC}"`);
     html += `</div></div></section>`;
     if (sec.hard) { practice += html.slice(cut); html = html.slice(0, cut); }
   });
@@ -1125,6 +1139,8 @@ function renderMap() {
   app.querySelectorAll(".stop-open").forEach(b => b.onclick = () => openStation(+b.dataset.i));
   app.querySelectorAll(".add-stop:not(.ai-stop)").forEach(b => b.onclick = () => addStation(+b.dataset.si));
   document.getElementById("add-chapter").onclick = addChapter;
+  app.querySelectorAll("[data-move]").forEach(b => b.onclick = e => { e.stopPropagation(); armDel = null; const [k, n] = b.dataset.move.split(":"); openMoveMenu(k, +n); });
+  wireDrag();
   document.getElementById("ai-chapter").onclick = openMapAi;
   app.querySelectorAll("[data-ren]").forEach(b => b.onclick = e => { e.stopPropagation(); armDel = null; renaming = b.dataset.ren; renderMap(); });
   app.querySelectorAll("[data-del]").forEach(b => b.onclick = e => {
@@ -1247,6 +1263,89 @@ function deleteStation(si, li) {
   editDB(db => { if (lastInChapter) db.sections.splice(si, 1); else db.sections[si].levels.splice(li, 1); });
   if (lastInChapter) { delete prog()[key]; store.save(saved); }
   return true;
+}
+
+/* ========= ПЕРЕНОС: станции между главами и порядок глав =========
+   Прогресс не теряется: станция пройдена по своему ID, экзамен — по названию главы.
+   «Практика» (глава hard) всегда последняя: в неё нельзя перенести обычную станцию, из неё — станцию фраз. */
+function moveStation(si, li, toSi, toLi) {
+  const secs = pack().sections;
+  if (!secs[si] || !secs[toSi] || !!secs[si].hard !== !!secs[toSi].hard) return false;
+  if (si === toSi && (toLi === li || toLi === li + 1)) return false; // то же место
+  const emptied = si !== toSi && secs[si].levels.length === 1, key = examKey(secs[si]);
+  editDB(db => {
+    const [lv] = db.sections[si].levels.splice(li, 1);
+    db.sections[toSi].levels.splice(si === toSi && toLi > li ? toLi - 1 : toLi, 0, lv);
+    if (emptied) db.sections.splice(si, 1); // глава без станций исчезает
+  });
+  if (emptied) { delete prog()[key]; store.save(saved); }
+  return true;
+}
+function moveChapter(from, to) { // to — место вставки (номер главы, перед которой встать)
+  const secs = pack().sections;
+  if (!secs[from] || secs[from].hard) return false;
+  const h = secs.findIndex(x => x.hard), max = h < 0 ? secs.length : h;
+  to = Math.max(0, Math.min(to, max));
+  if (to === from || to === from + 1) return false;
+  editDB(db => { const [sec] = db.sections.splice(from, 1); db.sections.splice(to > from ? to - 1 : to, 0, sec); });
+  openSection = null;
+  return true;
+}
+/* кнопка «Переместить»: станция — в какую главу (встанет в конец); глава — выше/ниже */
+function openMoveMenu(kind, num) {
+  const secs = pack().sections;
+  if (kind === "ch") {
+    const si = num, last = (secs.findIndex(x => x.hard) + 1 || secs.length + 1) - 2;
+    return openAiMenu([
+      { title: "Выше", desc: si ? `перед «${uiTitle(secs[si - 1].title)}»` : "уже первая", disabled: !si, run: () => { moveChapter(si, si - 1); renderMap(); } },
+      { title: "Ниже", desc: si < last ? `после «${uiTitle(secs[si + 1].title)}»` : "уже последняя", disabled: si >= last, run: () => { moveChapter(si, si + 2); renderMap(); } },
+      { title: "В самое начало", disabled: !si, run: () => { moveChapter(si, 0); renderMap(); } }
+    ], uiTitle(secs[si].title), "Переместить главу");
+  }
+  const n = buildNodes()[num], si = n.si, li = levelIndex0(num);
+  openAiMenu(secs.map((sec, k) => ({ sec, k })).filter(x => !!x.sec.hard === !!secs[si].hard).map(({ sec, k }) => ({
+    title: uiTitle(sec.title), desc: k === si ? "эта же глава — в конец" : `Глава ${k + 1} — в конец`,
+    disabled: k === si && li === sec.levels.length - 1,
+    run: () => { moveStation(si, li, k, secs[k].levels.length); renderMap(); }
+  })), n.title, "Переместить в главу");
+}
+/* перетаскивание за ручку ⠿ (пальцем и мышью): тянем строку, линия показывает, куда встанет */
+function wireDrag() {
+  app.querySelectorAll("[data-drag]").forEach(h => h.onpointerdown = e => {
+    if (e.button > 0) return;
+    e.preventDefault();
+    const [kind, num] = h.dataset.drag.split(":"), isCh = kind === "ch";
+    const src = isCh ? h.closest(".sec") : h.closest(".edit-stop"), hard = isCh ? false : src.dataset.hard === "1";
+    const r0 = src.getBoundingClientRect(), dy = e.clientY - r0.top;
+    const ghost = src.cloneNode(true); ghost.classList.add("drag-ghost");
+    Object.assign(ghost.style, { left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", height: Math.min(r0.height, 120) + "px" });
+    const line = document.createElement("div"); line.className = "drag-line";
+    document.body.append(ghost, line); src.classList.add("dragging");
+    const cands = () => isCh ? [...app.querySelectorAll(".sec:not(.hard-sec)")]
+      : [...app.querySelectorAll(`.edit-stop[data-li][data-hard="${hard ? 1 : 0}"], .add-stop[data-li]`)].filter(x => (x.dataset.hard === "1") === hard);
+    let target = null, y = e.clientY, raf = 0;
+    const place = () => {
+      ghost.style.top = (y - dy) + "px";
+      const list = cands(), hit = list.find(x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2 > y; });
+      let ref, at;
+      if (hit) { ref = hit.getBoundingClientRect(); at = ref.top; target = isCh ? { to: +hit.dataset.si } : { si: +hit.dataset.si, li: +hit.dataset.li }; }
+      else { const lastEl = list[list.length - 1]; ref = lastEl.getBoundingClientRect(); at = ref.bottom;
+        target = isCh ? { to: +lastEl.dataset.si + 1 } : { si: +lastEl.dataset.si, li: +lastEl.dataset.li + (lastEl.classList.contains("add-stop") ? 0 : 1) }; }
+      Object.assign(line.style, { top: (at - 2) + "px", left: ref.left + "px", width: ref.width + "px" });
+    };
+    // у края экрана — прокрутка
+    const tick = () => { const m = 70, v = y < m ? -12 : y > innerHeight - m ? 12 : 0; if (v) { scrollBy(0, v); place(); } raf = requestAnimationFrame(tick); };
+    const move = ev => { y = ev.clientY; place(); };
+    const end = ev => {
+      cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
+      ghost.remove(); line.remove(); src.classList.remove("dragging");
+      if (ev.type === "pointercancel" || !target) return;
+      const changed = isCh ? moveChapter(+num, target.to) : (() => { const n = buildNodes()[+num]; return moveStation(n.si, levelIndex0(+num), target.si, target.li); })();
+      if (changed) renderMap();
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+    place(); raf = requestAnimationFrame(tick);
+  });
 }
 
 /* ========= СТАНЦИЯ: список слов, «Начать», название, ярлык и правка слова ========= */
@@ -2316,7 +2415,7 @@ function aiErrorText(e) {
 
 /* одна кнопка AI: меню действий, которые имеют смысл там, где вы сейчас.
    items: [{ title, desc, disabled, run }] */
-function openAiMenu(items, sub) {
+function openAiMenu(items, sub, head) {
   const sheet = document.createElement("div");
   sheet.className = "sheet";
   const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); };
@@ -2324,7 +2423,7 @@ function openAiMenu(items, sub) {
   document.addEventListener("keydown", onKey);
   sheet.innerHTML = `
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="aim-title">
-      <div class="sheet-head"><h2 id="aim-title" class="aim-title">${svg("spark")}<span>AI</span></h2>
+      <div class="sheet-head"><h2 id="aim-title" class="${head ? "" : "aim-title"}">${head ? esc(head) : `${svg("spark")}<span>AI</span>`}</h2>
         <button class="icon-btn" id="aim-close" aria-label="Закрыть">${svg("close")}</button></div>
       ${sub ? `<p class="aim-sub">${esc(sub)}</p>` : ""}
       <div class="mode-pick">${items.map((it, k) => `
@@ -2749,6 +2848,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Переместить станцию": "Move station", "Переместить главу": "Move chapter", "Перетащить станцию": "Drag station", "Перетащить главу": "Drag chapter", "Переместить в главу": "Move to chapter", "эта же глава — в конец": "same chapter — to the end", "уже первая": "already first", "уже последняя": "already last", "В самое начало": "To the very top",
   "«Трудные фразы» в общих счётчиках": "“Hard phrases” in the overall counters", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "off — “know / don't know” on phrases is just for self-checking: not in the counters at the top, “My words” or training",
   "Фразы с трудными словами": "Phrases with hard words",
   "Практика": "Practice", "Практика · фразы с трудными словами": "Practice · phrases with hard words",
@@ -2874,6 +2974,7 @@ const uiTables = () => (uiLang() === "no" ? { T: NO, L: NO_LOWER, P: NO_PATTERNS
   : { T: EN, L: EN_LOWER, P: EN_PATTERNS, F: EN_PHRASES });
 const tx = s => { const u = uiTables(); return u.T[s] ?? u.L[s] ?? trText(s) ?? s; };
 const EN_PATTERNS = [
+  [/^Глава (\d+) — в конец$/, "Chapter $1 — to the end"], [/^перед «(.+)»$/, "before “$1”"], [/^после «(.+)»$/, "after “$1”"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$1 phrases — one for $2 of $3 words."], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "$1 phrases — one for each word."], [/^Станций: (d+).$/, "Stations: $1."],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "Loading audio $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "The server asks to wait $1 s…"],
   [/^Синхронизировано (\d+) мин назад$/, "Synced $1 min ago"],
@@ -3053,6 +3154,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Переместить станцию": "Flytt stasjon", "Переместить главу": "Flytt kapittel", "Перетащить станцию": "Dra stasjon", "Перетащить главу": "Dra kapittel", "Переместить в главу": "Flytt til kapittel", "эта же глава — в конец": "samme kapittel — til slutten", "уже первая": "allerede først", "уже последняя": "allerede sist", "В самое начало": "Helt øverst",
   "«Трудные фразы» в общих счётчиках": "«Vanskelige setninger» i de felles tellerne", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "av — «kan / kan ikke» på setninger er bare for egenkontroll: ikke i tellerne øverst, «Mine ord» eller trening",
   "Фразы с трудными словами": "Setninger med vanskelige ord",
   "Практика": "Øving", "Практика · фразы с трудными словами": "Øving · setninger med vanskelige ord",
@@ -3163,6 +3265,7 @@ const NO = {
 };
 const NO_LOWER = { "глаголы": "verb", "прилагательные": "adjektiv", "существительные": "substantiv", "наречия": "adverb", "местоимения и вопросы": "pronomen og spørsmål", "числа": "tall", "все категории": "alle kategorier" };
 const NO_PATTERNS = [
+  [/^Глава (\d+) — в конец$/, "Kapittel $1 — til slutten"], [/^перед «(.+)»$/, "før «$1»"], [/^после «(.+)»$/, "etter «$1»"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$1 setninger — én for $2 av $3 ord."], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "$1 setninger — én for hvert ord."], [/^Станций: (d+).$/, "Stasjoner: $1."],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "Laster lyd $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "Serveren ber deg vente $1 s …"],
   [/^Синхронизировано (\d+) мин назад$/, "Synkronisert for $1 min siden"],
@@ -3297,6 +3400,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Переместить станцию": "駅を移動", "Переместить главу": "章を移動", "Перетащить станцию": "駅をドラッグ", "Перетащить главу": "章をドラッグ", "Переместить в главу": "章へ移動", "эта же глава — в конец": "同じ章の最後へ", "уже первая": "すでに最初", "уже последняя": "すでに最後", "В самое начало": "一番上へ",
   "«Трудные фразы» в общих счётчиках": "「難しいフレーズ」を全体の数に含める", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "オフ：フレーズの「知ってる/知らない」は自己チェック用で、上の数・「自分の単語」・トレーニングには入りません",
   "Фразы с трудными словами": "難しい単語のフレーズ",
   "Практика": "練習", "Практика · фразы с трудными словами": "練習・難しい単語のフレーズ",
@@ -3407,6 +3511,7 @@ const JA = {
 };
 const JA_LOWER = { "глаголы": "動詞", "прилагательные": "形容詞", "существительные": "名詞", "наречия": "副詞", "местоимения и вопросы": "代名詞と疑問詞", "числа": "数字", "все категории": "全カテゴリー" };
 const JA_PATTERNS = [
+  [/^Глава (\d+) — в конец$/, "第$1章の最後へ"], [/^перед «(.+)»$/, "「$1」の前"], [/^после «(.+)»$/, "「$1」の後"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$3語のうち$2語に1つずつ、$1フレーズを作ります。"], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "各単語に1つずつ、$1フレーズを作ります。"], [/^Станций: (d+).$/, "駅の数：$1。"],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "音声を読み込み中 $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "サーバーの指示で $1 秒待機中…"],
   [/^Синхронизировано (\d+) мин назад$/, "$1分前に同期しました"],
