@@ -364,7 +364,8 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .edit-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 .edit-head { cursor: default; }
 .edit-head:hover { background: none; }
-.edit-head .line-title { flex: 0 1 auto; }
+.edit-head .line-title { flex: 0 1 auto; min-width: 0; }
+.edit-head .line-title b { font-size: 17px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pen-btn { width: 32px; height: 32px; flex: none; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; margin-right: auto; }
 .pen-btn svg { width: 15px; height: 15px; fill: var(--muted); opacity: .8; transition: fill .15s; }
 .pen-btn:hover { background: var(--surface); } .pen-btn:hover svg { fill: var(--l2); opacity: 1; }
@@ -385,12 +386,16 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .stop.edit-stop.muted { padding: 14px 8px 14px 64px; opacity: .55; }
 .pen-btn[data-move] { margin-right: 0; }
 .edit-stop > .pen-btn[data-ren] + *, .edit-head > .pen-btn[data-ren] + * { margin-left: auto; } /* перенос, корзина и ручка — ровной колонкой справа */
-.drag-h { width: 34px; height: 40px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); cursor: grab; touch-action: none; display: grid; place-items: center; -webkit-user-select: none; user-select: none; }
+.drag-h { width: 30px; height: 40px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); cursor: grab; touch-action: none; display: grid; place-items: center; -webkit-user-select: none; user-select: none; }
 .drag-h svg { width: 20px; height: 20px; fill: currentColor; }
 .drag-h:hover { color: var(--fg); }
 .sec.drag-ghost { position: fixed; z-index: 60; pointer-events: none; margin: 0; padding: 0 4px; box-sizing: border-box; background: var(--surface); border: 2px solid var(--l2); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
 .sec.drag-ghost::before, .sec.drag-ghost::after { display: none; }
 .sec.drag-ghost .fold, .sec.drag-ghost .line { display: block; height: auto; margin: 0; padding: 0; overflow: visible; }
+.edit-head { cursor: pointer; }
+.edit-chev { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform .2s; margin-left: 2px; }
+.sec.open .edit-chev { transform: rotate(180deg); }
+.edit-head.drop-hot { outline: 2px dashed var(--l2); outline-offset: 2px; border-radius: 12px; }
 .drag-line { position: fixed; z-index: 59; height: 4px; border-radius: 2px; background: var(--l2); pointer-events: none; }
 .dragging { opacity: .3; }
 .stop.edit-stop { align-items: center; padding: 0 4px 0 0; cursor: default; gap: 0; }
@@ -871,7 +876,7 @@ let saved = Object.assign({
   redeemRed: 5,       // то же для красного
   exams: true,        // экзамены в конце глав
   admin: false,       // режим админа: редактор словарей
-  pickOnStart: true,  // показывать выбор словаря при запуске (если словарей больше одного)
+  pickOnStart: false, // показывать выбор словаря при запуске (если словарей больше одного)
   mode: "type",       // режим ответа: "type" — вписывать, "cards" — карточки «Знаю / Не знаю»
   reviewYellow: true, // подмешивать жёлтые слова в уроки сюжета
   reviewRed: true     // подмешивать красные слова в уроки сюжета
@@ -1053,13 +1058,14 @@ function renderMap() {
     const lastSi = secCount - 1;
     const isCurrent = firstOpen === -1 ? si === lastSi : secNodes.some(x => x.i === firstOpen);
     const color = sec.hard ? "var(--train)" : sectionColor(secDone, !editMode && (secLocked || !isCurrent));
-    const open = editMode || (openSection === null ? isCurrent : openSection === si);
+    const renHere = editMode && renaming && renaming.startsWith("lv:") && buildNodes()[+renaming.slice(3)]?.si === si;
+    const open = renHere || (openSection === null ? isCurrent : openSection === si);
     const status = secDone ? "пройдена" : isCurrent ? "текущая" : secLocked ? "закрыта" : "";
     const chKey = `ch:${si}`;
     const badge = sec.hard ? `<span class="line-badge hard-badge">${svg("spark")}</span>` : `<span class="line-badge">${si + 1}</span>`;
     const label = sec.hard ? "Практика" : `Глава ${si + 1}`;
     const head = editMode
-      ? `<div class="line-head edit-head">
+      ? `<div class="line-head edit-head" data-si="${si}" data-hard="${sec.hard ? 1 : 0}" title="Свернуть / развернуть">
            ${badge}
            ${renaming === chKey
              ? `<span class="line-title"><small>${label}</small>${nameField(chKey, uiTitle(sec.title), "Название главы")}</span>${okBtn}`
@@ -1138,6 +1144,11 @@ function renderMap() {
   document.getElementById("edit-hint-close")?.addEventListener("click", () => { saved.editHintSeen = true; store.save(saved); renderMap(); });
 
   if (!editMode) return;
+  app.querySelectorAll(".edit-head").forEach(h => h.onclick = e => {
+    if (e.target.closest("button, input")) return;
+    const si = +h.dataset.si, sec = h.closest(".sec");
+    openSection = sec.classList.contains("open") ? -1 : si; armDel = null; renderMap();
+  });
   app.querySelectorAll(".stop-open").forEach(b => b.onclick = () => openStation(+b.dataset.i));
   app.querySelectorAll(".add-stop:not(.ai-stop)").forEach(b => b.onclick = () => addStation(+b.dataset.si));
   document.getElementById("add-chapter").onclick = addChapter;
@@ -1222,6 +1233,7 @@ function renameChapter(si, value) {
   });
 }
 function addStation(si) {
+  openSection = si;
   const lv = pack().sections[si].levels, last = lv[lv.length - 1];
   editDB(db => { db.sections[si].levels.push(newStation(last ? (last.cat || levelCat(last.id)) : "nouns")); });
   renaming = `lv:${levelIndex(si, pack().sections[si].levels.length - 1)}`;
@@ -1247,7 +1259,7 @@ function hardTodo(si, li) {
 function addChapter() {
   let at = 0;
   editDB(db => { at = chapterSlot(db); db.sections.splice(at, 0, { title: "Новая глава", levels: [newStation("nouns")] }); });
-  renaming = `ch:${at}`;
+  renaming = `ch:${at}`; openSection = at;
   renderMap();
 }
 function deleteChapter(si) {
@@ -1331,11 +1343,21 @@ function wireDrag() {
     const line = document.createElement("div"); line.className = "drag-line";
     app.append(ghost); document.body.append(line); src.classList.add("dragging");
     const cands = () => isCh ? [...app.querySelectorAll(".sec:not(.hard-sec)")]
-      : [...app.querySelectorAll(`.edit-stop[data-li][data-hard="${hard ? 1 : 0}"], .add-stop[data-li]`)].filter(x => (x.dataset.hard === "1") === hard);
+      : [...app.querySelectorAll(`.sec.open .edit-stop[data-li][data-hard="${hard ? 1 : 0}"], .sec.open .add-stop[data-li]`)].filter(x => (x.closest(".sec").classList.contains("hard-sec")) === hard);
+    const closedHeads = () => isCh ? [] : [...app.querySelectorAll(`.sec:not(.open) > .edit-head[data-hard="${hard ? 1 : 0}"]`)];
+    let hot = null;
     let target = null, y = e.clientY, raf = 0;
     const place = () => {
       ghost.style.top = (y - gy) + "px";
-      const list = cands(), hit = list.find(x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2 > y; });
+      // над свёрнутой главой — станция встанет в её конец
+      const ch = closedHeads().find(x => { const r = x.getBoundingClientRect(); return y >= r.top && y <= r.bottom; });
+      if (hot && hot !== ch) hot.classList.remove("drop-hot");
+      hot = ch || null;
+      if (ch) { ch.classList.add("drop-hot"); line.style.display = "none"; const k = +ch.dataset.si; target = { si: k, li: pack().sections[k].levels.length }; return; }
+      line.style.display = "";
+      const list = cands();
+      if (!list.length) { target = null; return; }
+      const hit = list.find(x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2 > y; });
       let ref, at;
       if (hit) { ref = hit.getBoundingClientRect(); at = ref.top; target = isCh ? { to: +hit.dataset.si } : { si: +hit.dataset.si, li: +hit.dataset.li }; }
       else { const lastEl = list[list.length - 1]; ref = lastEl.getBoundingClientRect(); at = ref.bottom;
@@ -1347,7 +1369,7 @@ function wireDrag() {
     const move = ev => { y = ev.clientY; place(); };
     const end = ev => {
       cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
-      ghost.remove(); line.remove(); src.classList.remove("dragging");
+      ghost.remove(); line.remove(); src.classList.remove("dragging"); hot?.classList.remove("drop-hot");
       if (ev.type === "pointercancel" || !target) return;
       const changed = isCh ? moveChapter(+num, target.to) : (() => { const n = buildNodes()[+num]; return moveStation(n.si, levelIndex0(+num), target.si, target.li); })();
       if (changed) renderMap();
@@ -2235,7 +2257,7 @@ function renderOnboarding(native) {
     saved.myDicts = [...new Set([...myDicts(), k])];
     saved.native = native; saved.target = target; saved.lang = k;
     store.save(saved); openSection = null; onbNative = null;
-    renderDicts(); // словарь появляется в списке на главной
+    setDocLang(); renderMap(); // новый словарь сразу открывается
   });
 }
 /* в списке — выбранные словари (saved.myDicts) и все ваши собственные словари */
@@ -2376,7 +2398,7 @@ async function aiGenerateChapter(topic, nStations, nWords, ctx = null, focus = n
     fallbacks: "default",
     output_config: { effort: "low", format: { type: "json_schema", schema: aiSchema(cats.map(([k]) => k)) } },
     system: `You build chapters for a vocabulary trainer app. The learner's native language is ${lang(native)}; they are learning ${lang(target)}.
-Write chapter and station titles in the native language. "word" is in the target language, "translation" in the native language.
+Write chapter and station titles in ${lang(uiLang())} — the language of the app interface, even if it differs from the native language. "word" is in the target language, "translation" in the native language.
 Use dictionary forms (infinitive without "to" for English verbs), everyday frequent vocabulary, and accurate, natural translations.
 Phrases and sentences get exactly one version and one translation: no synonyms, no alternatives. Start them with a capital letter.
 Group words into stations by meaning. Pick each station's label from these keys: ${cats.map(([k, v]) => `${k} = ${v}`).join(", ")}.
@@ -2857,6 +2879,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Свернуть / развернуть": "Collapse / expand",
   "Переместить станцию": "Move station", "Переместить главу": "Move chapter", "Перетащить станцию": "Drag station", "Перетащить главу": "Drag chapter", "Переместить в главу": "Move to chapter", "эта же глава — в конец": "same chapter — to the end", "уже первая": "already first", "уже последняя": "already last", "В самое начало": "To the very top",
   "«Трудные фразы» в общих счётчиках": "“Hard phrases” in the overall counters", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "off — “know / don't know” on phrases is just for self-checking: not in the counters at the top, “My words” or training",
   "Фразы с трудными словами": "Phrases with hard words",
@@ -3163,6 +3186,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Свернуть / развернуть": "Skjul / vis",
   "Переместить станцию": "Flytt stasjon", "Переместить главу": "Flytt kapittel", "Перетащить станцию": "Dra stasjon", "Перетащить главу": "Dra kapittel", "Переместить в главу": "Flytt til kapittel", "эта же глава — в конец": "samme kapittel — til slutten", "уже первая": "allerede først", "уже последняя": "allerede sist", "В самое начало": "Helt øverst",
   "«Трудные фразы» в общих счётчиках": "«Vanskelige setninger» i de felles tellerne", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "av — «kan / kan ikke» på setninger er bare for egenkontroll: ikke i tellerne øverst, «Mine ord» eller trening",
   "Фразы с трудными словами": "Setninger med vanskelige ord",
@@ -3409,6 +3433,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Свернуть / развернуть": "折りたたむ / 開く",
   "Переместить станцию": "駅を移動", "Переместить главу": "章を移動", "Перетащить станцию": "駅をドラッグ", "Перетащить главу": "章をドラッグ", "Переместить в главу": "章へ移動", "эта же глава — в конец": "同じ章の最後へ", "уже первая": "すでに最初", "уже последняя": "すでに最後", "В самое начало": "一番上へ",
   "«Трудные фразы» в общих счётчиках": "「難しいフレーズ」を全体の数に含める", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "オフ：フレーズの「知ってる/知らない」は自己チェック用で、上の数・「自分の単語」・トレーニングには入りません",
   "Фразы с трудными словами": "難しい単語のフレーズ",
@@ -4725,6 +4750,7 @@ document.fonts?.ready?.then(fitWord); // после загрузки шрифт�
 setDocLang();
 if (!DB[saved.lang]) saved.lang = Object.keys(DB)[0]; // словарь мог быть удалён
 if (saved.native && !visibleDicts().includes(saved.lang)) saved.lang = visibleDicts()[0] || saved.lang;
+if (!saved.pickOnStart2) { saved.pickOnStart = false; saved.pickOnStart2 = true; store.save(saved); } // теперь по умолчанию сразу открывается последний словарь
 !saved.native ? renderOnboarding() : (saved.pickOnStart ? renderDicts : renderMap)();
 
 /* офлайн-режим и установка на экран «Домой» (PWA) */
