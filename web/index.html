@@ -388,8 +388,13 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .drag-h { width: 34px; height: 40px; flex: none; padding: 0; border: 0; background: none; color: var(--muted); cursor: grab; touch-action: none; display: grid; place-items: center; -webkit-user-select: none; user-select: none; }
 .drag-h svg { width: 20px; height: 20px; fill: currentColor; }
 .drag-h:hover { color: var(--fg); }
-.drag-ghost { position: fixed; z-index: 60; pointer-events: none; opacity: .92; overflow: hidden; background: var(--surface); border: 1px solid var(--l2); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
-.drag-line { position: fixed; z-index: 61; height: 4px; border-radius: 2px; background: var(--l2); pointer-events: none; }
+.drag-ghost { position: fixed; z-index: 60; pointer-events: none; height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 18px; background: var(--surface); border: 2px solid var(--l2); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.45); transform: scale(1.02); }
+.drag-ghost.dg-st .dg-text { flex-direction: column-reverse; } .drag-ghost.dg-st small { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.drag-ghost .dg-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.drag-ghost small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.drag-ghost b { font-family: var(--display, inherit); font-size: 18px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drag-ghost svg { width: 20px; height: 20px; fill: var(--l2); flex: none; }
+.drag-line { position: fixed; z-index: 59; height: 4px; border-radius: 2px; background: var(--l2); pointer-events: none; }
 .dragging { opacity: .3; }
 .stop.edit-stop { align-items: center; padding: 0 4px 0 0; cursor: default; gap: 0; }
 .stop.edit-stop.renaming { padding: 14px 4px 14px 64px; min-height: 72px; gap: 0; }
@@ -1316,16 +1321,20 @@ function wireDrag() {
     e.preventDefault();
     const [kind, num] = h.dataset.drag.split(":"), isCh = kind === "ch";
     const src = isCh ? h.closest(".sec") : h.closest(".edit-stop"), hard = isCh ? false : src.dataset.hard === "1";
-    const r0 = src.getBoundingClientRect(), dy = e.clientY - r0.top;
-    const ghost = src.cloneNode(true); ghost.classList.add("drag-ghost");
-    Object.assign(ghost.style, { left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", height: Math.min(r0.height, 120) + "px" });
+    const r0 = src.getBoundingClientRect();
+    // под пальцем — компактная карточка: только название и подпись, одна для глав и станций
+    const q = sel => src.querySelector(sel)?.textContent.trim() || "";
+    const ghost = document.createElement("div"); ghost.className = "drag-ghost" + (isCh ? "" : " dg-st");
+    ghost.innerHTML = `<span class="dg-text"><small>${esc(isCh ? q(".line-title small") : q(".stop-meta"))}</small><b>${esc(isCh ? q(".line-title b") : q(".stop-name"))}</b></span>${svg("grip")}`;
+    const gh = 60, gy = Math.min(Math.max(e.clientY - r0.top, 10), gh - 10);
+    Object.assign(ghost.style, { left: r0.left + "px", top: (e.clientY - gy) + "px", width: r0.width + "px" });
     const line = document.createElement("div"); line.className = "drag-line";
     document.body.append(ghost, line); src.classList.add("dragging");
     const cands = () => isCh ? [...app.querySelectorAll(".sec:not(.hard-sec)")]
       : [...app.querySelectorAll(`.edit-stop[data-li][data-hard="${hard ? 1 : 0}"], .add-stop[data-li]`)].filter(x => (x.dataset.hard === "1") === hard);
     let target = null, y = e.clientY, raf = 0;
     const place = () => {
-      ghost.style.top = (y - dy) + "px";
+      ghost.style.top = (y - gy) + "px";
       const list = cands(), hit = list.find(x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2 > y; });
       let ref, at;
       if (hit) { ref = hit.getBoundingClientRect(); at = ref.top; target = isCh ? { to: +hit.dataset.si } : { si: +hit.dataset.si, li: +hit.dataset.li }; }
