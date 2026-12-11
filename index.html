@@ -25,13 +25,13 @@
   --ok: #1f9d55;
   --bad: #d93636;
   --gold: #e0a100;
-  --train: #7a4fe0;
+  --train: #7a4fe0; --pink: #e0488f;
   --display: "Unbounded", "Segoe UI", system-ui, sans-serif;
   --body: "Manrope", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #12151a; --surface: #1b2027; --fg: #e9edf2; --muted: #8b96a5; --rule: #2c333d;
-  --l1: #f0614a; --l2: #5b8ff0; --ok: #3ccb7f; --bad: #ff6464; --gold: #f2c14e; --train: #a184f5; color-scheme: dark; } }
+  --l1: #f0614a; --l2: #5b8ff0; --ok: #3ccb7f; --bad: #ff6464; --gold: #f2c14e; --train: #a184f5; --pink: #f472b6; color-scheme: dark; } }
 /* акцентный цвет зависит от языка интерфейса: ru — синий, en — бирюзовый, no — индиго, ja — сакура */
 :root[lang="en"] { --l2: #0d8070; }
 :root[lang="no"] { --l2: #3b3fd1; }
@@ -43,7 +43,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #12151a; --surface: #1b2027; --fg: #e9edf2; --muted: #8b96a5; --rule: #2c333d;
-  --l1: #f0614a; --l2: #5b8ff0; --ok: #3ccb7f; --bad: #ff6464; --gold: #f2c14e; --train: #a184f5; color-scheme: dark; }
+  --l1: #f0614a; --l2: #5b8ff0; --ok: #3ccb7f; --bad: #ff6464; --gold: #f2c14e; --train: #a184f5; --pink: #f472b6; color-scheme: dark; }
 
 html, body { height: 100%; }
 [hidden] { display: none !important; }
@@ -309,10 +309,10 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .add-btn { display: block; width: 100%; padding: 13px; border: 1px dashed var(--rule); background: none; color: var(--l2); font: 600 14px var(--body); cursor: pointer; }
 .add-btn:hover { border-color: var(--l2); }
 .add-chapter { margin: 0; }
-.practice-sep { display: flex; align-items: center; gap: 10px; margin: 28px 0 6px; color: var(--train); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.practice-sep::before, .practice-sep::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--train) 40%, var(--rule)); }
-.practice .sec { border-radius: 14px; background: color-mix(in srgb, var(--train) 6%, transparent); border-bottom: 0; }
-.line-badge.hard-badge { background: var(--train); }
+.practice-sep { display: flex; align-items: center; gap: 10px; margin: 28px 0 6px; color: var(--pink); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.practice-sep::before, .practice-sep::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--pink) 40%, var(--rule)); }
+.practice .sec { border-radius: 14px; background: color-mix(in srgb, var(--pink) 7%, transparent); border-bottom: 0; }
+.line-badge.hard-badge { background: var(--pink); }
 .line-badge.hard-badge svg { width: 18px; height: 18px; fill: currentColor; }
 .add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 24px; }
 .add-btn.ai-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--train); border-color: color-mix(in srgb, var(--train) 45%, var(--rule)); }
@@ -396,6 +396,12 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .edit-chev { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform .2s; margin-left: 2px; }
 .sec.open .edit-chev { transform: rotate(180deg); }
 .edit-head.drop-hot { outline: 2px dashed var(--l2); outline-offset: 2px; border-radius: 12px; }
+.ch-actions { display: flex; gap: 8px; margin: 4px 0 14px 52px; flex-wrap: wrap; }
+.ch-act { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border: 1px solid var(--rule); border-radius: 12px; background: none; color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+.ch-act span { display: flex; flex-direction: column; line-height: 1.15; } .ch-act small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.ch-act svg { width: 18px; height: 18px; fill: var(--c, var(--l2)); flex: none; }
+.ch-act:hover { border-color: var(--c, var(--l2)); }
+.ch-act.ch-ai svg { fill: var(--pink); } .ch-act.ch-ai:hover { border-color: var(--pink); }
 .drag-line { position: fixed; z-index: 59; height: 4px; border-radius: 2px; background: var(--l2); pointer-events: none; }
 .dragging { opacity: .3; }
 .stop.edit-stop { align-items: center; padding: 0 4px 0 0; cursor: default; gap: 0; }
@@ -850,6 +856,7 @@ const ICONS = {
   upload: '<path d="M5 20h14v-2H5v2zm0-10h4v6h6v-6h4l-7-7-7 7z"/>',
   chev: '<path d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z"/>',
   star: '<path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/>',
+  play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>',
   grip: '<path d="M9 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 16a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/>',
   move: '<path d="M12 2l4 4h-3v5h5V8l4 4-4 4v-3h-5v5h3l-4 4-4-4h3v-5H6v3l-4-4 4-4v3h5V6H8z"/>',
   spark: '<path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.95 2.55L22.5 17.5l-2.55.95L19 21l-.95-2.55L15.5 17.5l2.55-.95z"/>',
@@ -874,7 +881,7 @@ let saved = Object.assign({
   examPassPct: EXAM_PASS_PCT,       // то же для экзамена
   redeemYellow: 5,    // сколько раз подряд вписать жёлтое слово, чтобы оно стало зелёным
   redeemRed: 5,       // то же для красного
-  exams: true,        // экзамены в конце глав
+  exams: false,       // экзамены в конце глав
   admin: false,       // режим админа: редактор словарей
   pickOnStart: false, // показывать выбор словаря при запуске (если словарей больше одного)
   mode: "type",       // режим ответа: "type" — вписывать, "cards" — карточки «Знаю / Не знаю»
@@ -1032,6 +1039,7 @@ let armDel = null;   // что ждёт подтверждения удален�
 let renaming = null; // что сейчас переименовывается: "ch:<si>" или "lv:<индекс узла>"
 
 function renderMap() {
+  mergeHard();
   auStop?.(); // ушли из режима «Аудио» — остановить звук
   if (!visibleDicts().length) return renderDicts(); // словарей нет — к списку, там откроется «Добавить»
   app.style.setProperty("--c", "var(--l2)");
@@ -1057,7 +1065,7 @@ function renderMap() {
     const secDone = examPassed(si);
     const lastSi = secCount - 1;
     const isCurrent = firstOpen === -1 ? si === lastSi : secNodes.some(x => x.i === firstOpen);
-    const color = sec.hard ? "var(--train)" : sectionColor(secDone, !editMode && (secLocked || !isCurrent));
+    const color = sec.hard ? "var(--pink)" : sectionColor(secDone, !editMode && (secLocked || !isCurrent));
     const renHere = editMode && renaming && renaming.startsWith("lv:") && buildNodes()[+renaming.slice(3)]?.si === si;
     const open = renHere || (openSection === null ? isCurrent : openSection === si);
     const status = secDone ? "пройдена" : isCurrent ? "текущая" : secLocked ? "закрыта" : "";
@@ -1115,6 +1123,11 @@ function renderMap() {
           <span class="dot"></span>${text}${chip}
         </button>`;
     });
+    if (!editMode && !sec.hard && sec.levels.some(l => l.words.length)) {
+      const chN = sec.levels.reduce((a, l) => a + l.words.length, 0), redT = hardTodo(si, null).length;
+      html += `<div class="ch-actions"><button class="ch-act" data-chplay="${si}">${svg("play")}<span>Вся глава<small>${chN} слов</small></span></button>${
+        redT ? `<button class="ch-act ch-ai" data-chai="${si}">${svg("spark")}<span>Фразы из красных<small>${redT} без фраз</small></span></button>` : ""}</div>`;
+    }
     if (editMode && !added && !sec.hard) html += addStop.replace('class="stop add-stop"', `class="stop add-stop" data-li="${liC}"`);
     html += `</div></div></section>`;
     if (sec.hard) { practice += html.slice(cut); html = html.slice(0, cut); }
@@ -1141,6 +1154,11 @@ function renderMap() {
     if (n.type === "exam" && (b.classList.contains("locked") || !n.words.length)) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
     n.type === "exam" ? startLesson(n) : openStation(+b.dataset.i);
   });
+  app.querySelectorAll("[data-chplay]").forEach(b => b.onclick = () => {
+    const si = +b.dataset.chplay, sec = pack().sections[si];
+    startLesson({ id: "train", type: "train", chapter: true, redeem: true, record: true, si, title: `${uiTitle(sec.title)} · вся глава`, words: sec.levels.flatMap(l => l.words) });
+  });
+  app.querySelectorAll("[data-chai]").forEach(b => b.onclick = () => openAiChapter({ si: +b.dataset.chai, li: null, hard: true }));
   document.getElementById("edit-hint-close")?.addEventListener("click", () => { saved.editHintSeen = true; store.save(saved); renderMap(); });
 
   if (!editMode) return;
@@ -1248,13 +1266,24 @@ function setStationCat(si, li, key) {
 /* новые главы встают перед «Трудными фразами», чтобы та оставалась последней */
 const chapterSlot = db => { const h = db.sections.findIndex(x => x.hard); return h < 0 ? db.sections.length : h; };
 const HARD_TITLE = "Трудные фразы";
-/* красные слова станции, для которых в «Трудных фразах» ещё нет фразы */
+/* красные слова станции (li) или всей главы (li == null), для которых в «Трудных фразах» ещё нет фразы.
+   Все фразы лежат в одной станции «Трудные фразы»; phraseOf — слова, для которых фраза уже есть */
 function hardTodo(si, li) {
-  const d = pack(), lv = d.sections[si]?.levels[li];
-  if (!lv || d.sections[si].hard) return [];
-  const hs = d.sections.find(x => x.hard), hl = hs && hs.levels.find(l => l.src === lv.id);
-  const done = new Set(hl ? hl.phraseOf || [] : []), ws = wstats(), seen = new Set();
-  return lv.words.filter(([e]) => { const id = wid(e); if (seen.has(id) || done.has(id) || cat(ws[id]) !== "r") return false; seen.add(id); return true; });
+  const d = pack(), sec = d.sections[si];
+  if (!sec || sec.hard) return [];
+  const words = li == null ? sec.levels.flatMap(l => l.words) : (sec.levels[li]?.words || []);
+  const hs = d.sections.find(x => x.hard);
+  const done = new Set(hs ? hs.levels.flatMap(l => l.phraseOf || []) : []), ws = wstats(), seen = new Set();
+  return words.filter(([e]) => { const id = wid(e); if (seen.has(id) || done.has(id) || cat(ws[id]) !== "r") return false; seen.add(id); return true; });
+}
+/* старые «Трудные фразы» по станциям → одна станция (прогресс первой сохраняется) */
+function mergeHard() {
+  const hs = pack().sections.find(x => x.hard);
+  if (!hs || hs.levels.length < 2) return;
+  editDB(db => { const h = db.sections.find(x => x.hard), [first, ...rest] = h.levels;
+    first.title = HARD_TITLE; delete first.src;
+    rest.forEach(l => { first.words.push(...l.words); first.phraseOf = [...new Set([...(first.phraseOf || []), ...(l.phraseOf || [])])]; });
+    h.levels = [first]; });
 }
 function addChapter() {
   let at = 0;
@@ -2486,7 +2515,7 @@ function openStationAi(i) {
     { title: "Новая станция", desc: `в эту главу`, run: () => openAiChapter({ si }) }
   ];
   if (!hard) items.push({ title: `Фразы из красных слов · ${todo.length}`,
-    desc: todo.length ? `по одной фразе на слово — в главу «${HARD_TITLE}»` : "на этой станции нет красных слов без фраз",
+    desc: todo.length ? `по одной фразе на слово — в «${HARD_TITLE}»` : "на этой станции нет красных слов без фраз",
     disabled: !todo.length, run: () => openAiChapter({ si, li, hard: true, back: i }) });
   openAiMenu(items, n.title);
 }
@@ -2507,8 +2536,8 @@ function openAiChapter(opts = {}) {
     const stN = isSt ? 1 : Math.max(1, Math.ceil(take / FOCUS_PER_ST));
     return { all, take, st: stN, per: Math.ceil(take / stN) };
   };
-  const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); renderMap(); if (isW || isH) openStation(opts.back); };
-  const hardLv = () => pack().sections[si].levels[opts.li];
+  const close = () => { sheet.remove(); document.body.classList.remove("no-scroll"); document.removeEventListener("keydown", onKey); renderMap(); if ((isW || isH) && opts.back != null) openStation(opts.back); };
+  const hardLv = () => opts.li == null ? pack().sections[si] : pack().sections[si].levels[opts.li]; // откуда слова: станция или вся глава
   const todoAll = isH ? hardTodo(si, opts.li) : [], todo = todoAll.slice(0, FOCUS_MAX_ST);
   const onKey = e => { if (e.key === "Escape" && !st.busy) close(); };
   document.addEventListener("keydown", onKey);
@@ -2526,7 +2555,7 @@ function openAiChapter(opts = {}) {
         <div class="st-top">
           <button class="icon-btn st-back" id="ai-close" aria-label="Назад">${svg("chev")}</button>
           <div class="st-head"><h2 id="ai-title">${isH ? "Фразы из красных слов" : isW ? "Слова с AI" : isSt ? "Станция с AI" : "Глава с AI"}</h2>
-            <p class="st-sub"><span>${isW || isH ? esc(lvNow().title) : isSt ? esc(pack().sections[si].title) : esc(pairLabel(pack()) || "")}</span></p></div>
+            <p class="st-sub"><span>${isH ? esc(hardLv().title) : isW ? esc(lvNow().title) : isSt ? esc(pack().sections[si].title) : esc(pairLabel(pack()) || "")}</span></p></div>
         </div>
         ${!hasKey ? `
           <div class="st-empty ai-nokey">
@@ -2536,7 +2565,7 @@ function openAiChapter(opts = {}) {
           </div>`
         : !r && isH ? `
           <form class="st-form" id="ai-form" novalidate>
-            <p class="ai-focus-plan"><span>AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.</span> <span>Фразы попадут в главу «${HARD_TITLE}», станция «${esc(hardLv().title)}».</span>${todoAll.length > todo.length ? ` <span>За раз — ${todo.length} из ${todoAll.length}, остальные в следующий раз.</span>` : ""}</p>
+            <p class="ai-focus-plan"><span>${opts.li == null ? "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет." : "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет."}</span> <span>Фразы попадут в «${HARD_TITLE}» в блоке «Практика».</span>${todoAll.length > todo.length ? ` <span>За раз — ${todo.length} из ${todoAll.length}, остальные в следующий раз.</span>` : ""}</p>
             <ul class="ai-words ai-hard">${todo.map(([w, t]) => `<li><b data-notr>${esc(w.split("|")[0])}</b><span data-notr>${esc(t.split("|")[0])}</span></li>`).join("")}</ul>
             ${st.err ? `<p class="st-err" role="alert">${esc(st.err)}</p>` : ""}
             <div class="st-foot"><button type="submit" class="btn ai-go" ${st.busy || !todo.length ? "disabled" : ""}>${st.busy ? `<span class="ai-spin" aria-hidden="true"></span>Генерирую… обычно до минуты` : `${svg("spark")}<span>Составить ${todo.length} ${ruPlural(todo.length, "фразу", "фразы", "фраз")}</span>`}</button></div>
@@ -2605,12 +2634,11 @@ function openAiChapter(opts = {}) {
       }
       if (isH) {
         // глава «Трудные фразы» (создаётся при первом разе) → станция с названием исходной; помечаем, для каких слов фразы уже есть
-        const src = hardLv();
         editDB(db => {
           let hs = db.sections.find(x => x.hard);
           if (!hs) { hs = { title: HARD_TITLE, hard: true, levels: [] }; db.sections.push(hs); }
-          let hl = hs.levels.find(l => l.src === src.id);
-          if (!hl) { hl = { id: newLevelId("phr"), title: src.title, cat: "phr", src: src.id, phraseOf: [], words: [] }; hs.levels.push(hl); }
+          let hl = hs.levels[0];
+          if (!hl) { hl = { id: newLevelId("phr"), title: HARD_TITLE, cat: "phr", phraseOf: [], words: [] }; hs.levels.push(hl); }
           hl.words.push(...st.result.stations[0].words.map(w => [w[0], w[1]]));
           hl.phraseOf = [...new Set([...(hl.phraseOf || []), ...todo.map(([e]) => wid(e))])];
         });
@@ -2879,6 +2907,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Вся глава": "Whole chapter", "Фразы из красных": "Phrases from red", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "AI will write one phrase for each red word in this chapter that doesn't have one yet.",
   "Свернуть / развернуть": "Collapse / expand",
   "Переместить станцию": "Move station", "Переместить главу": "Move chapter", "Перетащить станцию": "Drag station", "Перетащить главу": "Drag chapter", "Переместить в главу": "Move to chapter", "эта же глава — в конец": "same chapter — to the end", "уже первая": "already first", "уже последняя": "already last", "В самое начало": "To the very top",
   "«Трудные фразы» в общих счётчиках": "“Hard phrases” in the overall counters", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "off — “know / don't know” on phrases is just for self-checking: not in the counters at the top, “My words” or training",
@@ -3006,6 +3035,7 @@ const uiTables = () => (uiLang() === "no" ? { T: NO, L: NO_LOWER, P: NO_PATTERNS
   : { T: EN, L: EN_LOWER, P: EN_PATTERNS, F: EN_PHRASES });
 const tx = s => { const u = uiTables(); return u.T[s] ?? u.L[s] ?? trText(s) ?? s; };
 const EN_PATTERNS = [
+  [/^(\d+) без фраз$/, "$1 without phrases"], [/^(.+) · вся глава$/, "$1 · whole chapter"], [/^Фразы попадут в «(.+)» в блоке «Практика»\.$/, "Phrases go to “$1” in the Practice block."],
   [/^Глава (\d+) — в конец$/, "Chapter $1 — to the end"], [/^перед «(.+)»$/, "before “$1”"], [/^после «(.+)»$/, "after “$1”"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$1 phrases — one for $2 of $3 words."], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "$1 phrases — one for each word."], [/^Станций: (d+).$/, "Stations: $1."],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "Loading audio $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "The server asks to wait $1 s…"],
@@ -3186,6 +3216,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Вся глава": "Hele kapitlet", "Фразы из красных": "Fraser fra røde", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "AI lager én frase for hvert rødt ord i dette kapitlet som ikke har en ennå.",
   "Свернуть / развернуть": "Skjul / vis",
   "Переместить станцию": "Flytt stasjon", "Переместить главу": "Flytt kapittel", "Перетащить станцию": "Dra stasjon", "Перетащить главу": "Dra kapittel", "Переместить в главу": "Flytt til kapittel", "эта же глава — в конец": "samme kapittel — til slutten", "уже первая": "allerede først", "уже последняя": "allerede sist", "В самое начало": "Helt øverst",
   "«Трудные фразы» в общих счётчиках": "«Vanskelige setninger» i de felles tellerne", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "av — «kan / kan ikke» på setninger er bare for egenkontroll: ikke i tellerne øverst, «Mine ord» eller trening",
@@ -3298,6 +3329,7 @@ const NO = {
 };
 const NO_LOWER = { "глаголы": "verb", "прилагательные": "adjektiv", "существительные": "substantiv", "наречия": "adverb", "местоимения и вопросы": "pronomen og spørsmål", "числа": "tall", "все категории": "alle kategorier" };
 const NO_PATTERNS = [
+  [/^(\d+) без фраз$/, "$1 uten fraser"], [/^(.+) · вся глава$/, "$1 · hele kapitlet"], [/^Фразы попадут в «(.+)» в блоке «Практика»\.$/, "Frasene havner i «$1» i Praksis-blokken."],
   [/^Глава (\d+) — в конец$/, "Kapittel $1 — til slutten"], [/^перед «(.+)»$/, "før «$1»"], [/^после «(.+)»$/, "etter «$1»"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$1 setninger — én for $2 av $3 ord."], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "$1 setninger — én for hvert ord."], [/^Станций: (d+).$/, "Stasjoner: $1."],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "Laster lyd $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "Serveren ber deg vente $1 s …"],
@@ -3433,6 +3465,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Вся глава": "章全体", "Фразы из красных": "赤からフレーズ", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "この章のフレーズがまだない赤い単語ごとに、AIがフレーズを1つ作ります。",
   "Свернуть / развернуть": "折りたたむ / 開く",
   "Переместить станцию": "駅を移動", "Переместить главу": "章を移動", "Перетащить станцию": "駅をドラッグ", "Перетащить главу": "章をドラッグ", "Переместить в главу": "章へ移動", "эта же глава — в конец": "同じ章の最後へ", "уже первая": "すでに最初", "уже последняя": "すでに最後", "В самое начало": "一番上へ",
   "«Трудные фразы» в общих счётчиках": "「難しいフレーズ」を全体の数に含める", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "オフ：フレーズの「知ってる/知らない」は自己チェック用で、上の数・「自分の単語」・トレーニングには入りません",
@@ -3545,6 +3578,7 @@ const JA = {
 };
 const JA_LOWER = { "глаголы": "動詞", "прилагательные": "形容詞", "существительные": "名詞", "наречия": "副詞", "местоимения и вопросы": "代名詞と疑問詞", "числа": "数字", "все категории": "全カテゴリー" };
 const JA_PATTERNS = [
+  [/^(\d+) без фраз$/, "フレーズなし $1"], [/^(.+) · вся глава$/, "$1 · 章全体"], [/^Фразы попадут в «(.+)» в блоке «Практика»\.$/, "フレーズは「練習」の「$1」に入ります。"],
   [/^Глава (\d+) — в конец$/, "第$1章の最後へ"], [/^перед «(.+)»$/, "「$1」の前"], [/^после «(.+)»$/, "「$1」の後"],
   [/^Будет (d+) фраз(?:а|ы)? — по одной на (d+) из (d+) слов.$/, "$3語のうち$2語に1つずつ、$1フレーズを作ります。"], [/^Будет (d+) фраз(?:а|ы)? — по одной на каждое слово.$/, "各単語に1つずつ、$1フレーズを作ります。"], [/^Станций: (d+).$/, "駅の数：$1。"],
   [/^Загрузка звука (\d+) \/ (\d+)$/, "音声を読み込み中 $1 / $2"], [/^Сервер просит подождать (\d+) с…$/, "サーバーの指示で $1 秒待機中…"],
@@ -4067,7 +4101,8 @@ const MODE_DESC = { type: "вписываете перевод с клавиат
 let skipModePick = false;
 function startLesson(node) {
   if (skipModePick) { skipModePick = false; return beginLesson(node); }
-  const ws = node.type === "train" ? wstats() : statsFor(node.si), reds = node.type === "train" ? [] : node.words.filter(([e]) => cat(ws[wid(e)]) === "r"), redN = reds.length;
+  const plain = node.type === "train" && !node.chapter; // вся глава — с выбором «Только красные»
+  const ws = plain ? wstats() : statsFor(node.si), reds = plain ? [] : node.words.filter(([e]) => cat(ws[wid(e)]) === "r"), redN = reds.length;
   let onlyRed = false;
   const sheet = document.createElement("div");
   sheet.className = "sheet";
@@ -4102,7 +4137,7 @@ function startLesson(node) {
   });
   // «только красные» — тренировка этих слов: прохождение станции не засчитывается
   sheet.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { saved.mode = b.dataset.m; store.save(saved); close();
-    beginLesson(onlyRed ? { id: "train", type: "train", redeem: true, title: `${node.title} · Красные`, si: -1, words: reds } : node); });
+    beginLesson(onlyRed ? { id: "train", type: "train", redeem: true, record: node.record, title: `${node.title} · Красные`, si: -1, words: reds } : node); });
   document.body.appendChild(sheet);
   sheet.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
@@ -4551,10 +4586,10 @@ function recordWrong(en, typo) {
   if (!typo && !L.missed.has(en)) { L.missed.add(en); L.mistakes++; }
   const w = (L.ws || wstats())[en];
   // в тренировке ошибки пишутся в статистику слова, только если это включено в настройках
-  const record = L.node.type !== "train" || saved.trainErrors;
+  const record = L.node.type !== "train" || saved.trainErrors || L.node.record; // вся глава пишет ошибки, как обычный урок
   if (typo) { L.typoCount[en] = (L.typoCount[en] || 0) + 1; if (record) w.ty = (w.ty || 0) + 1; } // опечатка цвет не меняет
   else { L.missCount[en] = (L.missCount[en] || 0) + 1; if (record) w.m = Math.max((w.m || 0) + 1, 2); } // ошибка — сразу красное
-  if (record) { w.s = 0; w.g = false; w.t = Date.now(); } // ошибка или опечатка обнуляет серию
+  if (record && !typo) { w.s = 0; w.g = false; w.t = Date.now(); } // ошибка обнуляет серию и снимает зелёный; опечатка ничего не меняет
   store.save(saved);
   refreshHeader();
 }
@@ -4750,6 +4785,7 @@ document.fonts?.ready?.then(fitWord); // после загрузки шрифт�
 setDocLang();
 if (!DB[saved.lang]) saved.lang = Object.keys(DB)[0]; // словарь мог быть удалён
 if (saved.native && !visibleDicts().includes(saved.lang)) saved.lang = visibleDicts()[0] || saved.lang;
+if (!saved.examsOff1) { saved.exams = false; saved.examsOff1 = true; store.save(saved); } // экзамены теперь по умолчанию выключены
 if (!saved.pickOnStart2) { saved.pickOnStart = false; saved.pickOnStart2 = true; store.save(saved); } // теперь по умолчанию сразу открывается последний словарь
 !saved.native ? renderOnboarding() : (saved.pickOnStart ? renderDicts : renderMap)();
 
