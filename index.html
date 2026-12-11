@@ -870,6 +870,11 @@ const trainRulesText = () =>
 saved.wordStats ||= {};
 /* статистика слова за всё время: m = сколько раз ошибся, ok = хоть раз ответил верно */
 const wstats = () => (saved.wordStats[saved.lang] ||= {});
+/* «Трудные фразы»: своя самопроверка «знаю / не знаю». По умолчанию — отдельно от слов (не в счётчиках сверху и не в «Мои слова»);
+   в настройках можно включить учёт вместе со словами (phrasesCount) — тогда пишется в общую статистику */
+const phrasesApart = () => !saved.phrasesCount;
+const phraseStats = () => phrasesApart() ? ((saved.phraseStats ||= {})[saved.lang] ||= {}) : wstats();
+const statsFor = si => (si >= 0 && pack().sections[si]?.hard) ? phraseStats() : wstats();
 
 function counterRow(g, y, r, t, big, link) {
   const lbl = big ? ["знаю", "почти", "ошибки", "всего слов"] : ["", "", "", ""];
@@ -910,7 +915,7 @@ function isTypo(a, b) {
   return s.slice(i) === l.slice(i + 1); // пропуск или лишняя буква
 }
 /* сколько разных слов в словаре (серый счётчик) */
-const dictTotal = d => { const ids = new Set(); (d?.sections || []).filter(sec => !sec.hard).forEach(sec => sec.levels.forEach(l => l.words.forEach(w => ids.add(wid(w[0]))))); return ids.size; };
+const dictTotal = d => { const ids = new Set(); (d?.sections || []).filter(sec => !sec.hard || saved.phrasesCount).forEach(sec => sec.levels.forEach(l => l.words.forEach(w => ids.add(wid(w[0]))))); return ids.size; };
 function countersFor(k) {
   const all = Object.values((saved.wordStats || {})[k] || {});
   return counterRow(all.filter(w => cat(w) === "g").length, all.filter(w => cat(w) === "y").length,
@@ -1315,14 +1320,14 @@ function openStation(i, opts = {}) {
           </div>
           ${n ? `<ul class="st-words">
             ${lv.words.map((w, wi) => {
-              const [t, nat] = w, st = isHard ? null : ws[wid(t)], c = cat(st);
+              const [t, nat] = w, st = (isHard ? phraseStats() : ws)[wid(t)], c = cat(st);
               const bad = c === "r"; // строка кармы — только у красных; полоска слева — у зелёных и красных
               const own = w[2] && w[2] !== lvCat ? `<span class="st-tag">${esc(catName(w[2]))}</span>` : "";
               return `<li class="st-row ${bad ? "k-" + c : ""}" style="--k:${c ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" aria-expanded="${open === wi}" title="Показать перевод">
                   <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${open === wi || own ? `<small>${open === wi ? `<span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>` : ""}${own}</small>` : ""}${bad ? wordKarma(st, true) : ""}</span>
                 </button>
-                ${open === wi ? `<button class="st-edit" data-edit="${wi}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>${isHard ? "" : cdots(wid(t), c)}` : ""}
+                ${open === wi ? `<button class="st-edit" data-edit="${wi}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>${cdots(wid(t), c)}` : ""}
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
             }).join("")}
           </ul>` : `<div class="st-empty"><b>Здесь пока нет слов</b><span>Добавьте первое кнопкой «+ Слово» внизу.</span></div>`}
@@ -1342,7 +1347,7 @@ function openStation(i, opts = {}) {
       // нажатие на слово — показать/спрятать перевод; карандаш рядом — правка
       sheet.querySelectorAll(".st-word").forEach(b => b.onclick = () => { const wi = +b.dataset.wi; open = open === wi ? null : wi; draw(`.st-word[data-wi="${wi}"]`); });
       sheet.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { listTop = sheet.querySelector(".st-card").scrollTop; view = +b.dataset.edit; delArmed = false; draw("#w-t"); });
-      sheet.querySelectorAll("[data-cd]").forEach(b => b.onclick = () => { setWordColor(b.dataset.cd, b.dataset.k); draw(`[data-cd="${CSS.escape(b.dataset.cd)}"][data-k="${b.dataset.k}"]`); });
+      sheet.querySelectorAll("[data-cd]").forEach(b => b.onclick = () => { setWordColor(b.dataset.cd, b.dataset.k, isHard ? phraseStats() : wstats()); draw(`[data-cd="${CSS.escape(b.dataset.cd)}"][data-k="${b.dataset.k}"]`); });
       const tgt = pack().target || saved.target;
       ttsPrefetch(lv.words.map(w => w[0].split("|")[0]), tgt);
       sheet.querySelectorAll(".st-play").forEach(b => {
@@ -1524,7 +1529,7 @@ function trainPool(t) {
   const { nodes, locked } = mapState();
   const ws = wstats(), seen = new Set();
   return nodes
-    .filter((n, i) => n.type === "level" && !locked[i] && !pack().sections[n.si]?.hard)
+    .filter((n, i) => n.type === "level" && !locked[i] && !(pack().sections[n.si]?.hard && phrasesApart()))
     .flatMap(n => n.words.filter(w => t.cat === "all" || wordCat(w, n) === t.cat))
     .filter(([e]) => {
       const id = wid(e);
@@ -1611,8 +1616,8 @@ function openTraining() {
 const CDOT_COLOR = { g: "var(--ok)", y: "var(--gold)", r: "var(--bad)" };
 const cdots = (id, c) => `<span class="cdots" role="group" aria-label="Цвет слова">${["g", "r"].map(k =>
   `<button type="button" class="cdot" data-cd="${esc(id)}" data-k="${k}" style="--k:${CDOT_COLOR[k]}" aria-pressed="${c === k}" aria-label="${STATUS_SET[k].label}" title="${STATUS_SET[k].label}"></button>`).join("")}</span>`;
-function setWordColor(id, k) {
-  const w = (wstats()[id] ||= {});
+function setWordColor(id, k, st = wstats()) {
+  const w = (st[id] ||= {});
   if (cat(w) === k) Object.assign(w, { ok: false, m: 0, ty: 0, s: 0, g: false }); // снять цвет
   else STATUS_SET[k].set(w);
   w.t = Date.now();
@@ -1638,7 +1643,7 @@ function openColorWords(start) {
   const tgt = pack().target || saved.target, nat = pack().native || saved.native;
   // слова словаря по id (первое появление), чтобы показать перевод и сыграть
   const words = new Map(), where = new Map(); // where — станция слова, чтобы открыть его правку
-  pack().sections.forEach((sec, si) => sec.hard || sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
+  pack().sections.forEach((sec, si) => (sec.hard && phrasesApart()) || sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
   const colorOf = id => cat(wstats()[id]) || "n";
   const pick = () => {
     const rank = { r: 0, y: 1, g: 2, n: 3 };
@@ -1690,7 +1695,7 @@ function openColorWords(start) {
       openStation(i, { edit: loc.wi, onClose: () => {
         // слово могли переименовать или удалить — собрать список заново, место прокрутки сохранить
         words.clear(); where.clear();
-        pack().sections.forEach((sec, si) => sec.hard || sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
+        pack().sections.forEach((sec, si) => (sec.hard && phrasesApart()) || sec.levels.forEach((l, li) => l.words.forEach((w, wi) => { const id = wid(w[0]); if (!words.has(id)) { words.set(id, w); where.set(id, { si, li, wi }); } })));
         const o = open; pick(); open = words.has(o) ? o : null; draw(); sheet.querySelector(".sheet-card").scrollTop = top; refreshHeader();
       } });
     });
@@ -2509,7 +2514,7 @@ const SB_URL = "https://yuvgdzwgsjlmbgbyglgf.supabase.co";
 const SB_KEY = "sb_publishable_cWK8rr03Cj-UxFZRsd-Btg_2mAuTfN1"; // публичный ключ: без входа по нему ничего не прочитать (правила доступа в базе)
 const SB_SDK = "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SYNC_KEY = "gww-sync";
-const SYNC_SETTINGS = ["mode", "loop", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
+const SYNC_SETTINGS = ["mode", "loop", "phrasesCount", "phraseStats", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
   "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart", "cloudVoices"]; // голоса устройства (voices) у каждого устройства свои и не синхронизируются
 const acct = { sb: null, session: null, perms: null, status: "", at: 0, error: "" };
 let sbLoading = null;
@@ -2744,6 +2749,7 @@ function uiLang() {
 }
 
 const EN = {
+  "«Трудные фразы» в общих счётчиках": "“Hard phrases” in the overall counters", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "off — “know / don't know” on phrases is just for self-checking: not in the counters at the top, “My words” or training",
   "Фразы с трудными словами": "Phrases with hard words",
   "Практика": "Practice", "Практика · фразы с трудными словами": "Practice · phrases with hard words",
   "AI придумает главу со станциями на вашу тему": "AI will make a chapter with stations on your topic", "в одну из глав — выберите дальше": "in one of the chapters — choose next", "В какую главу?": "Which chapter?", "в эту станцию, по её теме": "to this station, on its topic", "в эту главу": "to this chapter", "на этой станции нет красных слов без фраз": "no red words without phrases at this station", "Фразы из красных слов": "Phrases from red words", "Трудные фразы": "Hard phrases", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "AI will write one phrase for each red word of this station that doesn't have one yet.", "Новые фразы": "New phrases", "Добавить фразы": "Add phrases",
@@ -3047,6 +3053,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "«Трудные фразы» в общих счётчиках": "«Vanskelige setninger» i de felles tellerne", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "av — «kan / kan ikke» på setninger er bare for egenkontroll: ikke i tellerne øverst, «Mine ord» eller trening",
   "Фразы с трудными словами": "Setninger med vanskelige ord",
   "Практика": "Øving", "Практика · фразы с трудными словами": "Øving · setninger med vanskelige ord",
   "AI придумает главу со станциями на вашу тему": "AI lager et kapittel med stasjoner om ditt tema", "в одну из глав — выберите дальше": "i et av kapitlene — velg etterpå", "В какую главу?": "Hvilket kapittel?", "в эту станцию, по её теме": "til denne stasjonen, om temaet", "в эту главу": "til dette kapitlet", "на этой станции нет красных слов без фраз": "ingen røde ord uten setninger på denne stasjonen", "Фразы из красных слов": "Setninger fra røde ord", "Трудные фразы": "Vanskelige setninger", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "AI lager én setning for hvert rødt ord på denne stasjonen som ikke har en ennå.", "Новые фразы": "Nye setninger", "Добавить фразы": "Legg til setninger",
@@ -3290,6 +3297,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "«Трудные фразы» в общих счётчиках": "「難しいフレーズ」を全体の数に含める", "выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку": "オフ：フレーズの「知ってる/知らない」は自己チェック用で、上の数・「自分の単語」・トレーニングには入りません",
   "Фразы с трудными словами": "難しい単語のフレーズ",
   "Практика": "練習", "Практика · фразы с трудными словами": "練習・難しい単語のフレーズ",
   "AI придумает главу со станциями на вашу тему": "AIがテーマに沿った駅付きの章を作ります", "в одну из глав — выберите дальше": "章を次に選びます", "В какую главу?": "どの章に？", "в эту станцию, по её теме": "この駅にテーマに沿って", "в эту главу": "この章に", "на этой станции нет красных слов без фраз": "この駅にはフレーズのない赤い単語がありません", "Фразы из красных слов": "赤い単語のフレーズ", "Трудные фразы": "難しいフレーズ", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "この駅の赤い単語のうち、まだフレーズがないものに1つずつフレーズを作ります。", "Новые фразы": "新しいフレーズ", "Добавить фразы": "フレーズを追加",
@@ -3634,6 +3642,9 @@ function openSettings() {
           </div>
         </div>`).join("")}
         <p class="ai-set-note">Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.</p>
+        <button class="toggle" role="switch" data-key="phrasesCount" aria-checked="${!!saved.phrasesCount}">
+          <span><b><span class="hdot" style="--k:var(--train)"></span>«Трудные фразы» в общих счётчиках</b><small>выключено — «знаю / не знаю» у фраз только для самопроверки: не попадает в счётчики сверху, «Мои слова» и тренировку</small></span><i></i>
+        </button>
         <button class="toggle" role="switch" data-key="reviewRed" aria-checked="${saved.reviewRed}">
           <span><b><span class="hdot" style="--k:var(--bad)"></span>Добавлять красные в упражнения</b><small>красные слова подмешиваются в уроки текущей главы</small></span><i></i>
         </button>
@@ -3737,6 +3748,7 @@ function openSettings() {
     const k = b.dataset.key;
     saved[k] = !saved[k]; store.save(saved);
     b.setAttribute("aria-checked", saved[k]);
+    if (k === "phrasesCount") refreshHeader();
     if ((k === "exams" || k === "unlockAll") && screen === "map") renderMap(); // карта сразу перестроится
     if (k === "admin") { close(); rerenderScreen(); openSettings(); } // показать или спрятать кнопки админа
   });
@@ -3916,7 +3928,7 @@ const MODE_DESC = { type: "вписываете перевод с клавиат
 let skipModePick = false;
 function startLesson(node) {
   if (skipModePick) { skipModePick = false; return beginLesson(node); }
-  const ws = wstats(), reds = node.type === "train" ? [] : node.words.filter(([e]) => cat(ws[wid(e)]) === "r"), redN = reds.length;
+  const ws = node.type === "train" ? wstats() : statsFor(node.si), reds = node.type === "train" ? [] : node.words.filter(([e]) => cat(ws[wid(e)]) === "r"), redN = reds.length;
   let onlyRed = false;
   const sheet = document.createElement("div");
   sheet.className = "sheet";
@@ -3966,12 +3978,11 @@ function beginLesson(node) {
   let review = [];
   if (!secDone && !isTrain && !pack().sections[node.si]?.hard) {
     const ws = wstats(), inLesson = new Set(node.words.map(([e]) => wid(e))), seen = new Set();
-    const bad = pack().sections.flatMap(s => s.levels.flatMap(l => l.words))
+    const bad = pack().sections.filter(s => !s.hard).flatMap(s => s.levels.flatMap(l => l.words))
       .filter(([e]) => { const id = wid(e); if (inLesson.has(id) || seen.has(id)) return false; seen.add(id); return reviewColors().includes(cat(ws[id])); });
     review = [...shuffle(bad.filter(([e]) => cat(ws[wid(e)]) === "r")), ...shuffle(bad.filter(([e]) => cat(ws[wid(e)]) === "y"))].slice(0, REVIEW_MAX);
   }
-  const noStats = !isTrain && !!pack().sections[node.si]?.hard; // «Трудные фразы»: ошибки не пишутся, цвета нет
-  L = { node, noStats, tmp: {}, queue: shuffle([...node.words, ...review]), total: node.words.length + review.length,
+  L = { node, ws: isTrain ? wstats() : statsFor(node.si), queue: shuffle([...node.words, ...review]), total: node.words.length + review.length,
         review: new Set(review.map(([e]) => wid(e))), reviewWords: review,
         correct: 0, mistakes: 0, missed: new Set(), missCount: {}, typoCount: {}, state: "ask" };
   renderLesson();
@@ -4325,8 +4336,8 @@ function renderLesson() {
   const askWord = showVariants(askAll, askCode)[0];
   const askRead = jaReading(askAll, askCode);
   const answers = showVariants(saved.reverse ? ru : enAll, saved.reverse ? natCode : tgtCode0);
-  const ws = wstats();
-  if (!ws[en] && !L.noStats) { ws[en] = { m: 0, ok: false }; store.save(saved); } // слово попалось на глаза
+  const ws = L.ws || wstats();
+  if (!ws[en]) { ws[en] = { m: 0, ok: false }; store.save(saved); } // слово попалось на глаза
   const pct = Math.round(L.correct / L.total * 100);
   const listen = saved.mode === "listen";
   const cards = saved.mode === "cards" || listen; // «Слушать» — те же карточки, но слово звучит, а не показывается
@@ -4386,7 +4397,7 @@ function renderLesson() {
 /* ----- общий подсчёт ответа (одинаковый для ввода и карточек) ----- */
 function recordCorrect(en) {
   L.correct++;
-  const w = L.noStats ? (L.tmp[en] ||= {}) : wstats()[en];
+  const w = (L.ws || wstats())[en];
   w.ok = true; w.t = Date.now();
   // в тренировке верный ответ продвигает серию, только если это включено в настройках
   if (L.node.type !== "train" || saved.trainRedeem || L.node.redeem) { // «Только красные» со станции отмывает всегда
@@ -4399,7 +4410,7 @@ function recordCorrect(en) {
 function recordWrong(en, typo) {
   // настоящая ошибка снижает процент (слово считается один раз); опечатка процент не снижает
   if (!typo && !L.missed.has(en)) { L.missed.add(en); L.mistakes++; }
-  const w = L.noStats ? (L.tmp[en] ||= {}) : wstats()[en];
+  const w = (L.ws || wstats())[en];
   // в тренировке ошибки пишутся в статистику слова, только если это включено в настройках
   const record = L.node.type !== "train" || saved.trainErrors;
   if (typo) { L.typoCount[en] = (L.typoCount[en] || 0) + 1; if (record) w.ty = (w.ty || 0) + 1; } // опечатка цвет не меняет
@@ -4546,7 +4557,7 @@ function renderResult() {
   const lcat = id => {
     const m = L.missCount[id] || 0, t = L.typoCount[id] || 0;
     if (!m && !t) return "g";
-    return m || cat(wstats()[id]) === "r" ? "r" : "g"; // опечатка — не ошибка
+    return m || cat((L.ws || wstats())[id]) === "r" ? "r" : "g"; // опечатка — не ошибка
   };
   const mc = node.words.map(([e]) => lcat(wid(e)));
   const lessonCounters = counterRow(
