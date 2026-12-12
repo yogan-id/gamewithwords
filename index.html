@@ -404,6 +404,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .mini-btn svg { width: 15px; height: 15px; fill: var(--c, var(--l2)); }
 .mini-btn:hover { border-color: var(--c, var(--l2)); }
 .mini-btn.mini-ai svg { fill: var(--pink); } .mini-btn.mini-ai:hover { border-color: var(--pink); }
+.mp-scope { margin-top: 14px; } .mp-scope + .mp-which { margin-top: 8px; } .mp-which[hidden] { display: none; }
 .mini-btn i { position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--pink); color: #fff; font: 700 10px/16px inherit; font-style: normal; }
 .drag-line { position: fixed; z-index: 59; height: 4px; border-radius: 2px; background: var(--l2); pointer-events: none; }
 .dragging { opacity: .3; }
@@ -1104,11 +1105,9 @@ function renderMap() {
            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
          </button>`;
     const chN = sec.levels.reduce((a, l) => a + l.words.length, 0), redT = sec.hard ? 0 : hardTodo(si, null).length;
-    const mini = editMode || !chN ? "" : `<div class="ch-mini">${
-      redT ? `<button class="mini-btn mini-ai" data-chai="${si}" aria-label="Фразы из красных слов главы · ${redT}" title="Фразы из красных слов главы · ${redT}">${svg("spark")}<i>${redT}</i></button>` : ""
-    }<button class="mini-btn" data-chplay="${si}" aria-label="${sec.hard ? "Играть все фразы" : "Играть всю главу"} · ${chN}" title="${sec.hard ? "Играть все фразы" : "Играть всю главу"} · ${chN}">${svg("play")}</button></div>`;
+    const mini = editMode || !chN || !redT ? "" : `<div class="ch-mini"><button class="mini-btn mini-ai" data-chai="${si}" aria-label="Фразы из красных слов главы · ${redT}" title="Фразы из красных слов главы · ${redT}">${svg("spark")}<i>${redT}</i></button></div>`;
     html += `
-      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""} ${sec.hard ? "hard-sec" : ""} ${mini ? (redT ? "mini2" : "mini1") : ""}" data-si="${si}" style="--c:${color}">
+      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""} ${sec.hard ? "hard-sec" : ""} ${mini ? "mini1" : ""}" data-si="${si}" style="--c:${color}">
         ${head}${mini}
         <div class="fold" ${open ? "" : "inert"}><div class="line">`;
     const addStop = `
@@ -1169,10 +1168,6 @@ function renderMap() {
     const n = nodes[+b.dataset.i];
     if (n.type === "exam" && (b.classList.contains("locked") || !n.words.length)) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return; }
     n.type === "exam" ? startLesson(n) : openStation(+b.dataset.i);
-  });
-  app.querySelectorAll("[data-chplay]").forEach(b => b.onclick = () => {
-    const si = +b.dataset.chplay, sec = pack().sections[si];
-    startLesson({ id: "train", type: "train", chapter: true, redeem: true, record: true, si, title: `${uiTitle(sec.title)} · ${sec.hard ? "все фразы" : "вся глава"}`, words: sec.levels.flatMap(l => l.words) });
   });
   app.querySelectorAll("[data-chai]").forEach(b => b.onclick = () => openAiChapter({ si: +b.dataset.chai, li: null, hard: true }));
   document.getElementById("edit-hint-close")?.addEventListener("click", () => { saved.editHintSeen = true; store.save(saved); renderMap(); });
@@ -4128,8 +4123,18 @@ let skipModePick = false;
 function startLesson(node) {
   if (skipModePick) { skipModePick = false; return beginLesson(node); }
   const plain = node.type === "train" && !node.chapter; // вся глава — с выбором «Только красные»
-  const ws = plain ? wstats() : statsFor(node.si), reds = plain ? [] : node.words.filter(([e]) => cat(ws[wid(e)]) === "r"), redN = reds.length;
-  let onlyRed = false;
+  const ws = plain ? wstats() : statsFor(node.si);
+  // станция: выбор «Эта станция / Вся глава» (вся глава — тренировка с записью ошибок и отмыванием)
+  const sec = node.type === "level" ? pack().sections[node.si] : null;
+  const chWords = sec ? sec.levels.flatMap(l => l.words) : [];
+  const chNode = sec && sec.levels.filter(l => l.words.length).length > 1 && chWords.length > node.words.length
+    ? { id: "train", type: "train", chapter: true, redeem: true, record: true, si: node.si, title: `${uiTitle(sec.title)} · ${sec.hard ? "все фразы" : "вся глава"}`, words: chWords } : null;
+  let scope = node, onlyRed = false;
+  const redsOf = n => plain ? [] : n.words.filter(([e]) => cat(ws[wid(e)]) === "r");
+  const whichHtml = () => { const n = scope, redN = redsOf(n).length; if (!(redN && redN < n.words.length)) onlyRed = false;
+    return redN && redN < n.words.length ? `
+        <button type="button" class="chip-btn" data-which="all" aria-pressed="${!onlyRed}">Все слова<small>${n.words.length}</small></button>
+        <button type="button" class="chip-btn c-r" data-which="r" aria-pressed="${onlyRed}">Только красные<small>${redN}</small></button>` : ""; };
   const sheet = document.createElement("div");
   sheet.className = "sheet";
   const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); };
@@ -4139,10 +4144,11 @@ function startLesson(node) {
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="mp-title">
       <div class="sheet-head"><h2 id="mp-title">Как играть?</h2>
         <button class="icon-btn" id="mp-close" aria-label="Закрыть">${svg("close")}</button></div>
-      ${redN && redN < node.words.length ? `<div class="chips mp-which">
-        <button type="button" class="chip-btn" data-which="all" aria-pressed="${!onlyRed}">Все слова<small>${node.words.length}</small></button>
-        <button type="button" class="chip-btn c-r" data-which="r" aria-pressed="${onlyRed}">Только красные<small>${redN}</small></button>
+      ${chNode ? `<div class="chips mp-scope">
+        <button type="button" class="chip-btn" data-scope="st" aria-pressed="true">Эта станция<small>${node.words.length}</small></button>
+        <button type="button" class="chip-btn" data-scope="ch" aria-pressed="false">${sec.hard ? "Все фразы" : "Вся глава"}<small>${chWords.length}</small></button>
       </div>` : ""}
+      <div class="chips mp-which">${whichHtml()}</div>
       <button type="button" class="toggle mp-loop" role="switch" id="mp-loop" aria-checked="${saved.loop !== false}">
         <span><b>По кругу</b><small>ошибки повторяются снова и снова, пока не ответите «Знаю»</small></span><i></i></button>
       <div class="mode-pick">${[...MODES, "audio"].map(m => `
@@ -4157,13 +4163,22 @@ function startLesson(node) {
     saved.loop = saved.loop === false; store.save(saved);
     e.currentTarget.setAttribute("aria-checked", String(saved.loop));
   };
-  sheet.querySelectorAll("[data-which]").forEach(b => b.onclick = () => {
-    onlyRed = b.dataset.which === "r";
-    sheet.querySelectorAll("[data-which]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  const wireWhich = () => {
+    const box = sheet.querySelector(".mp-which"); box.innerHTML = whichHtml(); box.hidden = !box.innerHTML.trim();
+    box.querySelectorAll("[data-which]").forEach(b => b.onclick = () => {
+      onlyRed = b.dataset.which === "r";
+      box.querySelectorAll("[data-which]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    });
+  };
+  sheet.querySelectorAll("[data-scope]").forEach(b => b.onclick = () => {
+    scope = b.dataset.scope === "ch" ? chNode : node; onlyRed = false;
+    sheet.querySelectorAll("[data-scope]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    wireWhich();
   });
+  wireWhich();
   // «только красные» — тренировка этих слов: прохождение станции не засчитывается
   sheet.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { saved.mode = b.dataset.m; store.save(saved); close();
-    beginLesson(onlyRed ? { id: "train", type: "train", redeem: true, record: node.record, title: `${node.title} · Красные`, si: -1, words: reds } : node); });
+    beginLesson(onlyRed ? { id: "train", type: "train", redeem: true, record: scope.record, title: `${scope.title} · Красные`, si: -1, words: redsOf(scope) } : scope); });
   document.body.appendChild(sheet);
   sheet.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
