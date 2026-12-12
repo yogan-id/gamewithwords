@@ -435,6 +435,9 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .stop:first-child::before { top: 50%; }
 .stop:last-child::before { bottom: 50%; }
 .stop.passed { --rail: var(--c); }
+/* все уровни открыты — тропы нет: без кружков, линии и «Следующая» */
+.sec.free .stop::before, .sec.free .stop .dot, .sec.free .chip.go { display: none; }
+.sec.free .stop { padding-left: 56px; } /* текст станций — вровень с названием главы */
 .stop.passed + .stop:not(.passed)::before { background: linear-gradient(var(--c) 50%, var(--rule) 50%); } /* линия доходит до следующей станции */
 .stop.passed + .stop:not(.passed):last-child::before { background: var(--c); }
 .dot {
@@ -1107,7 +1110,7 @@ function renderMap() {
     const chN = sec.levels.reduce((a, l) => a + l.words.length, 0), redT = sec.hard ? 0 : hardTodo(si, null).length;
     const mini = editMode || !chN || !redT ? "" : `<div class="ch-mini"><button class="mini-btn mini-ai" data-chai="${si}" aria-label="Фразы из красных слов главы · ${redT}" title="Фразы из красных слов главы · ${redT}">${svg("spark")}<i>${redT}</i></button></div>`;
     html += `
-      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""} ${sec.hard ? "hard-sec" : ""} ${mini ? "mini1" : ""}" data-si="${si}" style="--c:${color}">
+      <section class="sec ${open ? "open" : ""} ${editMode ? "editing" : ""} ${sec.hard ? "hard-sec" : ""} ${saved.unlockAll && !editMode ? "free" : ""} ${mini ? "mini1" : ""}" data-si="${si}" style="--c:${color}">
         ${head}${mini}
         <div class="fold" ${open ? "" : "inert"}><div class="line">`;
     const addStop = `
