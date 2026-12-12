@@ -205,6 +205,16 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .chip-btn[class*="c-"]::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 1.5px var(--surface); }
 .chip-btn.c-r { --k: var(--bad); } .chip-btn.c-y { --k: var(--gold); } .chip-btn.c-g { --k: var(--ok); } .chip-btn.c-n { --k: var(--muted); }
 .btn.train-go { background: var(--train); margin-top: 22px; }
+.tr-tabs { margin: 4px 0 6px; }
+.tr-tabs .chip-btn { flex: 1; justify-content: center; }
+.tr-tabs .tab-p[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
+.ph-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.ph-row { display: flex; align-items: center; gap: 6px; border: 1px solid var(--rule); border-left: 4px solid var(--pink); border-radius: 12px; padding: 4px 6px 4px 0; }
+.ph-open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.ph-open b { font-family: var(--display); font-weight: 500; font-size: 16px; }
+.ph-open small { color: var(--muted); font-size: 13px; }
+.ph-empty { color: var(--muted); margin-top: 18px; }
+.btn.ph-go { background: var(--pink); }
 .btn.train-go:disabled { background: var(--rule); color: var(--muted); }
 .help-btn {
   width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule); background: var(--surface);
@@ -1151,7 +1161,7 @@ function renderMap() {
     if (sec.hard) { practice += html.slice(cut); html = html.slice(0, cut); }
   });
   if (editMode) html += `<div class="add-row"><button class="add-btn add-chapter" id="add-chapter">+ Глава</button><button class="add-btn ai-btn" id="ai-chapter">${svg("spark")}<span>AI</span></button></div>`;
-  if (practice) html += `<div class="practice"><p class="practice-sep"><span>Практика</span></p>${practice}</div>`;
+  // «Трудные фразы» живут в «Тренировке» (вкладка), на карте их нет
   app.innerHTML = html;
 
   // гармошка: открыт только один раздел, клик по заголовку раскрывает/сворачивает
@@ -1465,7 +1475,7 @@ function openStation(i, opts = {}) {
   document.body.classList.add("no-scroll");
   const close = () => {
     sheet.remove(); document.removeEventListener("keydown", onKey);
-    if (editOnly) return opts.onClose?.(); // под страницей осталась «Мои слова»
+    if (editOnly || opts.over) return opts.onClose?.(); // под страницей осталась «Мои слова» или «Тренировка»
     document.body.classList.remove("no-scroll"); renderMap(); app.querySelector(`.stop[data-i="${i}"]`)?.focus();
   };
   const onKey = e => {
@@ -1722,7 +1732,7 @@ function startTraining(t) {
   startLesson({ id: "train", type: "train", title, si: -1, words });
 }
 
-function openTraining() {
+function openTraining(tab = "w") {
   const t = { ...saved.train, colors: [...saved.train.colors] };
   const sheet = document.createElement("div");
   sheet.className = "sheet st-page"; // отдельная страница на весь экран
@@ -1731,18 +1741,58 @@ function openTraining() {
   const onKey = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);
   const ws = wstats();
+  let delKey = null;
+  const wireTop = () => {
+    sheet.querySelector("#tr-close").onclick = close;
+    sheet.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; delKey = null; draw(`[data-tab="${tab}"]`); });
+  };
   const draw = focusSel => {
     const pool = trainPool(t);
     const take = t.size === "all" ? pool.length : Math.min(pool.length, t.size);
     // сколько слов каждого цвета есть в выбранной категории
     const byColor = trainPool({ ...t, colors: ["r", "y", "g", "n"] })
       .reduce((acc, [e]) => { const c = cat(ws[wid(e)]) || "n"; acc[c] = (acc[c] || 0) + 1; return acc; }, {});
-    sheet.innerHTML = `
-      <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="tr-title">
-        <div class="st-top">
+    const hsi = pack().sections.findIndex(x => x.hard), hsec = pack().sections[hsi];
+    const hWords = hsec ? hsec.levels.flatMap(l => l.words) : [];
+    const tabs = `<div class="chips tr-tabs" role="tablist">
+          <button class="chip-btn" role="tab" data-tab="w" aria-pressed="${tab === "w"}">Слова</button>
+          <button class="chip-btn tab-p" role="tab" data-tab="p" aria-pressed="${tab === "p"}">Трудные фразы${hWords.length ? `<small>${hWords.length}</small>` : ""}</button>
+        </div>`;
+    const top = `<div class="st-top">
           <button class="icon-btn st-back" id="tr-close" aria-label="Назад">${svg("chev")}</button>
           <div class="st-head"><h2 id="tr-title">Тренировка</h2></div>
-        </div>
+        </div>${tabs}`;
+    if (tab === "p") {
+      const nodes = buildNodes(), pws = phraseStats();
+      const rows = nodes.map((n, i) => ({ n, i })).filter(x => x.n.si === hsi && x.n.type === "level");
+      sheet.innerHTML = `
+      <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="tr-title">
+        ${top}
+        <p>Фразы с вашими красными словами. Создаются кнопкой ✨ в главе, где есть красные слова, или в меню AI на станции.</p>
+        ${rows.length ? `<div class="ph-list">${rows.map(({ n, i }, li) => `
+          <div class="ph-row">
+            <button class="ph-open" data-i="${i}"><b>${n.title}</b><small>${n.words.length} фраз</small>${colorBar(n.words, pws)}</button>
+            ${delKey === li ? `<button class="del-confirm" data-phdel="${li}">Удалить</button>`
+              : `<button class="minus" data-phdel="${li}" aria-label="Удалить станцию фраз" title="Удалить">${svg("trash")}</button>`}
+          </div>`).join("")}</div>
+        <button class="btn train-go ph-go" id="ph-all">Играть все фразы · ${hWords.length}</button>`
+        : `<p class="ph-empty">Фраз пока нет. Откройте главу с красными словами и нажмите ✨.</p>`}
+      </div>`;
+      wireTop();
+      sheet.querySelectorAll(".ph-open").forEach(b => b.onclick = () => openStation(+b.dataset.i, { over: true, onClose: () => sheet.isConnected && draw() }));
+      sheet.querySelectorAll("[data-phdel]").forEach(b => b.onclick = () => {
+        const li = +b.dataset.phdel;
+        if (delKey !== li) { delKey = li; return draw(`[data-phdel="${li}"]`); }
+        delKey = null; deleteStation(hsi, li); draw();
+      });
+      sheet.querySelector("#ph-all")?.addEventListener("click", () => startLesson({ id: "train", type: "train", chapter: true, redeem: true, record: true, si: hsi,
+        title: `${uiTitle(hsec.title)} · все фразы`, words: hWords }));
+      sheet.querySelector(focusSel || "#tr-close").focus();
+      return;
+    }
+    sheet.innerHTML = `
+      <div class="sheet-card st-card" role="dialog" aria-modal="true" aria-labelledby="tr-title">
+        ${top}
         <p>Слова из уже открытых станций. ${trainRulesText()}</p>
 
         <h3>Категория</h3>
@@ -1765,7 +1815,7 @@ function openTraining() {
 
         <button class="btn train-go" id="tr-start" ${take ? "" : "disabled"}>${take ? `Начать · ${take} слов` : "Нет подходящих слов"}</button>
       </div>`;
-    sheet.querySelector("#tr-close").onclick = close;
+    wireTop();
     sheet.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { t.cat = b.dataset.cat; draw(`[data-cat="${t.cat}"]`); });
     sheet.querySelectorAll("[data-col]").forEach(b => b.onclick = () => {
       const k = b.dataset.col;
@@ -4186,6 +4236,7 @@ function startLesson(node) {
   sheet.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
 function beginLesson(node) {
+  document.querySelectorAll(".sheet").forEach(x => x.remove()); document.body.classList.remove("no-scroll"); // урок — поверх всего
   ttsPrefetch(node.words.map(w => w[0].split("|")[0]), pack().target || saved.target);
   openSection = null; // после урока карта снова раскроет текущий раздел
   const isTrain = node.type === "train";
