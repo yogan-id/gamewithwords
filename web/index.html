@@ -455,6 +455,10 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .stop-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .stop-name { font-family: var(--display); font-weight: 500; font-size: 16px; }
 .stop.locked .stop-name { color: var(--muted); }
+.cbar { display: flex; width: 100%; max-width: 160px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--rule); margin-top: 3px; }
+.cbar i { display: block; height: 100%; }
+.cbar i.g { background: var(--ok); } .cbar i.r { background: var(--bad); }
+.line-title .cbar { margin-top: 5px; }
 .stop-meta { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .chip {
   font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
@@ -903,6 +907,14 @@ const wstats = () => (saved.wordStats[saved.lang] ||= {});
    в настройках можно включить учёт вместе со словами (phrasesCount) — тогда пишется в общую статистику */
 const phrasesApart = () => !saved.phrasesCount;
 const phraseStats = () => phrasesApart() ? ((saved.phraseStats ||= {})[saved.lang] ||= {}) : wstats();
+/* полоска прогресса: доля зелёных, красных и неотмеченных слов; пусто, если ничего не отмечено */
+function colorBar(words, ws) {
+  const seen = new Set(); let g = 0, r = 0, n = 0;
+  words.forEach(([e]) => { const id = wid(e); if (seen.has(id)) return; seen.add(id); const c = cat(ws[id]); c === "g" ? g++ : c === "r" ? r++ : n++; });
+  if (!g && !r) return "";
+  const t = g + r + n, p = x => (x / t * 100).toFixed(1) + "%";
+  return `<span class="cbar" title="Зелёные ${g} · красные ${r} · без цвета ${n}"><i class="g" style="width:${p(g)}"></i><i class="r" style="width:${p(r)}"></i></span>`;
+}
 const statsFor = si => (si >= 0 && pack().sections[si]?.hard) ? phraseStats() : wstats();
 
 function counterRow(g, y, r, t, big, link) {
@@ -1074,6 +1086,7 @@ function renderMap() {
     const open = renHere || (openSection === null ? isCurrent : openSection === si);
     const status = secDone ? "пройдена" : isCurrent ? "текущая" : secLocked ? "закрыта" : "";
     const chKey = `ch:${si}`;
+    const sws = statsFor(si), secBar = editMode ? "" : colorBar(sec.levels.flatMap(l => l.words), sws);
     const badge = sec.hard ? `<span class="line-badge hard-badge">${svg("spark")}</span>` : `<span class="line-badge">${si + 1}</span>`;
     const label = sec.hard ? "Практика" : `Глава ${si + 1}`;
     const head = editMode
@@ -1087,7 +1100,7 @@ function renderMap() {
          </div>`
       : `<button class="line-head ${secLocked ? "locked" : ""} ${secDone ? "finished" : ""}" aria-expanded="${open}">
            ${badge}
-           <span class="line-title"><small>${sec.hard ? "Фразы с трудными словами" : `Глава ${si + 1}${status ? ` · ${status}` : ""}`}</small><b>${sec.title}</b></span>
+           <span class="line-title"><small>${sec.hard ? "Фразы с трудными словами" : `Глава ${si + 1}${status ? ` · ${status}` : ""}`}</small><b>${sec.title}</b>${secBar}</span>
            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
          </button>`;
     const chN = sec.levels.reduce((a, l) => a + l.words.length, 0), redT = sec.hard ? 0 : hardTodo(si, null).length;
@@ -1109,7 +1122,7 @@ function renderMap() {
       const li = n.type === "level" ? liC++ : -1;
       const locked = lockedAt[i];
       const current = i === firstOpen;
-      const text = `<span class="stop-text"><span class="stop-name">${n.title}</span><span class="stop-meta">${n.words.length} слов</span></span>`;
+      const text = `<span class="stop-text"><span class="stop-name">${n.title}</span><span class="stop-meta">${n.words.length} слов</span>${editMode || n.type === "exam" ? "" : colorBar(n.words, sws)}</span>`;
       if (editMode) {
         if (n.type === "exam") { html += addStop.replace('class="stop add-stop"', `class="stop add-stop" data-li="${liC}"`); added = true; }
         const key = `lv:${i}`;
