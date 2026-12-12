@@ -677,6 +677,8 @@ body.no-scroll { overflow: hidden; }
 .flag svg { display: block; width: 100%; height: 100%; }
 .dict-name { display: inline-flex; align-items: center; gap: 10px; }
 .lang-pick small { color: var(--muted); font-size: 13px; text-align: right; }
+.lay-pick { flex-direction: column; align-items: flex-start; gap: 4px; }
+.lay-pick small { text-align: left; }
 .lang-pick:hover:not(:disabled) { border-color: var(--l2); }
 .lang-pick:disabled { opacity: .5; cursor: default; }
 .lang-row {
@@ -850,20 +852,31 @@ const DB = {};
 const LANGS = window.LANGS || {};
 const TEMPLATE = window.TEMPLATE || { sections: [] };
 const tplKey = (n, t) => `tpl-${n}-${t}`;
+const tplcKey = (n, t) => `tplc-${n}-${t}`; // тот же курс «по частям речи»: одна станция на часть речи
 function pairReady(n, t) {
   if (n === t || !LANGS[n] || !LANGS[t]) return false;
   return TEMPLATE.sections.every(sec => sec.levels.every(l => l.concepts.every(c => LANGS[n].words[c] && LANGS[t].words[c])));
 }
-function buildTemplateDict(n, t) {
+function buildTemplateDict(n, t, compact) {
+  const pair = c => [LANGS[t].words[c], LANGS[n].words[c]]; // [изучаемый, родной]
+  if (compact) return { // одна глава, в ней по станции на часть речи — все глаголы вместе и т. д.
+    name: `Старт · ${LANGS[t].self} · части речи`, native: n, target: t, template: true,
+    desc: "Стартовый курс по частям речи: все глаголы, наречия, существительные и прилагательные — по одной станции",
+    sections: [{ title: "Части речи", levels: TEMPLATE.sections.map((sec, i) => ({
+      id: `c${i + 1}-${sec.levels[0].cat}`, title: sec.title, cat: sec.levels[0].cat, words: sec.levels.flatMap(l => l.concepts.map(pair))
+    })) }]
+  };
   return {
     name: `Старт · ${LANGS[t].self}`, native: n, target: t, template: true,
     desc: "Стартовый курс: глаголы, наречия, существительные и прилагательные — 440 слов",
     sections: TEMPLATE.sections.map(sec => ({ title: sec.title, levels: sec.levels.map(l => ({
-      id: l.id, title: l.title, cat: l.cat, words: l.concepts.map(c => [LANGS[t].words[c], LANGS[n].words[c]]) // [изучаемый, родной]
+      id: l.id, title: l.title, cat: l.cat, words: l.concepts.map(pair)
     })) }))
   };
 }
-Object.keys(LANGS).forEach(n => Object.keys(LANGS).forEach(t => { if (pairReady(n, t)) DB[tplKey(n, t)] = buildTemplateDict(n, t); }));
+Object.keys(LANGS).forEach(n => Object.keys(LANGS).forEach(t => { if (pairReady(n, t)) {
+  DB[tplKey(n, t)] = buildTemplateDict(n, t); DB[tplcKey(n, t)] = buildTemplateDict(n, t, true);
+} }));
 const BUILTIN_DB = Object.assign({}, DB); // встроенные базы — чтобы можно было вернуться к ним после импорта
 /* цвет главы по состоянию: пройдена — зелёная, закрыта — серая, текущая — синяя */
 const sectionColor = (done, locked) => done ? "var(--ok)" : locked ? "var(--muted)" : "var(--l2)";
@@ -2316,16 +2329,17 @@ function removeDict(k) {
   store.save(saved);
 }
 /* ----- добавление: родной язык → что учить; для пары сразу добавляется стартовый курс ----- */
-function renderOnboarding(native) {
+function renderOnboarding(native, target) {
   screen = "onboard";
   onbNative = native || null; setDocLang();
+  if (native && target) return renderLayoutPick(native, target);
   app.style.setProperty("--c", "var(--l2)");
   const langs = Object.entries(LANGS);
   const step = native ? 2 : 1;
   let list = "";
   if (step === 1) list = langs.map(([k, l]) => `<button class="lang-pick" data-native="${k}">${flag(k)}<b data-notr>${esc(l.self)}</b><small>${esc(l.name)}</small></button>`).join("");
   if (step === 2) list = langs.filter(([k]) => k !== native).map(([k, l]) => {
-    const ok = !!DB[tplKey(native, k)], have = myDicts().includes(tplKey(native, k));
+    const ok = !!DB[tplKey(native, k)], have = myDicts().includes(tplKey(native, k)) && myDicts().includes(tplcKey(native, k));
     return `<button class="lang-pick" data-target="${k}" ${ok ? "" : "disabled"}>
       ${flag(k)}<b data-notr>${esc(l.self)}</b><small>${!ok ? "скоро" : have ? "уже добавлен" : esc(l.name)}</small></button>`;
   }).join("");
@@ -2336,7 +2350,7 @@ function renderOnboarding(native) {
   };
   app.innerHTML = `
     <div class="onb">
-      <p class="onb-step">Шаг ${step} из 2</p>
+      <p class="onb-step">Шаг ${step} из 3</p>
       <h1 class="page-title">${titles[step]}</h1>
       <p class="page-note">${notes[step]}</p>
       <div class="lang-list">${list}</div>
@@ -2345,8 +2359,26 @@ function renderOnboarding(native) {
   app.querySelectorAll("[data-native]").forEach(b => b.onclick = () => renderOnboarding(b.dataset.native));
   document.getElementById("onb-back")?.addEventListener("click", () => renderOnboarding());
   document.getElementById("onb-cancel")?.addEventListener("click", () => { onbNative = null; renderDicts(); });
-  app.querySelectorAll("[data-target]").forEach(b => b.onclick = () => {
-    const target = b.dataset.target, k = tplKey(native, target);
+  app.querySelectorAll("[data-target]").forEach(b => b.onclick = () => renderLayoutPick(native, b.dataset.target));
+}
+/* шаг 3: как разложить стартовый курс — по темам или по частям речи */
+function renderLayoutPick(native, target) {
+  const opts = [
+    [tplKey(native, target), "По темам", "4 главы, 22 станции по 20 слов"],
+    [tplcKey(native, target), "По частям речи", "4 станции: все глаголы, все наречия, все существительные, все прилагательные"]
+  ];
+  app.innerHTML = `
+    <div class="onb">
+      <p class="onb-step">Шаг 3 из 3</p>
+      <h1 class="page-title">Как разложить слова?</h1>
+      <p class="page-note">Слова одни и те же — 440 базовых слов. Можно добавить оба варианта.</p>
+      <div class="lang-list">${opts.map(([k, t, d]) => `<button class="lang-pick lay-pick" data-lay="${k}">
+        <b>${t}</b><small>${myDicts().includes(k) ? "уже добавлен" : d}</small></button>`).join("")}</div>
+      <button class="btn ghost" id="onb-back">Назад</button>
+    </div>`;
+  document.getElementById("onb-back").onclick = () => renderOnboarding(native);
+  app.querySelectorAll("[data-lay]").forEach(b => b.onclick = () => {
+    const k = b.dataset.lay;
     saved.myDicts = [...new Set([...myDicts(), k])];
     saved.native = native; saved.target = target; saved.lang = k;
     store.save(saved); openSection = null; onbNative = null;
@@ -3039,7 +3071,7 @@ const EN = {
   "Пара:": "Pair:", ". Сменить — в настройках, раздел «Языки».": ". Change it in Settings → Languages.",
   "Создавать, редактировать и удалять словари можно в режиме админа (шестерёнка → «Режим админа»).": "You can create, edit and delete dictionaries in admin mode (gear → “Admin mode”).",
   // первый запуск
-  "Что хотите учить?": "What do you want to learn?", "Ваш родной язык": "Your native language",
+  "Что хотите учить?": "What do you want to learn?", "Ваш родной язык": "Your native language", "Части речи": "Parts of speech", "По темам": "By topic", "По частям речи": "By part of speech", "Как разложить слова?": "How to arrange the words?", "4 главы, 22 станции по 20 слов": "4 chapters, 22 stations of 20 words", "4 станции: все глаголы, все наречия, все существительные, все прилагательные": "4 stations: all verbs, all adverbs, all nouns, all adjectives", "Слова одни и те же — 440 базовых слов. Можно добавить оба варианта.": "The words are the same — 440 basic words. You can add both.", "Стартовый курс по частям речи: все глаголы, наречия, существительные и прилагательные — по одной станции": "Starter course by part of speech: all verbs, adverbs, nouns and adjectives — one station each",
   "Языков пока немного — новые добавляются одним файлом в папке words/lang.": "Only a few languages so far — each new one is a single file in words/lang.",
   // тренировка
   "Категория": "Category", "Какие слова": "Which words", "Сколько слов за раз": "Words per round", "Все": "All",
@@ -3128,6 +3160,7 @@ const EN_PATTERNS = [
   [/^Шаг (\d) из 2$/, "Step $1 of 2"],
   [/^Шаг (\d) из 3$/, "Step $1 of 3"],
   [/^(.+) · словарей: (\d+)$/, (m, a, n) => `${tx(a)} · dictionaries: ${n}`],
+  [/^Старт · (.+) · части речи$/, "Starter · $1 · parts of speech"],
   [/^Старт · (.+)$/, "Starter · $1"],
   [/^(.+) · стартовый курс ~150 слов$/, (m, a) => `${tx(a)} · starter course ~150 words`],
   [/^…и ещё (\d+)$/, "…and $1 more"],
@@ -3347,7 +3380,7 @@ const NO = {
   "Скрыть? Прогресс сохранится": "Skjule? Fremdriften beholdes",
   "Пара:": "Par:", ". Сменить — в настройках, раздел «Языки».": ". Bytt i Innstillinger → Språk.",
   "Создавать, редактировать и удалять словари можно в режиме админа (шестерёнка → «Режим админа»).": "Du kan lage, redigere og slette ordbøker i adminmodus (tannhjul → «Adminmodus»).",
-  "Что хотите учить?": "Hva vil du lære?", "Ваш родной язык": "Morsmålet ditt",
+  "Что хотите учить?": "Hva vil du lære?", "Ваш родной язык": "Morsmålet ditt", "Части речи": "Ordklasser", "По темам": "Etter tema", "По частям речи": "Etter ordklasse", "Как разложить слова?": "Hvordan ordne ordene?", "4 главы, 22 станции по 20 слов": "4 kapitler, 22 stasjoner med 20 ord", "4 станции: все глаголы, все наречия, все существительные, все прилагательные": "4 stasjoner: alle verb, alle adverb, alle substantiv, alle adjektiv", "Слова одни и те же — 440 базовых слов. Можно добавить оба варианта.": "Ordene er de samme — 440 grunnleggende ord. Du kan legge til begge.", "Стартовый курс по частям речи: все глаголы, наречия, существительные и прилагательные — по одной станции": "Startkurs etter ordklasse: alle verb, adverb, substantiv og adjektiv — én stasjon hver",
   "Языков пока немного — новые добавляются одним файлом в папке words/lang.": "Foreløpig få språk — hvert nytt språk er én fil i words/lang.",
   "Категория": "Kategori", "Какие слова": "Hvilke ord", "Сколько слов за раз": "Ord per runde", "Все": "Alle",
   "Красные": "Røde", "Жёлтые": "Gule", "Зелёные": "Grønne", "Новые": "Nye", "Нет подходящих слов": "Ingen passende ord",
@@ -3425,6 +3458,7 @@ const NO_PATTERNS = [
   [/^Шаг (\d) из 2$/, "Steg $1 av 2"],
   [/^Шаг (\d) из 3$/, "Steg $1 av 3"],
   [/^(.+) · словарей: (\d+)$/, (m, a, n) => `${tx(a)} · ordbøker: ${n}`],
+  [/^Старт · (.+) · части речи$/, "Start · $1 · ordklasser"],
   [/^Старт · (.+)$/, "Start · $1"],
   [/^(.+) · стартовый курс ~150 слов$/, (m, a) => `${tx(a)} · startkurs ~150 ord`],
   [/^…и ещё (\d+)$/, "…og $1 til"],
@@ -3599,7 +3633,7 @@ const JA = {
   "Скрыть? Прогресс сохранится": "非表示にしますか？進捗は残ります",
   "Пара:": "ペア:", ". Сменить — в настройках, раздел «Языки».": "。変更は 設定 → 言語 から。",
   "Создавать, редактировать и удалять словари можно в режиме админа (шестерёнка → «Режим админа»).": "辞書の作成・編集・削除は管理者モードで行えます（歯車 → 「管理者モード」）。",
-  "Что хотите учить?": "何を学びますか？", "Ваш родной язык": "あなたの母語",
+  "Что хотите учить?": "何を学びますか？", "Ваш родной язык": "あなたの母語", "Части речи": "品詞", "По темам": "テーマ別", "По частям речи": "品詞別", "Как разложить слова?": "単語の並べ方は？", "4 главы, 22 станции по 20 слов": "4章・各20語の22ステーション", "4 станции: все глаголы, все наречия, все существительные, все прилагательные": "4ステーション：動詞・副詞・名詞・形容詞をすべて", "Слова одни и те же — 440 базовых слов. Можно добавить оба варианта.": "単語は同じ基本440語です。両方追加できます。", "Стартовый курс по частям речи: все глаголы, наречия, существительные и прилагательные — по одной станции": "品詞別スターターコース：動詞・副詞・名詞・形容詞をそれぞれ1ステーションに",
   "Языков пока немного — новые добавляются одним файлом в папке words/lang.": "言語はまだ少数です。新しい言語は words/lang にファイルを1つ追加するだけです。",
   "Категория": "カテゴリー", "Какие слова": "どの単語", "Сколько слов за раз": "1回の単語数", "Все": "すべて",
   "Красные": "赤", "Жёлтые": "黄", "Зелёные": "緑", "Новые": "新規", "Нет подходящих слов": "該当する単語がありません",
@@ -3676,7 +3710,9 @@ const JA_PATTERNS = [
   [/^Тренировка · (.+)$/, (m, a) => `トレーニング · ${tx(a)}`],
   [/^Шаг (\d) из 2$/, "ステップ $1/2"],
   [/^Шаг (\d) из 3$/, "ステップ $1/3"],
+  [/^Шаг (\d) из 3$/, "ステップ $1/3"],
   [/^(.+) · словарей: (\d+)$/, (m, a, n) => `${tx(a)} · 辞書 ${n}`],
+  [/^Старт · (.+) · части речи$/, "スターター · $1 · 品詞別"],
   [/^Старт · (.+)$/, "スターター · $1"],
   [/^(.+) · стартовый курс ~150 слов$/, (m, a) => `${tx(a)} · スターターコース 約150語`],
   [/^…и ещё (\d+)$/, "…ほか$1件"],
