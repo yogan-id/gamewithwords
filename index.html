@@ -434,6 +434,8 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .stop:first-child::before { top: 50%; }
 .stop:last-child::before { bottom: 50%; }
 .stop.passed { --rail: var(--c); }
+.stop.passed + .stop:not(.passed)::before { background: linear-gradient(var(--c) 50%, var(--rule) 50%); } /* линия доходит до следующей станции */
+.stop.passed + .stop:not(.passed):last-child::before { background: var(--c); }
 .dot {
   position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
   width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 6px solid var(--c);
