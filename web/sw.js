@@ -1,8 +1,8 @@
 /* Офлайн-режим.
-   - Страница и словари (index.html, words/*.js): сначала из сети — так новая версия видна сразу при запуске;
+   - Страница и словари (index.html, words/*.js, words/*.csv): сначала из сети — так новая версия видна сразу при запуске;
      без интернета или если сеть не ответила за 4 секунды — из кэша.
    - Остальное (иконки, шрифты): сразу из кэша, а в фоне обновляется из сети. */
-const VERSION = "gww-3";
+const VERSION = "gww-4";
 const CORE = ["./", "index.html", "words/start.js", "manifest.webmanifest",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png"];
 
@@ -20,7 +20,7 @@ self.addEventListener("fetch", e => {
   const sameOrigin = url.origin === location.origin;
   const isFont = /fonts\.(googleapis|gstatic)\.com/.test(req.url);
   if (!sameOrigin && !isFont) return;
-  const appFile = sameOrigin && (req.mode === "navigate" || /\/$|\.html$|\/words\/.+\.js$/.test(url.pathname));
+  const appFile = sameOrigin && (req.mode === "navigate" || /\/$|\.html$|\/words\/.+\.(js|csv)$/.test(url.pathname));
   e.respondWith(caches.open(VERSION).then(async cache => {
     const cached = await cache.match(req, { ignoreSearch: sameOrigin });
     // для страницы — запрос по адресу (запрос навигации нельзя копировать с параметрами), с проверкой свежести
