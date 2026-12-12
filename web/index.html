@@ -852,6 +852,11 @@ const DB = {};
 const LANGS = window.LANGS || {};
 const TEMPLATE = window.TEMPLATE || { sections: [] };
 const tplKey = (n, t) => `tpl-${n}-${t}`;
+/* большие готовые словари: CSV в папке words, при выборе превращаются в «ваш» словарь */
+const EXTRA_DICTS = {
+  "ru-no": { file: "extra-ru-no.csv", name: "Norsk · большой словарь", title: "Большой словарь · 4062 слова",
+    note: "Глаголы, прилагательные, существительные и наречия — по 20 слов в станции" }
+};
 const tplcKey = (n, t) => `tplc-${n}-${t}`; // тот же курс «по частям речи»: одна станция на часть речи
 function pairReady(n, t) {
   if (n === t || !LANGS[n] || !LANGS[t]) return false;
@@ -2367,18 +2372,41 @@ function renderLayoutPick(native, target) {
     [tplKey(native, target), "По темам", "4 главы, 22 станции по 20 слов"],
     [tplcKey(native, target), "По частям речи", "4 станции: все глаголы, все наречия, все существительные, все прилагательные"]
   ];
+  const extra = EXTRA_DICTS[`${native}-${target}`]; // большой готовый словарь для пары, если есть
+  if (extra) opts.push(["extra", extra.title, extra.note]);
+  const extraHave = () => extra && Object.values(saved.customDB).some(v => v.db && v.db.src === extra.file);
   app.innerHTML = `
     <div class="onb">
       <p class="onb-step">Шаг 3 из 3</p>
       <h1 class="page-title">Как разложить слова?</h1>
-      <p class="page-note">Слова одни и те же — 440 базовых слов. Можно добавить оба варианта.</p>
+      <p class="page-note">${extra ? "Первые два — одни и те же 440 базовых слов. Можно добавить несколько вариантов." : "Слова одни и те же — 440 базовых слов. Можно добавить оба варианта."}</p>
       <div class="lang-list">${opts.map(([k, t, d]) => `<button class="lang-pick lay-pick" data-lay="${k}">
-        <b>${t}</b><small>${myDicts().includes(k) ? "уже добавлен" : d}</small></button>`).join("")}</div>
+        <b>${t}</b><small>${(k === "extra" ? extraHave() : myDicts().includes(k)) ? "уже добавлен" : d}</small></button>`).join("")}</div>
+      <p class="page-note" id="lay-msg" hidden></p>
       <button class="btn ghost" id="onb-back">Назад</button>
     </div>`;
   document.getElementById("onb-back").onclick = () => renderOnboarding(native);
-  app.querySelectorAll("[data-lay]").forEach(b => b.onclick = () => {
+  app.querySelectorAll("[data-lay]").forEach(b => b.onclick = async () => {
     const k = b.dataset.lay;
+    if (k === "extra") { // скачать CSV и сохранить как свой словарь (его можно править как угодно)
+      const msg = document.getElementById("lay-msg"); msg.hidden = false; msg.textContent = "Загружаю словарь…";
+      app.querySelectorAll("[data-lay]").forEach(x => x.disabled = true);
+      try {
+        const r = await fetch(`words/${extra.file}`); if (!r.ok) throw new Error(r.status);
+        const res = csvToDB(await r.text(), extra.name);
+        if (res.errors.length) throw new Error(res.errors[0]);
+        const db = Object.assign(res.db, { native, target, src: extra.file, desc: extra.note });
+        const key = `u-${Date.now().toString(36)}`;
+        saved.customDB[key] = { importedAt: Date.now(), db }; DB[key] = db;
+        saved.native = native; saved.target = target; saved.lang = key;
+        store.save(saved); openSection = null; onbNative = null;
+        setDocLang(); renderMap();
+      } catch (e) {
+        msg.textContent = "Не удалось загрузить словарь. Проверьте интернет и попробуйте ещё раз.";
+        app.querySelectorAll("[data-lay]").forEach(x => x.disabled = false);
+      }
+      return;
+    }
     saved.myDicts = [...new Set([...myDicts(), k])];
     saved.native = native; saved.target = target; saved.lang = k;
     store.save(saved); openSection = null; onbNative = null;
