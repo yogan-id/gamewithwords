@@ -857,7 +857,7 @@ function pairReady(n, t) {
 function buildTemplateDict(n, t) {
   return {
     name: `Старт · ${LANGS[t].self}`, native: n, target: t, template: true,
-    desc: "Стартовый курс: база и фразы, глаголы, прилагательные, наречия, существительные, числа",
+    desc: "Стартовый курс: глаголы, наречия, существительные и прилагательные — 440 слов",
     sections: TEMPLATE.sections.map(sec => ({ title: sec.title, levels: sec.levels.map(l => ({
       id: l.id, title: l.title, cat: l.cat, words: l.concepts.map(c => [LANGS[t].words[c], LANGS[n].words[c]]) // [изучаемый, родной]
     })) }))
@@ -2491,7 +2491,7 @@ async function aiGenerateChapter(topic, nStations, nWords, ctx = null, focus = n
     fallbacks: "default",
     output_config: { effort: "low", format: { type: "json_schema", schema: aiSchema(cats.map(([k]) => k)) } },
     system: `You build chapters for a vocabulary trainer app. The learner's native language is ${lang(native)}; they are learning ${lang(target)}.
-Write chapter and station titles in ${lang(uiLang())} — the language of the app interface, even if it differs from the native language. "word" is in the target language, "translation" in the native language.
+Write chapter and station titles in ${saved.aiTitlesTarget ? `${lang(target)} — the language being learned` : `${lang(uiLang())} — the language of the app interface, even if it differs from the native language`}. "word" is in the target language, "translation" in the native language.
 Use dictionary forms (infinitive without "to" for English verbs), everyday frequent vocabulary, and accurate, natural translations.
 Phrases and sentences get exactly one version and one translation: no synonyms, no alternatives. Start them with a capital letter.
 Group words into stations by meaning. Pick each station's label from these keys: ${cats.map(([k, v]) => `${k} = ${v}`).join(", ")}.
@@ -2740,7 +2740,7 @@ const SB_URL = "https://yuvgdzwgsjlmbgbyglgf.supabase.co";
 const SB_KEY = "sb_publishable_cWK8rr03Cj-UxFZRsd-Btg_2mAuTfN1"; // публичный ключ: без входа по нему ничего не прочитать (правила доступа в базе)
 const SB_SDK = "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SYNC_KEY = "gww-sync";
-const SYNC_SETTINGS = ["mode", "loop", "phrasesCount", "phraseStats", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
+const SYNC_SETTINGS = ["aiTitlesTarget", "mode", "loop", "phrasesCount", "phraseStats", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
   "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart", "cloudVoices"]; // голоса устройства (voices) у каждого устройства свои и не синхронизируются
 const acct = { sb: null, session: null, perms: null, status: "", at: 0, error: "" };
 let sbLoading = null;
@@ -2975,6 +2975,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Основные действия": "Basic actions", "Повседневная жизнь": "Everyday life", "Общение": "Communication", "Мысли и чувства": "Thoughts and feelings", "Движение": "Movement", "Частота": "Frequency", "Место и направление": "Place and direction", "Образ действия": "Manner", "Степень и мера": "Degree and amount", "Дом и квартира": "Home and flat", "Еда и напитки": "Food and drinks", "Город и транспорт": "Town and transport", "Тело и здоровье": "Body and health", "Время и природа": "Time and nature", "Размер и форма": "Size and shape", "Характер и чувства": "Character and feelings", "Внешность и состояние": "Appearance and condition", "Свойства вещей": "Properties of things", "Оценка": "Evaluation", "Стартовый курс: глаголы, наречия, существительные и прилагательные — 440 слов": "Starter course: verbs, adverbs, nouns and adjectives — 440 words",
   "Играть все фразы": "Play all phrases", "Играть всю главу": "Play whole chapter", "Фразы попадут в блок «Практика», в станции с названиями исходных станций.": "Phrases go to the Practice block, into stations named after the source stations.",
   "Вся глава": "Whole chapter", "Фразы из красных": "Phrases from red", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "AI will write one phrase for each red word in this chapter that doesn't have one yet.",
   "Свернуть / развернуть": "Collapse / expand",
@@ -3286,6 +3287,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Основные действия": "Grunnleggende handlinger", "Повседневная жизнь": "Hverdagsliv", "Общение": "Kommunikasjon", "Мысли и чувства": "Tanker og følelser", "Движение": "Bevegelse", "Частота": "Hyppighet", "Место и направление": "Sted og retning", "Образ действия": "Måte", "Степень и мера": "Grad og mengde", "Дом и квартира": "Hus og leilighet", "Еда и напитки": "Mat og drikke", "Город и транспорт": "By og transport", "Тело и здоровье": "Kropp og helse", "Время и природа": "Tid og natur", "Размер и форма": "Størrelse og form", "Характер и чувства": "Personlighet og følelser", "Внешность и состояние": "Utseende og tilstand", "Свойства вещей": "Egenskaper ved ting", "Оценка": "Vurdering", "Стартовый курс: глаголы, наречия, существительные и прилагательные — 440 слов": "Startkurs: verb, adverb, substantiv og adjektiv — 440 ord",
   "Играть все фразы": "Spill alle frasene", "Играть всю главу": "Spill hele kapitlet", "Фразы попадут в блок «Практика», в станции с названиями исходных станций.": "Frasene havner i Praksis-blokken, i stasjoner med samme navn som kildestasjonene.",
   "Вся глава": "Hele kapitlet", "Фразы из красных": "Fraser fra røde", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "AI lager én frase for hvert rødt ord i dette kapitlet som ikke har en ennå.",
   "Свернуть / развернуть": "Skjul / vis",
@@ -3537,6 +3539,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Основные действия": "基本の動作", "Повседневная жизнь": "日常生活", "Общение": "コミュニケーション", "Мысли и чувства": "考えと気持ち", "Движение": "移動", "Частота": "頻度", "Место и направление": "場所と方向", "Образ действия": "やり方", "Степень и мера": "程度と量", "Дом и квартира": "家とアパート", "Еда и напитки": "食べ物と飲み物", "Город и транспорт": "町と交通", "Тело и здоровье": "体と健康", "Время и природа": "時間と自然", "Размер и форма": "大きさと形", "Характер и чувства": "性格と気持ち", "Внешность и состояние": "見た目と状態", "Свойства вещей": "物の性質", "Оценка": "評価", "Стартовый курс: глаголы, наречия, существительные и прилагательные — 440 слов": "スターターコース：動詞・副詞・名詞・形容詞 — 440語",
   "Играть все фразы": "全フレーズをプレイ", "Играть всю главу": "章全体をプレイ", "Фразы попадут в блок «Практика», в станции с названиями исходных станций.": "フレーズは「練習」の、元の駅と同じ名前の駅に入ります。",
   "Вся глава": "章全体", "Фразы из красных": "赤からフレーズ", "AI составит по одной фразе на каждое красное слово этой главы, для которого фразы ещё нет.": "この章のフレーズがまだない赤い単語ごとに、AIがフレーズを1つ作ります。",
   "Свернуть / развернуть": "折りたたむ / 開く",
@@ -3863,6 +3866,8 @@ function openSettings() {
       </form>
       ${aiKey() ? `<button class="btn ghost dict-danger" id="ai-key-del">Удалить ключ</button>` : ""}
       <p class="ai-set-msg" id="ai-key-msg" aria-live="polite"></p>
+      <div class="toggles"><button class="toggle" role="switch" data-key="aiTitlesTarget" aria-checked="${!!saved.aiTitlesTarget}">
+        <span><b>Названия на изучаемом языке</b><small>AI называет главы и станции на языке, который вы учите; выключено — на языке интерфейса</small></span><i></i></button></div>
 
       <h3>Прохождение</h3>
       <div class="toggles">

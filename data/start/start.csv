@@ -1,220 +1,441 @@
-Глава;Станция;Категория;ru;en;no;ja;uk;fi;it
-База;Местоимения;pron;я;I;jeg;私|わたし|watashi;я;minä;io
-База;Местоимения;pron;ты;you;du;あなた|anata;ти;sinä;tu
-База;Местоимения;pron;он;he;han;彼|かれ|kare;він;hän (mies)|hän;lui
-База;Местоимения;pron;она;she;hun;彼女|かのじょ|kanojo;вона;hän (nainen)|hän;lei
-База;Местоимения;pron;оно;it;den;それ|sore;воно;se;esso
-База;Местоимения;pron;мы;we;vi;私たち|わたしたち|watashitachi;ми;me;noi
-База;Местоимения;pron;они;they;de;彼ら|かれら|karera;вони;he;loro
-База;Местоимения;pron;мой;my;min;私の|わたしの|watashi no;мій;minun;mio
-База;Местоимения;pron;этот;this;denne;これ|kore;цей;tämä;questo
-База;Местоимения;pron;тот;that;den der;あれ|are;той;tuo;quello
-База;Местоимения;pron;здесь;here;her;ここ|koko;тут;täällä;qui|qua
-База;Местоимения;pron;там;there;der;そこ|soko;там;siellä;lì|là
-База;Вопросы;q;что;what;hva;何|なに|nani;що;mikä;che cosa|cosa
-База;Вопросы;q;кто;who;hvem;誰|だれ|dare;хто;kuka;chi
-База;Вопросы;q;где;where;hvor;どこ|doko;де;missä;dove
-База;Вопросы;q;когда;when;når;いつ|itsu;коли;milloin;quando
-База;Вопросы;q;почему;why;hvorfor;なぜ|naze;чому;miksi;perché
-База;Вопросы;q;как;how;hvordan;どう|dou;як;miten;come
-База;Вопросы;q;который;which;hvilken;どれ|dore;котрий;kumpi;quale
-База;Вопросы;q;сколько;how much;hvor mye;いくら|ikura;скільки;kuinka paljon;quanto
-База;Фразы;phr;привет;hello;hei;こんにちは|konnichiwa;привіт;hei;ciao|salve
-База;Фразы;phr;пока;bye;ha det;じゃあね|jaa ne;бувай;moikka;a dopo|ciao
-База;Фразы;phr;до свидания;goodbye;ha det bra;さようなら|sayounara;до побачення;näkemiin;arrivederci
-База;Фразы;phr;как дела?;how are you?;hvordan går det?;元気ですか|げんきですか|genki desu ka;як справи?;mitä kuuluu?;come stai?
-База;Фразы;phr;спасибо;thank you;takk;ありがとう|arigatou;дякую;kiitos;grazie
-База;Фразы;phr;пожалуйста;please;vær så snill;お願いします|おねがいします|onegaishimasu;будь ласка;ole kiltti;per favore
-База;Фразы;phr;не за что;you're welcome;vær så god;どういたしまして|douitashimashite;нема за що;ei kestä;prego
-База;Фразы;phr;извините;sorry;unnskyld;すみません|sumimasen;вибачте;anteeksi;scusa|scusi
-База;Фразы;phr;да;yes;ja;はい|hai;так;kyllä;sì
-База;Фразы;phr;нет;no;nei;いいえ|iie;ні;ei;no
-База;Фразы;phr;хорошо;okay;ok;大丈夫|だいじょうぶ|daijoubu;добре;okei;va bene|d'accordo
-База;Фразы;phr;доброе утро;good morning;god morgen;おはよう|ohayou;доброго ранку;hyvää huomenta;buongiorno
-База;Фразы;phr;добрый вечер;good evening;god kveld;こんばんは|konbanwa;добрий вечір;hyvää iltaa;buonasera
-База;Фразы;phr;спокойной ночи;good night;god natt;おやすみ|oyasumi;на добраніч;hyvää yötä;buonanotte
-База;Фразы;phr;меня зовут;my name is;jeg heter;私の名前は|わたしのなまえは|watashi no namae wa;мене звати;nimeni on;mi chiamo
-База;Фразы;phr;приятно познакомиться;nice to meet you;hyggelig å treffe deg;はじめまして|hajimemashite;приємно познайомитися;hauska tutustua;piacere di conoscerti|piacere
-База;Фразы;phr;я не понимаю;I don't understand;jeg forstår ikke;わかりません|wakarimasen;я не розумію;en ymmärrä;non capisco
-Глаголы;Главные глаголы;verbs;быть;be;være;いる|iru;бути;olla;essere
-Глаголы;Главные глаголы;verbs;иметь;have;ha;持つ|もつ|motsu;мати;omistaa;avere
-Глаголы;Главные глаголы;verbs;делать;do;gjøre;する|suru;робити;tehdä;fare
-Глаголы;Главные глаголы;verbs;идти;go;gå;行く|いく|iku;йти;mennä;andare
-Глаголы;Главные глаголы;verbs;приходить;come;komme;来る|くる|kuru;приходити;tulla;venire
-Глаголы;Главные глаголы;verbs;хотеть;want;ville;欲しい|ほしい|hoshii;хотіти;haluta;volere
-Глаголы;Главные глаголы;verbs;нравиться;like;like;好き|すき|suki;подобатися;tykätä;piacere
-Глаголы;Главные глаголы;verbs;любить;love;elske;愛する|あいする|aisuru;любити;rakastaa;amare
-Глаголы;Главные глаголы;verbs;знать;know;vite;知る|しる|shiru;знати;tietää;sapere|conoscere
-Глаголы;Главные глаголы;verbs;думать;think;tenke;思う|おもう|omou;думати;ajatella;pensare
-Глаголы;Главные глаголы;verbs;видеть;see;se;見る|みる|miru;бачити;nähdä;vedere
-Глаголы;Главные глаголы;verbs;сказать;say;si;言う|いう|iu;сказати;sanoa;dire
-Глаголы;Главные глаголы;verbs;рассказать;tell;fortelle;伝える|つたえる|tsutaeru;розповісти;kertoa;raccontare
-Глаголы;Главные глаголы;verbs;давать;give;gi;あげる|ageru;давати;antaa;dare
-Глаголы;Глаголы;verbs;брать;take;ta;取る|とる|toru;брати;ottaa;prendere
-Глаголы;Глаголы;verbs;мочь;can;kunne;できる|dekiru;могти;voida;potere
-Глаголы;Глаголы;verbs;нуждаться;need;trenge;必要|ひつよう|hitsuyou;потребувати;tarvita;avere bisogno
-Глаголы;Глаголы;verbs;есть;eat;spise;食べる|たべる|taberu;їсти;syödä;mangiare
-Глаголы;Глаголы;verbs;пить;drink;drikke;飲む|のむ|nomu;пити;juoda;bere
-Глаголы;Глаголы;verbs;спать;sleep;sove;寝る|ねる|neru;спати;nukkua;dormire
-Глаголы;Глаголы;verbs;работать;work;jobbe;働く|はたらく|hataraku;працювати;työskennellä;lavorare
-Глаголы;Глаголы;verbs;жить;live;bo;住む|すむ|sumu;жити;asua;vivere|abitare
-Глаголы;Глаголы;verbs;говорить;speak;snakke;話す|はなす|hanasu;говорити;puhua;parlare
-Глаголы;Глаголы;verbs;разговаривать;talk;prate;おしゃべりする|oshaberi suru;розмовляти;jutella;chiacchierare|parlare
-Глаголы;Глаголы;verbs;понимать;understand;forstå;分かる|わかる|wakaru;розуміти;ymmärtää;capire
-Глаголы;Глаголы;verbs;покупать;buy;kjøpe;買う|かう|kau;купувати;ostaa;comprare
-Глаголы;Глаголы;verbs;помогать;help;hjelpe;手伝う|てつだう|tetsudau;допомагати;auttaa;aiutare
-Прилагательные;Внешность;adj;большой;big;stor;大きい|おおきい|ookii;великий;iso;grande
-Прилагательные;Внешность;adj;маленький;small;liten;小さい|ちいさい|chiisai;маленький;pieni;piccolo
-Прилагательные;Внешность;adj;высокий;tall;høy;背が高い|せがたかい|se ga takai;високий;korkea;alto
-Прилагательные;Внешность;adj;короткий;short;kort;短い|みじかい|mijikai;короткий;lyhyt;basso|corto
-Прилагательные;Внешность;adj;длинный;long;lang;長い|ながい|nagai;довгий;pitkä;lungo
-Прилагательные;Внешность;adj;худой;thin;tynn;痩せた|やせた|yaseta;худий;laiha;magro
-Прилагательные;Внешность;adj;толстый;fat;tykk;太った|ふとった|futotta;товстий;lihava;grasso
-Прилагательные;Внешность;adj;красивый;beautiful;vakker;きれい|kirei;красивий;kaunis;bello
-Прилагательные;Внешность;adj;молодой;young;ung;若い|わかい|wakai;молодий;nuori;giovane
-Прилагательные;Внешность;adj;старый;old;gammel;古い|ふるい|furui;старий;vanha;vecchio
-Прилагательные;Цвета;adj;красный;red;rød;赤い|あかい|akai;червоний;punainen;rosso
-Прилагательные;Цвета;adj;синий;blue;blå;青い|あおい|aoi;синій;sininen;blu
-Прилагательные;Цвета;adj;зелёный;green;grønn;緑|みどり|midori;зелений;vihreä;verde
-Прилагательные;Цвета;adj;жёлтый;yellow;gul;黄色|きいろ|kiiro;жовтий;keltainen;giallo
-Прилагательные;Цвета;adj;чёрный;black;svart;黒い|くろい|kuroi;чорний;musta;nero
-Прилагательные;Цвета;adj;белый;white;hvit;白い|しろい|shiroi;білий;valkoinen;bianco
-Прилагательные;Цвета;adj;серый;grey;grå;灰色|はいいろ|haiiro;сірий;harmaa;grigio
-Прилагательные;Цвета;adj;коричневый;brown;brun;茶色|ちゃいろ|chairo;коричневий;ruskea;marrone
-Прилагательные;Цвета;adj;оранжевый;orange;oransje;オレンジ|orenji;помаранчевий;oranssi;arancione
-Прилагательные;Цвета;adj;розовый;pink;rosa;ピンク|pinku;рожевий;vaaleanpunainen;rosa
-Прилагательные;Оценки и чувства;adj;хороший;good;god;いい|ii;добрий;hyvä;buono
-Прилагательные;Оценки и чувства;adj;приятный;nice;hyggelig;素敵|すてき|suteki;приємний;mukava;piacevole|carino
-Прилагательные;Оценки и чувства;adj;плохой;bad;dårlig;悪い|わるい|warui;поганий;huono;cattivo
-Прилагательные;Оценки и чувства;adj;новый;new;ny;新しい|あたらしい|atarashii;новий;uusi;nuovo
-Прилагательные;Оценки и чувства;adj;горячий;hot;varm;暑い|あつい|atsui;гарячий;kuuma;caldo
-Прилагательные;Оценки и чувства;adj;холодный;cold;kald;寒い|さむい|samui;холодний;kylmä;freddo
-Прилагательные;Оценки и чувства;adj;дорогой;expensive;dyr;高い|たかい|takai;дорогий;kallis;caro|costoso
-Прилагательные;Оценки и чувства;adj;дешёвый;cheap;billig;安い|やすい|yasui;дешевий;halpa;economico
-Прилагательные;Оценки и чувства;adj;лёгкий;easy;lett;易しい|やさしい|yasashii;легкий;helppo;facile
-Прилагательные;Оценки и чувства;adj;простой;simple;enkel;簡単|かんたん|kantan;простий;yksinkertainen;semplice
-Прилагательные;Оценки и чувства;adj;трудный;difficult;vanskelig;難しい|むずかしい|muzukashii;важкий;vaikea;difficile
-Прилагательные;Оценки и чувства;adj;счастливый;happy;glad;嬉しい|うれしい|ureshii;щасливий;onnellinen;felice
-Прилагательные;Оценки и чувства;adj;усталый;tired;trøtt;疲れた|つかれた|tsukareta;втомлений;väsynyt;stanco
-Прилагательные;Оценки и чувства;adj;интересный;interesting;interessant;面白い|おもしろい|omoshiroi;цікавий;kiinnostava;interessante
-Наречия;Время;adv;сейчас;now;nå;今|いま|ima;зараз;nyt;adesso|ora
-Наречия;Время;adv;позже;later;senere;後で|あとで|ato de;пізніше;myöhemmin;più tardi|dopo
-Наречия;Время;adv;сегодня;today;i dag;今日|きょう|kyou;сьогодні;tänään;oggi
-Наречия;Время;adv;завтра;tomorrow;i morgen;明日|あした|ashita;завтра;huomenna;domani
-Наречия;Время;adv;вчера;yesterday;i går;昨日|きのう|kinou;вчора;eilen;ieri
-Наречия;Время;adv;уже;already;allerede;もう|mou;вже;jo;già
-Наречия;Время;adv;скоро;soon;snart;もうすぐ|mou sugu;скоро;pian;presto
-Наречия;Как часто и насколько;adv;очень;very;veldig;とても|totemo;дуже;hyvin;molto
-Наречия;Как часто и насколько;adv;всегда;always;alltid;いつも|itsumo;завжди;aina;sempre
-Наречия;Как часто и насколько;adv;никогда;never;aldri;決して|けっして|kesshite;ніколи;ei koskaan;mai
-Наречия;Как часто и насколько;adv;часто;often;ofte;よく|yoku;часто;usein;spesso
-Наречия;Как часто и насколько;adv;иногда;sometimes;noen ganger;時々|ときどき|tokidoki;іноді;joskus;a volte
-Наречия;Как часто и насколько;adv;тоже;also;også;も|mo;теж;myös;anche
-Наречия;Как часто и насколько;adv;только;only;bare;だけ|dake;тільки;vain;solo
-Наречия;Как часто и насколько;adv;снова;again;igjen;もう一度|もういちど|mou ichido;знову;taas;di nuovo
-Существительные;Семья и люди;nouns;мама;mother;mor;母|はは|haha;мама;äiti;madre|mamma
-Существительные;Семья и люди;nouns;папа;father;far;父|ちち|chichi;тато;isä;padre|papà
-Существительные;Семья и люди;nouns;семья;family;familie;家族|かぞく|kazoku;сім'я;perhe;famiglia
-Существительные;Семья и люди;nouns;ребёнок;child;barn;子供|こども|kodomo;дитина;lapsi;bambino
-Существительные;Семья и люди;nouns;брат;brother;bror;兄|あに|ani;брат;veli;fratello
-Существительные;Семья и люди;nouns;сестра;sister;søster;姉|あね|ane;сестра;sisko;sorella
-Существительные;Семья и люди;nouns;друг;friend;venn;友達|ともだち|tomodachi;друг;ystävä;amico
-Существительные;Семья и люди;nouns;мужчина;man;mann;男|おとこ|otoko;чоловік;mies;uomo
-Существительные;Семья и люди;nouns;женщина;woman;kvinne;女|おんな|onna;жінка;nainen;donna
-Существительные;Семья и люди;nouns;человек;person;person;人|ひと|hito;людина;ihminen;persona
-Существительные;Семья и люди;nouns;люди;people;folk;人々|ひとびと|hitobito;люди;ihmiset;gente|persone
-Существительные;Семья и люди;nouns;имя;name;navn;名前|なまえ|namae;ім'я;nimi;nome
-Существительные;Дом;nouns;дом (здание)|дом;house;hus;家|いえ|ie;будинок;talo;casa (edificio)|casa
-Существительные;Дом;nouns;дом (родной)|дом;home;hjem;うち|uchi;дім;koti;casa (famiglia)|casa
-Существительные;Дом;nouns;комната;room;rom;部屋|へや|heya;кімната;huone;stanza
-Существительные;Дом;nouns;дверь;door;dør;ドア|doa;двері;ovi;porta
-Существительные;Дом;nouns;окно;window;vindu;窓|まど|mado;вікно;ikkuna;finestra
-Существительные;Дом;nouns;стол;table;bord;テーブル|teeburu;стіл;pöytä;tavolo
-Существительные;Дом;nouns;кровать;bed;seng;ベッド|beddo;ліжко;sänky;letto
-Существительные;Дом;nouns;кухня;kitchen;kjøkken;台所|だいどころ|daidokoro;кухня;keittiö;cucina
-Существительные;Дом;nouns;туалет;toilet;toalett;トイレ|toire;туалет;vessa;bagno
-Существительные;Город;nouns;улица;street;gate;通り|とおり|toori;вулиця;katu;strada|via
-Существительные;Город;nouns;город;city;by;町|まち|machi;місто;kaupunki;città
-Существительные;Город;nouns;магазин;shop;butikk;店|みせ|mise;магазин;kauppa;negozio
-Существительные;Город;nouns;вокзал;station;stasjon;駅|えき|eki;вокзал;asema;stazione
-Существительные;Город;nouns;автобус;bus;buss;バス|basu;автобус;bussi;autobus
-Существительные;Город;nouns;машина;car;bil;車|くるま|kuruma;машина;auto;macchina|auto
-Существительные;Город;nouns;деньги;money;penger;お金|おかね|okane;гроші;raha;soldi
-Существительные;Город;nouns;больница;hospital;sykehus;病院|びょういん|byouin;лікарня;sairaala;ospedale
-Существительные;Еда;nouns;вода;water;vann;水|みず|mizu;вода;vesi;acqua
-Существительные;Еда;nouns;еда;food;mat;食べ物|たべもの|tabemono;їжа;ruoka;cibo
-Существительные;Еда;nouns;хлеб;bread;brød;パン|pan;хліб;leipä;pane
-Существительные;Еда;nouns;кофе;coffee;kaffe;コーヒー|koohii;кава;kahvi;caffè
-Существительные;Еда;nouns;чай;tea;te;お茶|おちゃ|ocha;чай;tee;tè
-Существительные;Еда;nouns;молоко;milk;melk;牛乳|ぎゅうにゅう|gyuunyuu;молоко;maito;latte
-Существительные;Еда;nouns;мясо;meat;kjøtt;肉|にく|niku;м'ясо;liha;carne
-Существительные;Еда;nouns;яблоко;apple;eple;りんご|ringo;яблуко;omena;mela
-Существительные;Время;nouns;время;time;tid;時間|じかん|jikan;час;aika;tempo
-Существительные;Время;nouns;день;day;dag;日|ひ|hi;день;päivä;giorno
-Существительные;Время;nouns;неделя;week;uke;週|しゅう|shuu;тиждень;viikko;settimana
-Существительные;Время;nouns;месяц;month;måned;月|つき|tsuki;місяць;kuukausi;mese
-Существительные;Время;nouns;год;year;år;年|とし|toshi;рік;vuosi;anno
-Существительные;Время;nouns;утро;morning;morgen;朝|あさ|asa;ранок;aamu;mattina
-Существительные;Время;nouns;вечер;evening;kveld;夕方|ゆうがた|yuugata;вечір;ilta;sera
-Существительные;Время;nouns;ночь;night;natt;夜|よる|yoru;ніч;yö;notte
-Числа;Числа 0–10;nums;ноль|0;zero|0;null|0;零|ゼロ|zero|0;нуль|0;nolla|0;zero|0
-Числа;Числа 0–10;nums;один|1;one|1;en|1;一|いち|ichi|1;один|1;yksi|1;uno|1
-Числа;Числа 0–10;nums;два|2;two|2;to|2;二|に|ni|2;два|2;kaksi|2;due|2
-Числа;Числа 0–10;nums;три|3;three|3;tre|3;三|さん|san|3;три|3;kolme|3;tre|3
-Числа;Числа 0–10;nums;четыре|4;four|4;fire|4;四|よん|yon|4;чотири|4;neljä|4;quattro|4
-Числа;Числа 0–10;nums;пять|5;five|5;fem|5;五|ご|go|5;п'ять|5;viisi|5;cinque|5
-Числа;Числа 0–10;nums;шесть|6;six|6;seks|6;六|ろく|roku|6;шість|6;kuusi|6;sei|6
-Числа;Числа 0–10;nums;семь|7;seven|7;sju|7;七|なな|nana|7;сім|7;seitsemän|7;sette|7
-Числа;Числа 0–10;nums;восемь|8;eight|8;åtte|8;八|はち|hachi|8;вісім|8;kahdeksan|8;otto|8
-Числа;Числа 0–10;nums;девять|9;nine|9;ni|9;九|きゅう|kyuu|9;дев'ять|9;yhdeksän|9;nove|9
-Числа;Числа 0–10;nums;десять|10;ten|10;ti|10;十|じゅう|juu|10;десять|10;kymmenen|10;dieci|10
-Числа;Числа 11–20;nums;одиннадцать|11;eleven|11;elleve|11;十一|じゅういち|juuichi|11;одинадцять|11;yksitoista|11;undici|11
-Числа;Числа 11–20;nums;двенадцать|12;twelve|12;tolv|12;十二|じゅうに|juuni|12;дванадцять|12;kaksitoista|12;dodici|12
-Числа;Числа 11–20;nums;тринадцать|13;thirteen|13;tretten|13;十三|じゅうさん|juusan|13;тринадцять|13;kolmetoista|13;tredici|13
-Числа;Числа 11–20;nums;четырнадцать|14;fourteen|14;fjorten|14;十四|じゅうよん|juuyon|14;чотирнадцять|14;neljätoista|14;quattordici|14
-Числа;Числа 11–20;nums;пятнадцать|15;fifteen|15;femten|15;十五|じゅうご|juugo|15;п'ятнадцять|15;viisitoista|15;quindici|15
-Числа;Числа 11–20;nums;шестнадцать|16;sixteen|16;seksten|16;十六|じゅうろく|juuroku|16;шістнадцять|16;kuusitoista|16;sedici|16
-Числа;Числа 11–20;nums;семнадцать|17;seventeen|17;sytten|17;十七|じゅうなな|juunana|17;сімнадцять|17;seitsemäntoista|17;diciassette|17
-Числа;Числа 11–20;nums;восемнадцать|18;eighteen|18;atten|18;十八|じゅうはち|juuhachi|18;вісімнадцять|18;kahdeksantoista|18;diciotto|18
-Числа;Числа 11–20;nums;девятнадцать|19;nineteen|19;nitten|19;十九|じゅうきゅう|juukyuu|19;дев'ятнадцять|19;yhdeksäntoista|19;diciannove|19
-Числа;Числа 11–20;nums;двадцать|20;twenty|20;tjue|20;二十|にじゅう|nijuu|20;двадцять|20;kaksikymmentä|20;venti|20
-Числа;Десятки и больше;nums;тридцать|30;thirty|30;tretti|30;三十|さんじゅう|sanjuu|30;тридцять|30;kolmekymmentä|30;trenta|30
-Числа;Десятки и больше;nums;сорок|40;forty|40;førti|40;四十|よんじゅう|yonjuu|40;сорок|40;neljäkymmentä|40;quaranta|40
-Числа;Десятки и больше;nums;пятьдесят|50;fifty|50;femti|50;五十|ごじゅう|gojuu|50;п'ятдесят|50;viisikymmentä|50;cinquanta|50
-Числа;Десятки и больше;nums;шестьдесят|60;sixty|60;seksti|60;六十|ろくじゅう|rokujuu|60;шістдесят|60;kuusikymmentä|60;sessanta|60
-Числа;Десятки и больше;nums;семьдесят|70;seventy|70;sytti|70;七十|ななじゅう|nanajuu|70;сімдесят|70;seitsemänkymmentä|70;settanta|70
-Числа;Десятки и больше;nums;восемьдесят|80;eighty|80;åtti|80;八十|はちじゅう|hachijuu|80;вісімдесят|80;kahdeksankymmentä|80;ottanta|80
-Числа;Десятки и больше;nums;девяносто|90;ninety|90;nitti|90;九十|きゅうじゅう|kyuujuu|90;дев'яносто|90;yhdeksänkymmentä|90;novanta|90
-Числа;Десятки и больше;nums;сто|100;hundred|100;hundre|100;百|ひゃく|hyaku|100;сто|100;sata|100;cento|100
-Числа;Десятки и больше;nums;тысяча|1000;thousand|1000;tusen|1000;千|せん|sen|1000;тисяча|1000;tuhat|1000;mille|1000
-Числа;Десятки и больше;nums;миллион|1000000;million|1000000;million|1000000;百万|ひゃくまん|hyakuman|1000000;мільйон|1000000;miljoona|1000000;milione|1000000
-Короткие фразы на каждый день;Дома и в быту;phr;Я дома;I'm home;Jeg er hjemme;ただいま|tadaima;Я вдома;Olen kotona;Sono a casa
-Короткие фразы на каждый день;Дома и в быту;phr;Я устал;I'm tired;Jeg er trøtt;疲れました|つかれました|tsukaremashita;Я втомився;Olen väsynyt;Sono stanco
-Короткие фразы на каждый день;Дома и в быту;phr;Я голоден;I'm hungry;Jeg er sulten;お腹が空きました|おなかがすきました|onaka ga sukimashita;Я голодний;Minulla on nälkä;Ho fame
-Короткие фразы на каждый день;Дома и в быту;phr;Приятного аппетита;Enjoy your meal;Velbekomme;いただきます|itadakimasu;Смачного;Hyvää ruokahalua;Buon appetito
-Короткие фразы на каждый день;Дома и в быту;phr;Я иду спать;I'm going to bed;Jeg skal legge meg;もう寝ます|もうねます|mou nemasu;Я йду спати;Menen nukkumaan;Vado a letto
-Короткие фразы на каждый день;Дома и в быту;phr;Где мои ключи?;Where are my keys?;Hvor er nøklene mine?;鍵はどこ|かぎはどこ|kagi wa doko;Де мої ключі?;Missä avaimeni ovat?;Dove sono le mie chiavi?
-Короткие фразы на каждый день;Дома и в быту;phr;Подождите, пожалуйста;Wait a moment, please;Vent litt;ちょっと待ってください|ちょっとまってください|chotto matte kudasai;Зачекайте, будь ласка;Odota hetki;Un momento, per favore
-Короткие фразы на каждый день;Дома и в быту;phr;Я скоро вернусь;I'll be right back;Jeg er straks tilbake;すぐ戻ります|すぐもどります|sugu modorimasu;Я скоро повернуся;Tulen pian takaisin;Torno subito
-Короткие фразы на каждый день;Дома и в быту;phr;Мне пора;I have to go;Jeg må gå;もう行かないと|もういかないと|mou ikanaito;Мені час іти;Minun täytyy mennä;Devo andare
-Короткие фразы на каждый день;Дома и в быту;phr;Пойдём!;Let's go!;Kom igjen!;行こう|いこう|ikou;Ходімо!;Mennään!;Andiamo!
-Короткие фразы на каждый день;В магазине и в городе;phr;Сколько это стоит?;How much is it?;Hvor mye koster det?;いくらですか|ikura desu ka;Скільки це коштує?;Paljonko tämä maksaa?;Quanto costa?
-Короткие фразы на каждый день;В магазине и в городе;phr;Я возьму это;I'll take this;Jeg tar denne;これをください|kore wo kudasai;Я візьму це;Otan tämän;Prendo questo
-Короткие фразы на каждый день;В магазине и в городе;phr;Счёт, пожалуйста;The check, please;Regningen, takk;お会計お願いします|おかいけいおねがいします|okaikei onegaishimasu;Рахунок, будь ласка;Lasku, kiitos;Il conto, per favore
-Короткие фразы на каждый день;В магазине и в городе;phr;Можно?;May I?;Kan jeg?;いいですか|ii desu ka;Можна?;Saanko?;Posso?
-Короткие фразы на каждый день;В магазине и в городе;phr;Где туалет?;Where is the toilet?;Hvor er toalettet?;トイレはどこですか|toire wa doko desu ka;Де туалет?;Missä on vessa?;Dov'è il bagno?
-Короткие фразы на каждый день;В магазине и в городе;phr;Это далеко?;Is it far?;Er det langt?;遠いですか|とおいですか|tooi desu ka;Це далеко?;Onko se kaukana?;È lontano?
-Короткие фразы на каждый день;В магазине и в городе;phr;Я заблудился;I'm lost;Jeg har gått meg vill;道に迷いました|みちにまよいました|michi ni mayoimashita;Я заблукав;Olen eksyksissä;Mi sono perso
-Короткие фразы на каждый день;В магазине и в городе;phr;Который час?;What time is it?;Hva er klokka?;今何時ですか|いまなんじですか|ima nanji desu ka;Котра година?;Paljonko kello on?;Che ore sono?
-Короткие фразы на каждый день;В магазине и в городе;phr;Вы можете мне помочь?;Can you help me?;Kan du hjelpe meg?;手伝ってもらえますか|てつだってもらえますか|tetsudatte moraemasu ka;Ви можете мені допомогти?;Voitko auttaa minua?;Mi può aiutare?
-Короткие фразы на каждый день;В магазине и в городе;phr;Помогите!;Help!;Hjelp!;助けて|たすけて|tasukete;Допоможіть!;Apua!;Aiuto!
-Короткие фразы на каждый день;Общение и вежливость;phr;Повторите, пожалуйста;Can you repeat that?;Kan du gjenta?;もう一度お願いします|もういちどおねがいします|mou ichido onegaishimasu;Повторіть, будь ласка;Voitko toistaa?;Può ripetere, per favore?
-Короткие фразы на каждый день;Общение и вежливость;phr;Говорите медленнее, пожалуйста;Please speak slowly;Kan du snakke saktere?;ゆっくり話してください|ゆっくりはなしてください|yukkuri hanashite kudasai;Говоріть повільніше, будь ласка;Puhu hitaammin, kiitos;Parli più lentamente, per favore
-Короткие фразы на каждый день;Общение и вежливость;phr;Вы говорите по-английски?;Do you speak English?;Snakker du engelsk?;英語を話せますか|えいごをはなせますか|eigo wo hanasemasu ka;Ви говорите англійською?;Puhutko englantia?;Parla inglese?
-Короткие фразы на каждый день;Общение и вежливость;phr;Я немного говорю;I speak a little;Jeg snakker litt;少し話せます|すこしはなせます|sukoshi hanasemasu;Я трохи говорю;Puhun vähän;Parlo un po'
-Короткие фразы на каждый день;Общение и вежливость;phr;Что это значит?;What does this mean?;Hva betyr det?;どういう意味ですか|どういういみですか|dou iu imi desu ka;Що це означає?;Mitä tämä tarkoittaa?;Che cosa significa?
-Короткие фразы на каждый день;Общение и вежливость;phr;Я не знаю;I don't know;Jeg vet ikke;知りません|しりません|shirimasen;Я не знаю;En tiedä;Non lo so
-Короткие фразы на каждый день;Общение и вежливость;phr;Понятно;I see;Jeg skjønner;わかりました|wakarimashita;Зрозуміло;Ymmärrän;Capisco
-Короткие фразы на каждый день;Общение и вежливость;phr;Как вас зовут?;What's your name?;Hva heter du?;お名前は|おなまえは|onamae wa;Як вас звати?;Mikä sinun nimesi on?;Come ti chiami?
-Короткие фразы на каждый день;Общение и вежливость;phr;Ничего страшного;No problem;Det går bra;大丈夫です|だいじょうぶです|daijoubu desu;Нічого страшного;Ei hätää;Non fa niente
-Короткие фразы на каждый день;Общение и вежливость;phr;Увидимся;See you;Vi ses;またね|mata ne;Побачимося;Nähdään;Ci vediamo
+Глава;Станция;Категория;ru;en;no
+Глаголы;Основные действия;verbs;быть;be;være
+Глаголы;Основные действия;verbs;иметь;have;ha
+Глаголы;Основные действия;verbs;делать;do|make;gjøre
+Глаголы;Основные действия;verbs;идти;go;gå
+Глаголы;Основные действия;verbs;приходить;come;komme
+Глаголы;Основные действия;verbs;давать;give;gi
+Глаголы;Основные действия;verbs;брать;take;ta
+Глаголы;Основные действия;verbs;видеть;see;se
+Глаголы;Основные действия;verbs;смотреть;look|watch;se på
+Глаголы;Основные действия;verbs;слышать;hear;høre
+Глаголы;Основные действия;verbs;говорить;speak|talk;snakke
+Глаголы;Основные действия;verbs;сказать;say;si
+Глаголы;Основные действия;verbs;знать;know;vite
+Глаголы;Основные действия;verbs;мочь;can|be able to;kunne
+Глаголы;Основные действия;verbs;хотеть;want;ville
+Глаголы;Основные действия;verbs;быть должным;must|have to;måtte
+Глаголы;Основные действия;verbs;становиться;become;bli
+Глаголы;Основные действия;verbs;находить;find;finne
+Глаголы;Основные действия;verbs;класть;put|lay;legge
+Глаголы;Основные действия;verbs;держать;hold;holde
+Глаголы;Повседневная жизнь;verbs;есть;eat;spise
+Глаголы;Повседневная жизнь;verbs;пить;drink;drikke
+Глаголы;Повседневная жизнь;verbs;спать;sleep;sove
+Глаголы;Повседневная жизнь;verbs;просыпаться;wake up;våkne
+Глаголы;Повседневная жизнь;verbs;вставать;get up;stå opp
+Глаголы;Повседневная жизнь;verbs;работать;work;jobbe|arbeide
+Глаголы;Повседневная жизнь;verbs;учиться|учить;learn|study;lære
+Глаголы;Повседневная жизнь;verbs;читать;read;lese
+Глаголы;Повседневная жизнь;verbs;писать;write;skrive
+Глаголы;Повседневная жизнь;verbs;готовить еду;cook;lage mat
+Глаголы;Повседневная жизнь;verbs;мыть;wash;vaske
+Глаголы;Повседневная жизнь;verbs;убирать;tidy up;rydde
+Глаголы;Повседневная жизнь;verbs;покупать;buy;kjøpe
+Глаголы;Повседневная жизнь;verbs;платить;pay;betale
+Глаголы;Повседневная жизнь;verbs;открывать;open;åpne
+Глаголы;Повседневная жизнь;verbs;закрывать;close|shut;lukke
+Глаголы;Повседневная жизнь;verbs;надевать;put on;ta på
+Глаголы;Повседневная жизнь;verbs;жить;live;bo
+Глаголы;Повседневная жизнь;verbs;отдыхать;rest;hvile
+Глаголы;Повседневная жизнь;verbs;играть;play;spille
+Глаголы;Общение;verbs;спрашивать;ask;spørre
+Глаголы;Общение;verbs;отвечать;answer;svare
+Глаголы;Общение;verbs;звонить;call|phone;ringe
+Глаголы;Общение;verbs;рассказывать;tell;fortelle
+Глаголы;Общение;verbs;объяснять;explain;forklare
+Глаголы;Общение;verbs;понимать;understand;forstå
+Глаголы;Общение;verbs;помогать;help;hjelpe
+Глаголы;Общение;verbs;благодарить;thank;takke
+Глаголы;Общение;verbs;встречать;meet;møte
+Глаголы;Общение;verbs;приглашать;invite;invitere
+Глаголы;Общение;verbs;соглашаться;agree;være enig
+Глаголы;Общение;verbs;обещать;promise;love
+Глаголы;Общение;verbs;показывать;show;vise
+Глаголы;Общение;verbs;просить;ask for;be om
+Глаголы;Общение;verbs;извиняться;apologize;unnskylde seg
+Глаголы;Общение;verbs;знакомиться;get to know;bli kjent
+Глаголы;Общение;verbs;писать сообщение;text|send a message;sende melding
+Глаголы;Общение;verbs;слушать;listen;høre på
+Глаголы;Общение;verbs;смеяться;laugh;le
+Глаголы;Общение;verbs;шутить;joke;spøke
+Глаголы;Мысли и чувства;verbs;думать;think;tenke
+Глаголы;Мысли и чувства;verbs;верить;believe;tro
+Глаголы;Мысли и чувства;verbs;помнить;remember;huske
+Глаголы;Мысли и чувства;verbs;забывать;forget;glemme
+Глаголы;Мысли и чувства;verbs;надеяться;hope;håpe
+Глаголы;Мысли и чувства;verbs;любить;love;elske
+Глаголы;Мысли и чувства;verbs;нравиться;like;like
+Глаголы;Мысли и чувства;verbs;ненавидеть;hate;hate
+Глаголы;Мысли и чувства;verbs;бояться;be afraid;være redd
+Глаголы;Мысли и чувства;verbs;хотеться;feel like;ha lyst
+Глаголы;Мысли и чувства;verbs;решать;decide;bestemme
+Глаголы;Мысли и чувства;verbs;выбирать;choose;velge
+Глаголы;Мысли и чувства;verbs;чувствовать;feel;føle
+Глаголы;Мысли и чувства;verbs;волноваться;worry;bekymre seg
+Глаголы;Мысли и чувства;verbs;радоваться;look forward to|be glad;glede seg
+Глаголы;Мысли и чувства;verbs;скучать;miss;savne
+Глаголы;Мысли и чувства;verbs;мечтать;dream;drømme
+Глаголы;Мысли и чувства;verbs;ждать;wait;vente
+Глаголы;Мысли и чувства;verbs;интересоваться;be interested in;interessere seg
+Глаголы;Мысли и чувства;verbs;удивляться;be surprised;bli overrasket
+Глаголы;Движение;verbs;бежать|бегать;run;løpe
+Глаголы;Движение;verbs;гулять;go for a walk;gå tur
+Глаголы;Движение;verbs;ехать|водить машину;drive;kjøre
+Глаголы;Движение;verbs;лететь|летать;fly;fly
+Глаголы;Движение;verbs;плавать;swim;svømme
+Глаголы;Движение;verbs;прыгать;jump;hoppe
+Глаголы;Движение;verbs;падать;fall;falle
+Глаголы;Движение;verbs;сидеть;sit;sitte
+Глаголы;Движение;verbs;стоять;stand;stå
+Глаголы;Движение;verbs;лежать;lie;ligge
+Глаголы;Движение;verbs;поворачивать;turn;svinge
+Глаголы;Движение;verbs;возвращаться;come back|return;komme tilbake
+Глаголы;Движение;verbs;уезжать|уходить;leave;dra
+Глаголы;Движение;verbs;входить;go in|enter;gå inn
+Глаголы;Движение;verbs;выходить;go out;gå ut
+Глаголы;Движение;verbs;подниматься;go up;gå opp
+Глаголы;Движение;verbs;спускаться;go down;gå ned
+Глаголы;Движение;verbs;нести;carry;bære
+Глаголы;Движение;verbs;толкать;push;dytte
+Глаголы;Движение;verbs;тянуть;pull;trekke
+Наречия;Время;adv;сейчас;now;nå
+Наречия;Время;adv;сегодня;today;i dag
+Наречия;Время;adv;вчера;yesterday;i går
+Наречия;Время;adv;завтра;tomorrow;i morgen
+Наречия;Время;adv;скоро;soon;snart
+Наречия;Время;adv;позже;later;senere
+Наречия;Время;adv;раньше;earlier;tidligere
+Наречия;Время;adv;уже;already;allerede
+Наречия;Время;adv;ещё (не);yet;ennå
+Наречия;Время;adv;всё ещё;still;fortsatt
+Наречия;Время;adv;сразу;at once|right away;straks
+Наречия;Время;adv;тогда;then;da
+Наречия;Время;adv;сначала;first;først
+Наречия;Время;adv;наконец;finally|at last;til slutt
+Наречия;Время;adv;вдруг;suddenly;plutselig
+Наречия;Время;adv;долго;for a long time;lenge
+Наречия;Время;adv;недавно;recently;nylig
+Наречия;Время;adv;сегодня вечером;tonight|this evening;i kveld
+Наречия;Время;adv;сегодня утром;this morning;i morges
+Наречия;Время;adv;потом;afterwards;etterpå
+Наречия;Частота;adv;всегда;always;alltid
+Наречия;Частота;adv;никогда;never;aldri
+Наречия;Частота;adv;часто;often;ofte
+Наречия;Частота;adv;редко;rarely|seldom;sjelden
+Наречия;Частота;adv;иногда;sometimes;noen ganger|av og til
+Наречия;Частота;adv;обычно;usually;vanligvis
+Наречия;Частота;adv;каждый день;every day;hver dag
+Наречия;Частота;adv;ежедневно;daily;daglig
+Наречия;Частота;adv;каждую неделю;every week;hver uke
+Наречия;Частота;adv;снова;again;igjen
+Наречия;Частота;adv;один раз;once;én gang
+Наречия;Частота;adv;дважды;twice;to ganger
+Наречия;Частота;adv;постоянно;constantly;stadig
+Наречия;Частота;adv;почти никогда;hardly ever;nesten aldri
+Наречия;Частота;adv;всё время;all the time;hele tiden
+Наречия;Частота;adv;время от времени;from time to time;fra tid til annen
+Наречия;Частота;adv;каждое утро;every morning;hver morgen
+Наречия;Частота;adv;по выходным;at weekends;i helgene
+Наречия;Частота;adv;ещё раз;once more;en gang til
+Наречия;Частота;adv;ежегодно;every year|yearly;årlig
+Наречия;Место и направление;adv;здесь;here;her
+Наречия;Место и направление;adv;там;there;der
+Наречия;Место и направление;adv;сюда;here (to);hit
+Наречия;Место и направление;adv;туда;there (to);dit
+Наречия;Место и направление;adv;дома;at home;hjemme
+Наречия;Место и направление;adv;домой;home;hjem
+Наречия;Место и направление;adv;снаружи;outside;ute
+Наречия;Место и направление;adv;наружу;out;ut
+Наречия;Место и направление;adv;внутри;inside;inne
+Наречия;Место и направление;adv;внутрь;in;inn
+Наречия;Место и направление;adv;наверху;upstairs|up;oppe
+Наречия;Место и направление;adv;вверх;up (to);opp
+Наречия;Место и направление;adv;внизу;downstairs|down;nede
+Наречия;Место и направление;adv;вниз;down (to);ned
+Наречия;Место и направление;adv;далеко;far away;langt unna
+Наречия;Место и направление;adv;поблизости;nearby;i nærheten
+Наречия;Место и направление;adv;впереди;in front;foran
+Наречия;Место и направление;adv;сзади;behind;bak
+Наречия;Место и направление;adv;везде;everywhere;overalt
+Наречия;Место и направление;adv;где-то;somewhere;et sted
+Наречия;Образ действия;adv;быстро;quickly;fort
+Наречия;Образ действия;adv;медленно;slowly;sakte
+Наречия;Образ действия;adv;хорошо;well;bra
+Наречия;Образ действия;adv;по-другому;differently;annerledes
+Наречия;Образ действия;adv;тихо;quietly;stille
+Наречия;Образ действия;adv;громко;loudly|aloud;høyt
+Наречия;Образ действия;adv;осторожно;carefully;forsiktig
+Наречия;Образ действия;adv;вместе;together;sammen
+Наречия;Образ действия;adv;один|одна;alone;alene
+Наречия;Образ действия;adv;по очереди;in turn;etter tur
+Наречия;Образ действия;adv;вовремя;on time;i tide
+Наречия;Образ действия;adv;напрасно;in vain;forgjeves
+Наречия;Образ действия;adv;охотно|с удовольствием;gladly;gjerne
+Наречия;Образ действия;adv;конечно;of course;selvfølgelig
+Наречия;Образ действия;adv;спокойно;calmly;rolig
+Наречия;Образ действия;adv;ясно|чётко;clearly;tydelig
+Наречия;Образ действия;adv;внимательно;attentively;oppmerksomt
+Наречия;Образ действия;adv;наизусть;by heart;utenat
+Наречия;Образ действия;adv;случайно;by chance;tilfeldigvis
+Наречия;Образ действия;adv;пешком;on foot;til fots
+Наречия;Степень и мера;adv;очень;very;veldig|svært
+Наречия;Степень и мера;adv;немного;a little;litt
+Наречия;Степень и мера;adv;много;much|a lot;mye
+Наречия;Степень и мера;adv;довольно;quite|rather;ganske
+Наречия;Степень и мера;adv;слишком;too;for
+Наречия;Степень и мера;adv;почти;almost;nesten
+Наречия;Степень и мера;adv;совсем|полностью;completely;helt
+Наречия;Степень и мера;adv;только;only;bare
+Наречия;Степень и мера;adv;тоже;also;også
+Наречия;Степень и мера;adv;особенно;especially;spesielt
+Наречия;Степень и мера;adv;чересчур;far too;altfor
+Наречия;Степень и мера;adv;достаточно;enough;nok
+Наречия;Степень и мера;adv;больше;more;mer
+Наречия;Степень и мера;adv;больше всего;most;mest
+Наречия;Степень и мера;adv;меньше;less;mindre
+Наречия;Степень и мера;adv;меньше всего;least;minst
+Наречия;Степень и мера;adv;так;so;så
+Наречия;Степень и мера;adv;примерно;about|approximately;omtrent
+Наречия;Степень и мера;adv;даже;even;til og med
+Наречия;Степень и мера;adv;ещё (больше);even (more);enda
+Существительные;Семья и люди;nouns;мать;mother;mor
+Существительные;Семья и люди;nouns;отец;father;far
+Существительные;Семья и люди;nouns;родители;parents;foreldre
+Существительные;Семья и люди;nouns;сын;son;sønn
+Существительные;Семья и люди;nouns;дочь;daughter;datter
+Существительные;Семья и люди;nouns;брат;brother;bror
+Существительные;Семья и люди;nouns;сестра;sister;søster
+Существительные;Семья и люди;nouns;бабушка;grandmother;bestemor
+Существительные;Семья и люди;nouns;дедушка;grandfather;bestefar
+Существительные;Семья и люди;nouns;ребёнок;child;barn
+Существительные;Семья и люди;nouns;муж;husband;ektemann
+Существительные;Семья и люди;nouns;жена;wife;kone
+Существительные;Семья и люди;nouns;друг;friend;venn
+Существительные;Семья и люди;nouns;подруга;female friend;venninne
+Существительные;Семья и люди;nouns;мужчина;man;mann
+Существительные;Семья и люди;nouns;женщина;woman;kvinne
+Существительные;Семья и люди;nouns;мальчик;boy;gutt
+Существительные;Семья и люди;nouns;девочка;girl;jente
+Существительные;Семья и люди;nouns;сосед;neighbour|neighbor;nabo
+Существительные;Семья и люди;nouns;человек;person|human;menneske
+Существительные;Дом и квартира;nouns;дом;house;hus
+Существительные;Дом и квартира;nouns;квартира;apartment;leilighet
+Существительные;Дом и квартира;nouns;комната;room;rom
+Существительные;Дом и квартира;nouns;кухня;kitchen;kjøkken
+Существительные;Дом и квартира;nouns;спальня;bedroom;soverom
+Существительные;Дом и квартира;nouns;ванная;bathroom;bad
+Существительные;Дом и квартира;nouns;дверь;door;dør
+Существительные;Дом и квартира;nouns;окно;window;vindu
+Существительные;Дом и квартира;nouns;стол;table;bord
+Существительные;Дом и квартира;nouns;стул;chair;stol
+Существительные;Дом и квартира;nouns;кровать;bed;seng
+Существительные;Дом и квартира;nouns;диван;sofa;sofa
+Существительные;Дом и квартира;nouns;шкаф;cupboard|wardrobe;skap
+Существительные;Дом и квартира;nouns;лампа;lamp;lampe
+Существительные;Дом и квартира;nouns;пол;floor;gulv
+Существительные;Дом и квартира;nouns;стена;wall;vegg
+Существительные;Дом и квартира;nouns;ключ;key;nøkkel
+Существительные;Дом и квартира;nouns;лестница;stairs;trapp
+Существительные;Дом и квартира;nouns;сад;garden;hage
+Существительные;Дом и квартира;nouns;холодильник;fridge;kjøleskap
+Существительные;Еда и напитки;nouns;еда;food;mat
+Существительные;Еда и напитки;nouns;вода;water;vann
+Существительные;Еда и напитки;nouns;хлеб;bread;brød
+Существительные;Еда и напитки;nouns;молоко;milk;melk
+Существительные;Еда и напитки;nouns;кофе;coffee;kaffe
+Существительные;Еда и напитки;nouns;чай;tea;te
+Существительные;Еда и напитки;nouns;сыр;cheese;ost
+Существительные;Еда и напитки;nouns;мясо;meat;kjøtt
+Существительные;Еда и напитки;nouns;рыба;fish;fisk
+Существительные;Еда и напитки;nouns;яйцо;egg;egg
+Существительные;Еда и напитки;nouns;сливочное масло;butter;smør
+Существительные;Еда и напитки;nouns;сахар;sugar;sukker
+Существительные;Еда и напитки;nouns;соль;salt;salt
+Существительные;Еда и напитки;nouns;яблоко;apple;eple
+Существительные;Еда и напитки;nouns;картофель;potato;potet
+Существительные;Еда и напитки;nouns;овощи;vegetables;grønnsaker
+Существительные;Еда и напитки;nouns;фрукты;fruit;frukt
+Существительные;Еда и напитки;nouns;сок;juice;juice
+Существительные;Еда и напитки;nouns;завтрак;breakfast;frokost
+Существительные;Еда и напитки;nouns;ужин;dinner;middag
+Существительные;Город и транспорт;nouns;город;town|city;by
+Существительные;Город и транспорт;nouns;улица;street;gate
+Существительные;Город и транспорт;nouns;магазин;shop|store;butikk
+Существительные;Город и транспорт;nouns;больница;hospital;sykehus
+Существительные;Город и транспорт;nouns;школа;school;skole
+Существительные;Город и транспорт;nouns;банк;bank;bank
+Существительные;Город и транспорт;nouns;парк;park;park
+Существительные;Город и транспорт;nouns;вокзал;station;stasjon
+Существительные;Город и транспорт;nouns;аэропорт;airport;flyplass
+Существительные;Город и транспорт;nouns;машина;car;bil
+Существительные;Город и транспорт;nouns;автобус;bus;buss
+Существительные;Город и транспорт;nouns;поезд;train;tog
+Существительные;Город и транспорт;nouns;трамвай;tram;trikk
+Существительные;Город и транспорт;nouns;велосипед;bicycle|bike;sykkel
+Существительные;Город и транспорт;nouns;билет;ticket;billett
+Существительные;Город и транспорт;nouns;дорога;road;vei
+Существительные;Город и транспорт;nouns;мост;bridge;bro
+Существительные;Город и транспорт;nouns;остановка;stop;holdeplass
+Существительные;Город и транспорт;nouns;ресторан;restaurant;restaurant
+Существительные;Город и транспорт;nouns;библиотека;library;bibliotek
+Существительные;Тело и здоровье;nouns;голова;head;hode
+Существительные;Тело и здоровье;nouns;лицо;face;ansikt
+Существительные;Тело и здоровье;nouns;глаз;eye;øye
+Существительные;Тело и здоровье;nouns;ухо;ear;øre
+Существительные;Тело и здоровье;nouns;нос;nose;nese
+Существительные;Тело и здоровье;nouns;рот;mouth;munn
+Существительные;Тело и здоровье;nouns;зуб;tooth;tann
+Существительные;Тело и здоровье;nouns;рука (кисть);hand;hånd
+Существительные;Тело и здоровье;nouns;нога;leg;bein
+Существительные;Тело и здоровье;nouns;спина;back;rygg
+Существительные;Тело и здоровье;nouns;живот;stomach|belly;mage
+Существительные;Тело и здоровье;nouns;сердце;heart;hjerte
+Существительные;Тело и здоровье;nouns;кровь;blood;blod
+Существительные;Тело и здоровье;nouns;волосы;hair;hår
+Существительные;Тело и здоровье;nouns;врач;doctor;lege
+Существительные;Тело и здоровье;nouns;лекарство;medicine;medisin
+Существительные;Тело и здоровье;nouns;боль;pain;smerte
+Существительные;Тело и здоровье;nouns;простуда;a cold;forkjølelse
+Существительные;Тело и здоровье;nouns;здоровье;health;helse
+Существительные;Тело и здоровье;nouns;аптека;pharmacy|chemist's;apotek
+Существительные;Время и природа;nouns;день;day;dag
+Существительные;Время и природа;nouns;ночь;night;natt
+Существительные;Время и природа;nouns;утро;morning;morgen
+Существительные;Время и природа;nouns;вечер;evening;kveld
+Существительные;Время и природа;nouns;неделя;week;uke
+Существительные;Время и природа;nouns;месяц;month;måned
+Существительные;Время и природа;nouns;год;year;år
+Существительные;Время и природа;nouns;час;hour;time
+Существительные;Время и природа;nouns;минута;minute;minutt
+Существительные;Время и природа;nouns;солнце;sun;sol
+Существительные;Время и природа;nouns;дождь;rain;regn
+Существительные;Время и природа;nouns;снег;snow;snø
+Существительные;Время и природа;nouns;ветер;wind;vind
+Существительные;Время и природа;nouns;погода;weather;vær
+Существительные;Время и природа;nouns;небо;sky;himmel
+Существительные;Время и природа;nouns;море;sea;hav
+Существительные;Время и природа;nouns;лес;forest|wood;skog
+Существительные;Время и природа;nouns;гора;mountain;fjell
+Существительные;Время и природа;nouns;река;river;elv
+Существительные;Время и природа;nouns;дерево;tree;tre
+Прилагательные;Размер и форма;adj;большой;big|large;stor
+Прилагательные;Размер и форма;adj;маленький;small|little;liten
+Прилагательные;Размер и форма;adj;высокий;tall|high;høy
+Прилагательные;Размер и форма;adj;низкий;low;lav
+Прилагательные;Размер и форма;adj;длинный;long;lang
+Прилагательные;Размер и форма;adj;короткий;short;kort
+Прилагательные;Размер и форма;adj;широкий;wide|broad;bred
+Прилагательные;Размер и форма;adj;узкий;narrow;smal
+Прилагательные;Размер и форма;adj;толстый;thick|fat;tykk
+Прилагательные;Размер и форма;adj;тонкий;thin;tynn
+Прилагательные;Размер и форма;adj;круглый;round;rund
+Прилагательные;Размер и форма;adj;квадратный;square;firkantet
+Прилагательные;Размер и форма;adj;плоский;flat;flat
+Прилагательные;Размер и форма;adj;глубокий;deep;dyp
+Прилагательные;Размер и форма;adj;огромный;huge;enorm
+Прилагательные;Размер и форма;adj;крошечный;tiny;bitteliten
+Прилагательные;Размер и форма;adj;тяжёлый;heavy;tung
+Прилагательные;Размер и форма;adj;прямой;straight;rett
+Прилагательные;Размер и форма;adj;острый;sharp;skarp
+Прилагательные;Размер и форма;adj;мягкий;soft;myk
+Прилагательные;Цвета;adj;красный;red;rød
+Прилагательные;Цвета;adj;синий;blue;blå
+Прилагательные;Цвета;adj;зелёный;green;grønn
+Прилагательные;Цвета;adj;жёлтый;yellow;gul
+Прилагательные;Цвета;adj;белый;white;hvit
+Прилагательные;Цвета;adj;чёрный;black;svart
+Прилагательные;Цвета;adj;серый;grey|gray;grå
+Прилагательные;Цвета;adj;коричневый;brown;brun
+Прилагательные;Цвета;adj;оранжевый;orange;oransje
+Прилагательные;Цвета;adj;розовый;pink;rosa
+Прилагательные;Цвета;adj;фиолетовый;purple;lilla
+Прилагательные;Цвета;adj;голубой;light blue;lyseblå
+Прилагательные;Цвета;adj;тёмный;dark;mørk
+Прилагательные;Цвета;adj;светлый;light|bright;lys
+Прилагательные;Цвета;adj;золотой;golden;gyllen
+Прилагательные;Цвета;adj;серебряный;silver;sølv
+Прилагательные;Цвета;adj;бежевый;beige;beige
+Прилагательные;Цвета;adj;бирюзовый;turquoise;turkis
+Прилагательные;Цвета;adj;разноцветный;colourful|colorful;fargerik
+Прилагательные;Цвета;adj;бесцветный;colourless|colorless;fargeløs
+Прилагательные;Характер и чувства;adj;добрый;kind;snill
+Прилагательные;Характер и чувства;adj;злой|сердитый;angry;sint
+Прилагательные;Характер и чувства;adj;весёлый;cheerful;blid
+Прилагательные;Характер и чувства;adj;грустный;sad;trist
+Прилагательные;Характер и чувства;adj;счастливый;happy;lykkelig|glad
+Прилагательные;Характер и чувства;adj;умный;clever|smart;smart
+Прилагательные;Характер и чувства;adj;глупый;stupid;dum
+Прилагательные;Характер и чувства;adj;смелый;brave;modig
+Прилагательные;Характер и чувства;adj;ленивый;lazy;lat
+Прилагательные;Характер и чувства;adj;трудолюбивый;hard-working;flittig
+Прилагательные;Характер и чувства;adj;вежливый;polite;høflig
+Прилагательные;Характер и чувства;adj;честный;honest;ærlig
+Прилагательные;Характер и чувства;adj;терпеливый;patient;tålmodig
+Прилагательные;Характер и чувства;adj;нервный;nervous;nervøs
+Прилагательные;Характер и чувства;adj;уставший;tired;sliten
+Прилагательные;Характер и чувства;adj;голодный;hungry;sulten
+Прилагательные;Характер и чувства;adj;гордый;proud;stolt
+Прилагательные;Характер и чувства;adj;стеснительный;shy;sjenert
+Прилагательные;Характер и чувства;adj;одинокий;lonely;ensom
+Прилагательные;Характер и чувства;adj;влюблённый;in love;forelsket
+Прилагательные;Внешность и состояние;adj;красивый;beautiful|pretty;vakker|pen
+Прилагательные;Внешность и состояние;adj;некрасивый;ugly;stygg
+Прилагательные;Внешность и состояние;adj;молодой;young;ung
+Прилагательные;Внешность и состояние;adj;старый;old;gammel
+Прилагательные;Внешность и состояние;adj;худой|стройный;slim;slank
+Прилагательные;Внешность и состояние;adj;сильный;strong;sterk
+Прилагательные;Внешность и состояние;adj;слабый;weak;svak
+Прилагательные;Внешность и состояние;adj;здоровый;healthy;frisk
+Прилагательные;Внешность и состояние;adj;больной;ill|sick;syk
+Прилагательные;Внешность и состояние;adj;чистый;clean;ren
+Прилагательные;Внешность и состояние;adj;грязный;dirty;skitten
+Прилагательные;Внешность и состояние;adj;мокрый;wet;våt
+Прилагательные;Внешность и состояние;adj;сухой;dry;tørr
+Прилагательные;Внешность и состояние;adj;живой;alive|living;levende
+Прилагательные;Внешность и состояние;adj;новый;new;ny
+Прилагательные;Внешность и состояние;adj;сломанный;broken;ødelagt
+Прилагательные;Внешность и состояние;adj;полный;full;full
+Прилагательные;Внешность и состояние;adj;пустой;empty;tom
+Прилагательные;Внешность и состояние;adj;занятой|занятый;busy;opptatt
+Прилагательные;Внешность и состояние;adj;свободный;free|available;ledig
+Прилагательные;Свойства вещей;adj;тёплый|горячий;warm|hot;varm
+Прилагательные;Свойства вещей;adj;холодный;cold;kald
+Прилагательные;Свойства вещей;adj;дорогой;expensive;dyr
+Прилагательные;Свойства вещей;adj;дешёвый;cheap;billig
+Прилагательные;Свойства вещей;adj;быстрый;fast|quick;rask
+Прилагательные;Свойства вещей;adj;медленный;slow;langsom
+Прилагательные;Свойства вещей;adj;сладкий;sweet;søt
+Прилагательные;Свойства вещей;adj;кислый;sour;sur
+Прилагательные;Свойства вещей;adj;горький;bitter;bitter
+Прилагательные;Свойства вещей;adj;вкусный;tasty|delicious;deilig
+Прилагательные;Свойства вещей;adj;свежий;fresh;fersk
+Прилагательные;Свойства вещей;adj;простой;simple;enkel
+Прилагательные;Свойства вещей;adj;сложный;complicated;komplisert
+Прилагательные;Свойства вещей;adj;удобный;comfortable;komfortabel
+Прилагательные;Свойства вещей;adj;опасный;dangerous;farlig
+Прилагательные;Свойства вещей;adj;безопасный;safe;trygg
+Прилагательные;Свойства вещей;adj;важный;important;viktig
+Прилагательные;Свойства вещей;adj;полезный;useful;nyttig
+Прилагательные;Свойства вещей;adj;современный;modern;moderne
+Прилагательные;Свойства вещей;adj;бесплатный;free (of charge);gratis
+Прилагательные;Оценка;adj;хороший;good;god
+Прилагательные;Оценка;adj;плохой;bad;dårlig
+Прилагательные;Оценка;adj;отличный;excellent;utmerket
+Прилагательные;Оценка;adj;ужасный;terrible;forferdelig
+Прилагательные;Оценка;adj;интересный;interesting;interessant
+Прилагательные;Оценка;adj;скучный;boring;kjedelig
+Прилагательные;Оценка;adj;лёгкий (простой);easy;lett
+Прилагательные;Оценка;adj;трудный;difficult|hard;vanskelig
+Прилагательные;Оценка;adj;правильный;right|correct;riktig
+Прилагательные;Оценка;adj;неправильный;wrong;feil
+Прилагательные;Оценка;adj;прекрасный;wonderful;fantastisk
+Прилагательные;Оценка;adj;странный;strange|weird;rar
+Прилагательные;Оценка;adj;возможный;possible;mulig
+Прилагательные;Оценка;adj;невозможный;impossible;umulig
+Прилагательные;Оценка;adj;известный;famous|well-known;kjent
+Прилагательные;Оценка;adj;любимый;favourite|favorite;favoritt
+Прилагательные;Оценка;adj;лучший;best;best
+Прилагательные;Оценка;adj;худший;worst;verst
+Прилагательные;Оценка;adj;настоящий;real|genuine;ekte
+Прилагательные;Оценка;adj;обычный;ordinary|usual;vanlig

@@ -6,6 +6,7 @@
 //   data/start/languages.csv  — код языка; название по-русски; самоназвание.
 //
 // Новый язык = новый столбец в start.csv + строка в languages.csv.
+// Язык без столбца остаётся в списке (название, голос), но стартового курса для него нет («скоро»).
 // Результат — web/words/start.js (его подключает web/index.html). Руками его не править.
 const fs = require("fs");
 const path = require("path");
@@ -60,7 +61,7 @@ const out = `/* СГЕНЕРИРОВАНО из data/start/start.csv и data/sta
    Руками не править — изменения вносите в таблицы и пересоберите. */
 window.TEMPLATE = ${JSON.stringify({ name: "Старт", sections })};
 window.LANGS = window.LANGS || {};
-${langCols.map(([code]) => `window.LANGS[${JSON.stringify(code)}] = ${JSON.stringify({ name: langs[code].name, self: langs[code].self, words: words[code] })};`).join("\n")}
+${Object.keys(langs).map(code => `window.LANGS[${JSON.stringify(code)}] = ${JSON.stringify({ name: langs[code].name, self: langs[code].self, words: words[code] || {} })};`).join("\n")}
 `;
 fs.writeFileSync(path.join(root, "web/words/start.js"), out);
 const total = sections.reduce((a, s) => a + s.levels.reduce((b, l) => b + l.concepts.length, 0), 0);
