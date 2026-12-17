@@ -1,12 +1,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GameWithWords</title>
+<title>Babylon</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="GameWithWords">
+<meta name="apple-mobile-web-app-title" content="Babylon">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12151a" media="(prefers-color-scheme: dark)">
@@ -3744,7 +3744,8 @@ new MutationObserver(ms => {
     localize(n);
   }));
 }).observe(document.body, { childList: true, subtree: true });
-const setDocLang = () => { document.documentElement.lang = uiLang(); };
+const appName = () => ({ ru: "Вавилон", uk: "Вавилон", ja: "バビロン" })[uiLang()] || "Babylon";
+const setDocLang = () => { document.documentElement.lang = uiLang(); document.title = appName(); };
 
 /* перерисовать текущий экран (после смены языка интерфейса) */
 function rerenderScreen() {
@@ -5013,7 +5014,7 @@ function renderAudio(node) {
     if (!("mediaSession" in navigator)) return;
     const it = items[idx];
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: it.show, artist: saved.audioShowTr !== false ? it.showTr : "", album: `${node.title || "GameWithWords"} · ${idx + 1}/${n}`,
+      navigator.mediaSession.metadata = new MediaMetadata({ title: it.show, artist: saved.audioShowTr !== false ? it.showTr : "", album: `${node.title || appName()} · ${idx + 1}/${n}`,
         artwork: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
     } catch {}
   };

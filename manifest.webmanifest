@@ -1,6 +1,6 @@
 {
-  "name": "GameWithWords",
-  "short_name": "GameWithWords",
+  "name": "Babylon",
+  "short_name": "Babylon",
   "description": "Тренажёр иностранных слов: карта-метро, карточки, слушание",
   "lang": "ru",
   "start_url": "./",
