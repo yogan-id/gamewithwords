@@ -86,6 +86,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .view-row button { flex: 1; min-width: 0; padding: 8px 6px; border-radius: 999px; border: 1px solid var(--rule); background: transparent;
   color: var(--muted); font: 600 13px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .view-row button[aria-pressed="true"] { color: var(--fg); border-color: var(--l2); background: color-mix(in srgb, var(--l2) 14%, transparent); }
+.st-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.st-tags .st-tag.none { opacity: .6; }
 .view-note { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
 .reveal.sayable { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
 .reveal.sayable:active { transform: scale(.98); }
@@ -1112,7 +1114,11 @@ function startTopics(t) {
 }
 const topicOf = (id, d = realPack()) => (d.topics || {})[id] ?? startTopics(d.target || saved.target)[id] ?? "";
 const realPack = () => DB[saved.lang];
-const viewMode = () => (typeof editMode !== "undefined" && editMode) ? "own" : ((saved.views || {})[saved.lang] || "own");
+/* темы слов включаются в настройках (saved.topics); выключены — нет вида «Темы», поля «Тема» и AI их не ставит */
+const topicsOn = () => !!saved.topics;
+const viewMode = () => { if (typeof editMode !== "undefined" && editMode) return "own";
+  const m = (saved.views || {})[saved.lang] || "own"; return m === "topic" && !topicsOn() ? "pos" : m; };
+const viewNames = () => Object.entries(VIEW_NAMES).filter(([k]) => k !== "topic" || topicsOn());
 const viewOn = () => viewMode() !== "own";
 var viewCache = null; // var — store.save сбрасывает кэш и до этой строки
 function buildView(d, m) {
@@ -1123,10 +1129,11 @@ function buildView(d, m) {
     sec.levels.forEach((l, li) => { const lc = l.cat || levelCat(l.id);
       l.words.forEach((w, wi) => {
         const id = wid(w[0]), pos = w[2] || lc, th = topicOf(id, d), grp = th ? (THEME_GROUP[th] || th) : "";
-        const [ck, sk] = m === "pos" ? [pos, th] : [grp, pos];
+        const byOwn = m === "pos" && !topicsOn(); // без тем станции внутри части речи — ваши станции
+        const [ck, sk] = m === "pos" ? [pos, byOwn ? "s:" + l.id : th] : [grp, pos];
         if (!chs.has(ck)) chs.set(ck, new Map());
         const sts = chs.get(ck);
-        if (!sts.has(sk)) sts.set(sk, { id: `v${m}-${ck || "none"}-${sk || "none"}`, title: m === "pos" ? (sk || NO_TOPIC) : catName(sk), cat: pos, words: [], loc: [], virtual: true });
+        if (!sts.has(sk)) sts.set(sk, { id: `v${m}-${ck || "none"}-${sk || "none"}`, title: byOwn ? l.title : m === "pos" ? (sk || NO_TOPIC) : catName(sk), cat: pos, words: [], loc: [], virtual: true });
         const st = sts.get(sk); st.words.push(w); st.loc.push([si, li, wi]);
       }); }); });
   const [cOrd, sOrd] = m === "pos" ? [catOrder, themeOrder] : [themeOrder, catOrder];
@@ -1138,7 +1145,7 @@ function buildView(d, m) {
 const pack = () => {
   const d = DB[saved.lang], m = viewMode();
   if (!d || m === "own") return d;
-  if (!viewCache || viewCache.src !== d || viewCache.m !== m) viewCache = { src: d, m, out: buildView(d, m) };
+  if (!viewCache || viewCache.src !== d || viewCache.m !== m || viewCache.t !== topicsOn()) viewCache = { src: d, m, t: topicsOn(), out: buildView(d, m) };
   return viewCache.out;
 };
 /* номера в виде → номера в настоящем словаре. Слово: [si, li, wi]; глава «Практика» — та же, только другой номер */
@@ -1254,9 +1261,9 @@ function renderMap() {
   const okBtn = `<button class="pen-btn ren-ok" data-ren-ok aria-label="Сохранить" title="Сохранить">${svg("check")}</button>`;
   const nameField = (key, value, label) => `<input class="ren-in" data-ren-in="${key}" value="${esc(value)}" aria-label="${label}" placeholder="${label}" autocomplete="off" enterkeyhint="done">`;
 
-  if (!editMode) html += `<div class="view-row" role="group" aria-label="Вид словаря">${Object.entries(VIEW_NAMES).map(([k, v]) =>
+  if (!editMode) html += `<div class="view-row" role="group" aria-label="Вид словаря">${viewNames().map(([k, v]) =>
     `<button type="button" data-view="${k}" aria-pressed="${viewMode() === k}">${v}</button>`).join("")}</div>`
-    + (viewOn() ? `<p class="view-note">Станции собраны из ярлыков и тем слов. Менять главы и станции — в «Моём порядке».</p>` : "");
+    + (viewOn() ? `<p class="view-note">${topicsOn() ? "Станции собраны из ярлыков и тем слов. Менять главы и станции — в «Моём порядке»." : "Главы — по ярлыкам слов, станции — ваши. Менять главы и станции — в «Моём порядке»."}</p>` : "");
   let practice = ""; // «Трудные фразы» — отдельный блок под основными главами (и под кнопками правки)
   pack().sections.forEach((sec, si) => {
     const cut = html.length;
@@ -1724,7 +1731,7 @@ function openStation(i, opts = {}) {
                   <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b><small data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</small></span></button></li>`;
               return `<li class="st-row ${bad ? "k-" + c : ""}" data-s="${esc(norm(t + " " + nat))}" style="--k:${c ? dotColor[c] : "transparent"}">
                 <button class="st-word" data-wi="${wi}" aria-expanded="${open === wi}" title="Показать перевод">
-                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${open === wi || own ? `<small>${open === wi ? `<span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>` : ""}${own}</small>` : ""}${open === wi && isHard ? phraseFromLine(wid(t)) : ""}${bad ? wordKarma(st, true) : ""}</span>
+                  <span class="st-txt"><b data-notr>${esc(showVariants(t, pack().target || saved.target).join(" · "))}</b>${open === wi || own ? `<small>${open === wi ? `<span data-notr>${esc(joinVariants(showVariants(nat, pack().native || saved.native)))}</span>` : own}</small>` : ""}${open === wi && !isHard ? wordTags(w, lvCat) : ""}${open === wi && isHard ? phraseFromLine(wid(t)) : ""}${bad ? wordKarma(st, true) : ""}</span>
                 </button>
                 ${open === wi ? `<button class="st-edit" data-edit="${wi}" aria-label="Изменить слово" title="Изменить слово">${svg("pen")}</button>${cdots(wid(t), c)}` : ""}
                 <button class="st-play" data-say="${wi}" aria-label="Произнести" title="Произнести"><svg viewBox="0 0 24 24" aria-hidden="true">${MODE_ICONS.listen}</svg></button></li>`;
@@ -1813,7 +1820,7 @@ function openStation(i, opts = {}) {
             <label class="ed-field">${langName(d.native) || "Перевод"}<input class="ed-in" id="w-n" value="${esc(synToUI(w[1]))}" autocomplete="off" spellcheck="false"></label>
             <p class="st-hint">Несколько вариантов — через точку с запятой, например <b data-notr>say; tell</b>.</p>
             <label class="ed-field">Ярлык${labelSelect("w-cat", w[2] || lvCat)}</label>
-            ${isHard ? "" : (() => { const th = isNew ? "" : topicOf(wid(w[0])); return `<label class="ed-field">Тема<select class="lang" id="w-topic">
+            ${isHard || !topicsOn() ? "" : (() => { const th = isNew ? "" : topicOf(wid(w[0])); return `<label class="ed-field">Тема<select class="lang" id="w-topic">
               <option value="" ${th ? "" : "selected"}>${tx(NO_TOPIC)}</option>${THEME_NAMES.map(x => `<option value="${esc(x)}" ${x === th ? "selected" : ""}>${esc(uiTitle(x))}</option>`).join("")}</select></label>`; })()}
             <p class="st-err" id="st-err" role="alert" hidden></p>
             <div class="ed-actions">
@@ -1898,6 +1905,11 @@ function openStation(i, opts = {}) {
 
 /* похожие слова во всём словаре: точное совпадение (дубликат), начало или часть слова, отличие в одну букву.
    skip = [si, li, wi] — само редактируемое слово */
+/* подпись под открытым словом: ярлык (часть речи) и тема, если темы включены */
+function wordTags(w, lvCat) {
+  const th = topicsOn() ? topicOf(wid(w[0])) : "";
+  return `<span class="st-tags"><span class="st-tag">${esc(uiTitle(catName(w[2] || lvCat)))}</span>${topicsOn() ? `<span class="st-tag ${th ? "" : "none"}">${esc(uiTitle(th || NO_TOPIC))}</span>` : ""}</span>`;
+}
 function similarWords(text, skip) {
   const bare = x => norm(String(x).split("|")[0]).replace(/^(å|to|en|ei|et|a|an|the) /, "");
   const q = bare(text); if (q.length < 2) return [];
@@ -2943,7 +2955,7 @@ let aiSdk = null; // SDK загружается только при первой
 const loadAiSdk = async () => (aiSdk ||= (await import(AI_SDK_URL)).default);
 
 /* схема ответа: ярлык станции — только из существующих ключей ярлыков */
-function aiSchema(catKeys) {
+function aiSchema(catKeys, withTopics) {
   const obj = (props, req) => ({ type: "object", properties: props, required: req, additionalProperties: false });
   return obj({
     chapter: { type: "string", description: "Chapter title in the learner's native language" },
@@ -2956,8 +2968,9 @@ function aiSchema(catKeys) {
           type: "array",
           items: obj({
             word: { type: "string", description: "Word or phrase in the target language. For a single word, up to 2 synonyms separated by '; '. For a phrase or sentence, exactly one version." },
-            translation: { type: "string", description: "Translation in the native language. For a single word, up to 3 variants separated by '; '. For a phrase or sentence, exactly one translation." }
-          }, ["word", "translation"])
+            translation: { type: "string", description: "Translation in the native language. For a single word, up to 3 variants separated by '; '. For a phrase or sentence, exactly one translation." },
+            ...(withTopics ? { topic: { type: "string", enum: THEME_NAMES, description: "The word's topic (names are in Russian); \"Другое\" if nothing fits" } } : {})
+          }, withTopics ? ["word", "translation", "topic"] : ["word", "translation"])
         }
       }, ["title", "label", "words"])
     }
@@ -2992,7 +3005,7 @@ async function aiGenerateChapter(topic, nStations, nWords, ctx = null, focus = n
     max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    output_config: { effort: "low", format: { type: "json_schema", schema: aiSchema(cats.map(([k]) => k)) } },
+    output_config: { effort: "low", format: { type: "json_schema", schema: aiSchema(cats.map(([k]) => k), topicsOn() && !(focus && focus.length)) } },
     system: `You build chapters for a vocabulary trainer app. The learner's native language is ${lang(native)}; they are learning ${lang(target)}.
 Write chapter and station titles in ${saved.aiTitlesTarget ? `${lang(target)} — the language being learned` : `${lang(uiLang())} — the language of the app interface, even if it differs from the native language`}. "word" is in the target language, "translation" in the native language.
 Use dictionary forms (infinitive without "to" for English verbs), everyday frequent vocabulary, and accurate, natural translations.
@@ -3016,6 +3029,8 @@ ${focus && focus.length ? "" : `Words already in the dictionary (skip them): ${e
   const text = res.content.filter(b => b.type === "text").map(b => b.text).join("");
   const out = JSON.parse(text);
   // в формат словаря: синонимы через «|», пустые строки отбрасываются
+  out.topics = {}; // тема каждого нового слова (если темы включены)
+  out.stations.forEach(s => s.words.forEach(w => { const t = synFromUI(w.word); if (t && w.topic && THEME_GROUP[w.topic]) out.topics[wid(t)] = w.topic; }));
   out.stations = out.stations.map(s => ({
     title: String(s.title || "").trim() || uiTitle("Новая станция"),
     cat: s.label,
@@ -3341,6 +3356,7 @@ function openAiChapter(opts = {}) {
     sheet.querySelector("#ai-again")?.addEventListener("click", () => { st.result = null; draw(); });
     sheet.querySelector("#ai-add")?.addEventListener("click", () => {
       const toLevel = s => ({ id: newLevelId(s.cat), title: s.title, cat: s.cat, words: s.words });
+      if (!isH && st.result.topics && Object.keys(st.result.topics).length) editDB(db => { db.topics = { ...(db.topics || {}), ...st.result.topics }; });
       if (isW) {
         editDB(db => { db.sections[si].levels[opts.li].words.push(...st.result.stations[0].words); });
         return close(); // вернётся на страницу станции
@@ -3392,7 +3408,7 @@ const SB_KEY = "sb_publishable_cWK8rr03Cj-UxFZRsd-Btg_2mAuTfN1"; // публич
 const SB_SDK = "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SYNC_KEY = "gww-sync";
 const SYNC_SETTINGS = ["aiTitlesTarget", "mode", "loop", "phrasesCount", "phraseStats", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
-  "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart", "cloudVoices", "views"]; // голоса устройства (voices) у каждого устройства свои и не синхронизируются
+  "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart", "cloudVoices", "views", "topics"]; // голоса устройства (voices) у каждого устройства свои и не синхронизируются
 const acct = { sb: null, session: null, perms: null, status: "", at: 0, error: "" };
 let sbLoading = null;
 async function sbClient() {
@@ -3626,6 +3642,8 @@ function uiLang() {
 }
 
 const EN = {
+  "Главы — по ярлыкам слов, станции — ваши. Менять главы и станции — в «Моём порядке».": "Chapters by word labels, stations are yours. Change chapters and stations in “My order”.",
+  "Темы слов": "Word topics", "у каждого слова своя тема: еда, время, общение…; появляется вид «Темы»": "each word has a topic: food, time, communication…; adds the “Topics” view", "глаголы, наречия… внутри — ваши станции": "verbs, adverbs… your stations inside", "Слова собраны по ярлыкам.": "Words are grouped by label.", "Станции собраны из ярлыков и тем слов.": "Stations are built from word labels and topics.",
   "Мой порядок": "My order", "Темы": "Topics", "Вид словаря": "Dictionary view", "Тема": "Topic", "Без темы": "No topic", "Станции собраны из ярлыков и тем слов. Менять главы и станции — в «Моём порядке».": "Stations are built from word labels and topics. Change chapters and stations in “My order”.", "как вы сделали": "as you made it", "глаголы, наречия… внутри — темы": "verbs, adverbs… topics inside", "еда, время… внутри — части речи": "food, time… parts of speech inside", "Разложить по темам с AI": "Sort into topics with AI", "У всех слов есть тема.": "Every word has a topic.", "Основное": "Basics", "Люди и общение": "People and communication", "Дом и быт": "Home and daily life", "Город и движение": "Town and movement", "Тело и внешность": "Body and appearance", "Свойства и оценка": "Qualities and evaluation", "Работа и учёба": "Work and study", "Покупки и деньги": "Shopping and money", "Отдых и хобби": "Leisure and hobbies",
   "улучшенный": "enhanced", "премиум": "premium", "AI-голос": "AI voice", "нейросетевой голос Google; выключен — голос телефона": "Google neural voice; off — the phone voice",
   "Вид фраз": "Phrase type", "от:": "from:", "Слово удалено": "Word deleted", "Поиск слова": "Search word", "Очистить": "Clear", "Ничего не найдено": "Nothing found", "Такое слово уже есть": "This word already exists", "Похожие слова в словаре": "Similar words in the dictionary", "Серые": "Gray", "неотмеченные сверху, потом красные и зелёные": "unmarked on top, then red and green", "Авто": "Auto", "Вид фразы": "Phrase type", "Вопрос": "Question", "Отрицание": "Negative", "Прошедшее": "Past", "Настоящее": "Present", "Будущее": "Future", "Сортировка": "Sort", "Как в станции": "As in station", "А–Я": "A–Z", "порядок, в котором слова добавлены": "the order words were added", "по алфавиту": "alphabetically", "красные сверху, зелёные внизу": "red on top, green at the bottom", "зелёные сверху, красные внизу": "green on top, red at the bottom", "Выбрать слова": "Select words", "Выбрать слова: перенести или удалить": "Select words: move or delete", "Выбрать все": "Select all", "Снять все": "Clear all", "Точно удалить?": "Delete for sure?", "Удалить фразу": "Delete phrase", "Фразы с этим словом": "Phrases with this word", "Пока нет. AI составит короткую фразу с этим словом — нажимайте ещё раз, чтобы получить другие варианты. Фразы попадают в «Трудные фразы» (гантелька → вкладка «Трудные фразы»).": "None yet. AI will write a short phrase with this word — tap again for more variants. Phrases go to “Hard phrases” (dumbbell → “Hard phrases” tab).", "AI пишет фразу…": "AI is writing a phrase…", "Ещё фраза с AI": "Another phrase with AI", "Фраза с AI": "Phrase with AI", "Нужен ключ Anthropic: Настройки → раздел «AI».": "An Anthropic key is needed: Settings → “AI” section.", "Переместить в другую станцию": "Move to another station", "Других станций нет": "No other stations", "Куда перенести?": "Move where?", "Свайп вправо — знаю, влево — не знаю": "Swipe right — I know, left — I don't know", "Объединить": "Merge", "Объединить станции?": "Merge stations?", "Слова": "Words", "Фразы с вашими красными словами. Создаются кнопкой ✨ в главе, где есть красные слова, или в меню AI на станции.": "Phrases with your red words. Made with the ✨ button in a chapter with red words, or in a station's AI menu.", "Фраз пока нет. Откройте главу с красными словами и нажмите ✨.": "No phrases yet. Open a chapter with red words and tap ✨.", "Названия на изучаемом языке": "Titles in the target language", "AI называет главы и станции на языке, который вы учите; выключено — на языке интерфейса": "AI names chapters and stations in the language you're learning; off — in the interface language", "Большой словарь · 4062 слова": "Big dictionary · 4062 words", "4 станции: все глаголы, все прилагательные, все существительные, все наречия": "4 stations: all verbs, all adjectives, all nouns, all adverbs", "Norsk · большой словарь": "Norsk · big dictionary", "Первые два — одни и те же 440 базовых слов. Можно добавить несколько вариантов.": "The first two are the same 440 basic words. You can add several variants.", "Загружаю словарь…": "Loading dictionary…", "Не удалось загрузить словарь. Проверьте интернет и попробуйте ещё раз.": "Couldn't load the dictionary. Check your connection and try again.", "Все фразы": "All phrases", "Произнести ещё раз": "Say again", "Нажмите — произнести ещё раз (R)": "Tap — say again (R)",
@@ -3961,6 +3979,8 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Главы — по ярлыкам слов, станции — ваши. Менять главы и станции — в «Моём порядке».": "Kapitler etter ordenes etiketter, stasjonene er dine. Kapitler og stasjoner endres i «Min rekkefølge».",
+  "Темы слов": "Ordtemaer", "у каждого слова своя тема: еда, время, общение…; появляется вид «Темы»": "hvert ord har et tema: mat, tid, kommunikasjon…; gir visningen «Temaer»", "глаголы, наречия… внутри — ваши станции": "verb, adverb… dine stasjoner inni", "Слова собраны по ярлыкам.": "Ordene er gruppert etter etikett.", "Станции собраны из ярлыков и тем слов.": "Stasjonene er laget av ordenes etiketter og temaer.",
   "Мой порядок": "Min rekkefølge", "Темы": "Temaer", "Вид словаря": "Ordbokvisning", "Тема": "Tema", "Без темы": "Uten tema", "Станции собраны из ярлыков и тем слов. Менять главы и станции — в «Моём порядке».": "Stasjonene er laget av ordenes etiketter og temaer. Kapitler og stasjoner endres i «Min rekkefølge».", "как вы сделали": "slik du laget det", "глаголы, наречия… внутри — темы": "verb, adverb… temaer inni", "еда, время… внутри — части речи": "mat, tid… ordklasser inni", "Разложить по темам с AI": "Sorter i temaer med AI", "У всех слов есть тема.": "Alle ord har et tema.", "Основное": "Grunnleggende", "Люди и общение": "Mennesker og kommunikasjon", "Дом и быт": "Hjem og hverdag", "Город и движение": "By og bevegelse", "Тело и внешность": "Kropp og utseende", "Свойства и оценка": "Egenskaper og vurdering", "Работа и учёба": "Arbeid og studier", "Покупки и деньги": "Handel og penger", "Отдых и хобби": "Fritid og hobbyer",
   "улучшенный": "forbedret", "премиум": "premium", "AI-голос": "AI-stemme", "нейросетевой голос Google; выключен — голос телефона": "Googles nevrale stemme; av — telefonens stemme",
   "Вид фраз": "Setningstype", "от:": "fra:", "Слово удалено": "Ordet er slettet", "Поиск слова": "Søk etter ord", "Очистить": "Tøm", "Ничего не найдено": "Ingenting funnet", "Такое слово уже есть": "Dette ordet finnes allerede", "Похожие слова в словаре": "Lignende ord i ordboken", "Серые": "Grå", "неотмеченные сверху, потом красные и зелёные": "umerkede øverst, så røde og grønne", "Авто": "Auto", "Вид фразы": "Setningstype", "Вопрос": "Spørsmål", "Отрицание": "Nektende", "Прошедшее": "Fortid", "Настоящее": "Nåtid", "Будущее": "Fremtid", "Сортировка": "Sortering", "Как в станции": "Som i stasjonen", "А–Я": "A–Å", "порядок, в котором слова добавлены": "rekkefølgen ordene ble lagt til", "по алфавиту": "alfabetisk", "красные сверху, зелёные внизу": "røde øverst, grønne nederst", "зелёные сверху, красные внизу": "grønne øverst, røde nederst", "Выбрать слова": "Velg ord", "Выбрать слова: перенести или удалить": "Velg ord: flytt eller slett", "Выбрать все": "Velg alle", "Снять все": "Fjern alle", "Точно удалить?": "Slette helt sikkert?", "Удалить фразу": "Slett setning", "Фразы с этим словом": "Setninger med dette ordet", "Пока нет. AI составит короткую фразу с этим словом — нажимайте ещё раз, чтобы получить другие варианты. Фразы попадают в «Трудные фразы» (гантелька → вкладка «Трудные фразы»).": "Ingen ennå. AI lager en kort setning med dette ordet — trykk igjen for flere varianter. Setningene havner i «Vanskelige setninger» (manual → fanen «Vanskelige setninger»).", "AI пишет фразу…": "AI skriver en setning…", "Ещё фраза с AI": "Enda en setning med AI", "Фраза с AI": "Setning med AI", "Нужен ключ Anthropic: Настройки → раздел «AI».": "Du trenger en Anthropic-nøkkel: Innstillinger → «AI».", "Переместить в другую станцию": "Flytt til en annen stasjon", "Других станций нет": "Ingen andre stasjoner", "Куда перенести?": "Flytt hvor?", "Свайп вправо — знаю, влево — не знаю": "Sveip til høyre — kan, til venstre — kan ikke", "Объединить": "Slå sammen", "Объединить станции?": "Slå sammen stasjoner?", "Слова": "Ord", "Фразы с вашими красными словами. Создаются кнопкой ✨ в главе, где есть красные слова, или в меню AI на станции.": "Setninger med dine røde ord. Lages med ✨-knappen i et kapittel med røde ord, eller i AI-menyen på en stasjon.", "Фраз пока нет. Откройте главу с красными словами и нажмите ✨.": "Ingen setninger ennå. Åpne et kapittel med røde ord og trykk ✨.", "Названия на изучаемом языке": "Navn på målspråket", "AI называет главы и станции на языке, который вы учите; выключено — на языке интерфейса": "AI gir kapitler og stasjoner navn på språket du lærer; av — på grensesnittspråket", "Большой словарь · 4062 слова": "Stor ordbok · 4062 ord", "4 станции: все глаголы, все прилагательные, все существительные, все наречия": "4 stasjoner: alle verb, alle adjektiv, alle substantiv, alle adverb", "Norsk · большой словарь": "Norsk · stor ordbok", "Первые два — одни и те же 440 базовых слов. Можно добавить несколько вариантов.": "De to første er de samme 440 grunnordene. Du kan legge til flere varianter.", "Загружаю словарь…": "Laster ordboken…", "Не удалось загрузить словарь. Проверьте интернет и попробуйте ещё раз.": "Kunne ikke laste ordboken. Sjekk nettet og prøv igjen.", "Все фразы": "Alle setninger", "Произнести ещё раз": "Si igjen", "Нажмите — произнести ещё раз (R)": "Trykk — si igjen (R)",
@@ -4229,6 +4249,8 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Главы — по ярлыкам слов, станции — ваши. Менять главы и станции — в «Моём порядке».": "章は単語のラベル別、ステーションは自分のもの。章とステーションの変更は「自分の順番」で。",
+  "Темы слов": "単語のテーマ", "у каждого слова своя тема: еда, время, общение…; появляется вид «Темы»": "各単語にテーマ（食べ物・時間・コミュニケーション…）が付き、「テーマ」表示が使えます", "глаголы, наречия… внутри — ваши станции": "動詞・副詞… 中は自分のステーション", "Слова собраны по ярлыкам.": "単語はラベルごとにまとめられています。", "Станции собраны из ярлыков и тем слов.": "ステーションは単語のラベルとテーマから作られます。",
   "Мой порядок": "自分の順番", "Темы": "テーマ", "Вид словаря": "辞書の表示", "Тема": "テーマ", "Без темы": "テーマなし", "Станции собраны из ярлыков и тем слов. Менять главы и станции — в «Моём порядке».": "ステーションは単語のラベルとテーマから作られます。章とステーションの変更は「自分の順番」で。", "как вы сделали": "自分で作った形", "глаголы, наречия… внутри — темы": "動詞・副詞… 中はテーマ", "еда, время… внутри — части речи": "食べ物・時間… 中は品詞", "Разложить по темам с AI": "AIでテーマ別に分ける", "У всех слов есть тема.": "すべての単語にテーマがあります。", "Основное": "基本", "Люди и общение": "人とコミュニケーション", "Дом и быт": "家と暮らし", "Город и движение": "町と移動", "Тело и внешность": "体と見た目", "Свойства и оценка": "性質と評価", "Работа и учёба": "仕事と勉強", "Покупки и деньги": "買い物とお金", "Отдых и хобби": "余暇と趣味",
   "улучшенный": "拡張", "премиум": "プレミアム", "AI-голос": "AIの声", "нейросетевой голос Google; выключен — голос телефона": "Googleのニューラル音声。オフ — 端末の声",
   "Вид фраз": "フレーズの種類", "от:": "元の単語:", "Слово удалено": "単語は削除済み", "Поиск слова": "単語を検索", "Очистить": "クリア", "Ничего не найдено": "見つかりません", "Такое слово уже есть": "この単語はすでにあります", "Похожие слова в словаре": "辞書の似た単語", "Серые": "灰色", "неотмеченные сверху, потом красные и зелёные": "未マークが上、次に赤と緑", "Авто": "自動", "Вид фразы": "フレーズの種類", "Вопрос": "疑問文", "Отрицание": "否定文", "Прошедшее": "過去", "Настоящее": "現在", "Будущее": "未来", "Сортировка": "並べ替え", "Как в станции": "駅の順番", "А–Я": "A–Z", "порядок, в котором слова добавлены": "単語を追加した順", "по алфавиту": "アルファベット順", "красные сверху, зелёные внизу": "赤が上、緑が下", "зелёные сверху, красные внизу": "緑が上、赤が下", "Выбрать слова": "単語を選択", "Выбрать слова: перенести или удалить": "単語を選択：移動または削除", "Выбрать все": "すべて選択", "Снять все": "選択を解除", "Точно удалить?": "本当に削除？", "Удалить фразу": "フレーズを削除", "Фразы с этим словом": "この単語のフレーズ", "Пока нет. AI составит короткую фразу с этим словом — нажимайте ещё раз, чтобы получить другие варианты. Фразы попадают в «Трудные фразы» (гантелька → вкладка «Трудные фразы»).": "まだありません。AIがこの単語で短いフレーズを作ります。もう一度押すと別の例が出ます。フレーズは「難しいフレーズ」に入ります（ダンベル →「難しいフレーズ」タブ）。", "AI пишет фразу…": "AIがフレーズを作成中…", "Ещё фраза с AI": "AIでもう一つフレーズ", "Фраза с AI": "AIでフレーズ", "Нужен ключ Anthropic: Настройки → раздел «AI».": "Anthropicのキーが必要です：設定 →「AI」", "Переместить в другую станцию": "別の駅に移動", "Других станций нет": "ほかの駅がありません", "Куда перенести?": "どこへ移動？", "Свайп вправо — знаю, влево — не знаю": "右にスワイプ — 知っている、左 — 知らない", "Объединить": "まとめる", "Объединить станции?": "駅をまとめますか？", "Слова": "単語", "Фразы с вашими красными словами. Создаются кнопкой ✨ в главе, где есть красные слова, или в меню AI на станции.": "赤い単語のフレーズです。赤い単語がある章の ✨ ボタン、または駅のAIメニューで作れます。", "Фраз пока нет. Откройте главу с красными словами и нажмите ✨.": "まだフレーズがありません。赤い単語のある章を開いて ✨ を押してください。", "Названия на изучаемом языке": "学習言語で名前を付ける", "AI называет главы и станции на языке, который вы учите; выключено — на языке интерфейса": "AIが章と駅に学習中の言語で名前を付けます。オフ — 画面の言語で", "Большой словарь · 4062 слова": "大きな辞書 · 4062語", "4 станции: все глаголы, все прилагательные, все существительные, все наречия": "4つの駅：すべての動詞、形容詞、名詞、副詞", "Norsk · большой словарь": "Norsk · 大きな辞書", "Первые два — одни и те же 440 базовых слов. Можно добавить несколько вариантов.": "最初の2つは同じ440の基本単語です。複数の種類を追加できます。", "Загружаю словарь…": "辞書を読み込み中…", "Не удалось загрузить словарь. Проверьте интернет и попробуйте ещё раз.": "辞書を読み込めませんでした。接続を確認してもう一度お試しください。", "Все фразы": "すべてのフレーズ", "Произнести ещё раз": "もう一度読む", "Нажмите — произнести ещё раз (R)": "タップ — もう一度読む (R)",
@@ -4535,13 +4557,16 @@ function openSettings() {
       <button class="btn ghost dicts-open" id="set-dicts">Все словари</button>
 
       <h3>Вид словаря</h3>
+      <div class="toggles"><button class="toggle" role="switch" data-key="topics" aria-checked="${topicsOn()}">
+        <span><b>Темы слов</b><small>у каждого слова своя тема: еда, время, общение…; появляется вид «Темы»</small></span><i></i>
+      </button></div>
       <div class="seg" role="radiogroup" aria-label="Вид словаря">
         <button role="radio" data-vw="own" aria-checked="${viewMode() === "own"}">Мой порядок<small>как вы сделали</small></button>
-        <button role="radio" data-vw="pos" aria-checked="${viewMode() === "pos"}">Части речи<small>глаголы, наречия… внутри — темы</small></button>
-        <button role="radio" data-vw="topic" aria-checked="${viewMode() === "topic"}">Темы<small>еда, время… внутри — части речи</small></button>
+        <button role="radio" data-vw="pos" aria-checked="${viewMode() === "pos"}">Части речи<small>${topicsOn() ? "глаголы, наречия… внутри — темы" : "глаголы, наречия… внутри — ваши станции"}</small></button>
+        ${topicsOn() ? `<button role="radio" data-vw="topic" aria-checked="${viewMode() === "topic"}">Темы<small>еда, время… внутри — части речи</small></button>` : ""}
       </div>
-      <p id="topic-info"></p>
-      <button class="btn ghost ph-gen" id="set-topics">${svg("spark")}<span>Разложить по темам с AI</span></button>
+      <p id="topic-info" ${topicsOn() ? "" : "hidden"}></p>
+      <button class="btn ghost ph-gen" id="set-topics" ${topicsOn() ? "" : "hidden"}>${svg("spark")}<span>Разложить по темам с AI</span></button>
 
       <h3>Режим ответа</h3>
       <div class="seg" role="radiogroup" aria-label="Режим ответа">
@@ -4725,6 +4750,7 @@ function openSettings() {
     b.setAttribute("aria-checked", saved[k]);
     if (k === "phrasesCount") refreshHeader();
     if ((k === "exams" || k === "unlockAll") && screen === "map") renderMap(); // карта сразу перестроится
+    if (k === "topics") { const y = sheet.querySelector(".sheet-card").scrollTop; close(); if (screen === "map") renderMap(); openSettings(); document.querySelector(".sheet .sheet-card").scrollTop = y; }
     if (k === "admin") { close(); rerenderScreen(); openSettings(); } // показать или спрятать кнопки админа
   });
   wireDbSection(sheet, close);
@@ -4791,7 +4817,7 @@ function openSettings() {
   const showTopics = (msg = "") => {
     const left = untopicedWords().length;
     tInfo.textContent = msg || (left ? `Без темы: ${wordsN(left)}. AI подберёт тему каждому слову, ярлык и место слова не меняются.` : "У всех слов есть тема.");
-    tBtn.disabled = tBusy || !left; tBtn.hidden = !left && !tBusy;
+    tBtn.disabled = tBusy || !left; tBtn.hidden = !topicsOn() || (!left && !tBusy);
   };
   showTopics();
   tBtn.onclick = async () => {
