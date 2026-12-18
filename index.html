@@ -3074,7 +3074,25 @@ async function sharedGetMany(kind, keys) {
 function sharedPut(kind, key, items) {
   if (!acct.session || !items.length) return;
   const [from, to] = sharedPair();
-  sbClient().then(sb => Promise.all(items.map(data => sb.from("shared_ai").insert({ kind, lang_from: from, lang_to: to, key, data })))).catch(() => {});
+  sbClient().then(async sb => {
+    const rows = items.map(data => ({ kind, lang_from: from, lang_to: to, key, data }));
+    const { error } = await sb.from("shared_ai").insert(rows); // одним запросом; если что-то уже есть — по одной
+    if (error && rows.length > 1) await Promise.all(rows.map(r => sb.from("shared_ai").insert(r)));
+  }).catch(() => {});
+}
+/* слова для общей базы: только стандартные ярлыки частей речи (свои ярлыки у каждого свои) */
+const SHARED_WORD_CATS = ["verbs", "adj", "nouns", "adv", "pron", "q", "nums"];
+function shareWords(cat, words) {
+  if (!SHARED_WORD_CATS.includes(cat) || !words.length) return;
+  sharedPut("word", cat, words.map(w => ({ w: w[0], n: w[1] })));
+}
+/* до n слов с ярлыком cat из общей базы, которых нет во всём вашем словаре */
+async function sharedWords(cat, n) {
+  if (!SHARED_WORD_CATS.includes(cat)) return [];
+  const have = new Set(pack().sections.flatMap(x => x.levels.flatMap(l => l.words.map(([w]) => norm(wid(w))))));
+  const seen = new Set(), out = (await sharedGet("word", cat, 400)).filter(x => x && x.w && x.n && !have.has(norm(wid(x.w))) && !seen.has(norm(wid(x.w))) && seen.add(norm(wid(x.w))));
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [out[i], out[j]] = [out[j], out[i]]; }
+  return out.slice(0, n).map(x => [x.w, x.n]);
 }
 /* фразы к слову w = [слово, перевод]: сначала готовые из общей базы, нет — новые от AI. → { src: "srv" | "ai", items } */
 async function getPhrases(w, avoid = [], style = null) {
@@ -3312,7 +3330,7 @@ function openAiChapter(opts = {}) {
           <div class="st-head"><h2 id="ai-title">${isH ? "Фразы из красных слов" : isW ? "Слова с AI" : isSt ? "Станция с AI" : "Глава с AI"}</h2>
             <p class="st-sub"><span>${isH ? esc(hardLv().title) : isW ? esc(lvNow().title) : isSt ? esc(pack().sections[si].title) : esc(pairLabel(pack()) || "")}</span></p></div>
         </div>
-        ${!hasKey && !(isH && acct.session) ? `
+        ${!hasKey && !((isH || isW) && acct.session) ? `
           <div class="st-empty ai-nokey">
             <b>Нужен ключ Anthropic API</b>
             <span>Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».</span>
@@ -3338,7 +3356,7 @@ function openAiChapter(opts = {}) {
           ${r.stations.map((s, i) => `
             <section class="ai-st">
               <div class="ai-st-head"><b>${isW ? "Новые слова" : isH ? "Новые фразы" : esc(s.title)}</b><small>${isW || isH ? "" : esc(catName(s.cat)) + " · "}${s.words.length} ${isH ? "фраз" : "слов"}</small>
-                ${isH && st.fromSrv ? `<p class="st-hint">Из общей базы, бесплатно: ${st.fromSrv}.${st.left ? ` Для остальных (${st.left}) нужен ключ AI.` : ""}</p>` : ""}
+                ${(isH || isW) && st.fromSrv ? `<p class="st-hint">Из общей базы, бесплатно: ${st.fromSrv}.${st.left ? ` Для остальных (${st.left}) нужен ключ AI.` : ""}</p>` : ""}
                 ${isSt || isH ? "" : `<button class="minus" data-drop="${i}" aria-label="Убрать станцию" title="Убрать станцию">${svg("trash")}</button>`}</div>
               <ul class="ai-words">${s.words.map(([w, t], wi) => `<li><b data-notr>${esc(w.split("|").join(" · "))}</b><span data-notr>${esc(joinVariants(t.split("|")))}</span>${isW || isH ? `<button class="minus" data-dropw="${wi}" aria-label="Убрать слово" title="Убрать слово">${svg("trash")}</button>` : ""}</li>`).join("")}</ul>
             </section>`).join("")}
@@ -3368,6 +3386,7 @@ function openAiChapter(opts = {}) {
           : isSt ? { chapter: pack().sections[si].title, stations: pack().sections[si].levels.map(l => l.title) } : null;
         try {
           // фразы: каждому слову — свой вид (вопрос/отрицание, время), как «Авто» в правке слова
+          st.fromSrv = 0; st.srvWords = null; st.left = 0;
           const styles = isH ? todo.map(() => phAutoStyle()) : [];
           const styleNote = s => { const x = [s.kind, s.tense].filter(Boolean).map(k => PH_STYLE_EN[k]); return x.length ? ` [${x.join(", ")}]` : ""; };
           if (isH) {
@@ -3398,6 +3417,17 @@ function openAiChapter(opts = {}) {
             st.result = { chapter: "", stations: [{ title, cat: "phr", words: [...srv, ...aiPhr] }] };
             st.links = [...srvLinks, ...aiLinks]; st.fromSrv = srv.length; st.left = rest.length && !aiKey() ? rest.length : 0;
             if (!st.result.stations[0].words.length) throw new Error("empty");
+          } else if (isW && !st.topic.trim()) {
+            // слова в станцию без своей темы: сначала из общей базы (тот же ярлык, которых у вас нет), недостающие — от AI
+            const cat = lvNow().cat || levelCat(lvNow().id), srv = await sharedWords(cat, st.nW);
+            st.srvWords = new Set(srv.map(([w]) => norm(wid(w)))); st.fromSrv = srv.length;
+            let more = [];
+            if (srv.length < st.nW) {
+              if (!aiKey()) { if (!srv.length) throw new Error("nokey"); }
+              else more = (await aiGenerateChapter("", 1, st.nW - srv.length, { ...ctx, have: [...ctx.have, ...srv.map(([w]) => wid(w))] })).stations[0].words;
+            }
+            st.left = srv.length < st.nW && !aiKey() ? st.nW - srv.length : 0;
+            st.result = { chapter: "", stations: [{ title: lvNow().title, cat, words: [...srv, ...more] }] };
           } else st.result = await aiGenerateChapter(st.topic.trim(), st.nSt, st.nW, ctx);
           if (isSt || isW || isH) st.result.stations = st.result.stations.slice(0, 1);
           if (isW) { const have = new Set(lvNow().words.map(([w]) => norm(wid(w)))); st.result.stations[0].words = st.result.stations[0].words.filter(([w]) => !have.has(norm(wid(w)))); }
@@ -3412,6 +3442,8 @@ function openAiChapter(opts = {}) {
     sheet.querySelector("#ai-again")?.addEventListener("click", () => { st.result = null; draw(); });
     sheet.querySelector("#ai-add")?.addEventListener("click", () => {
       const toLevel = s => ({ id: newLevelId(s.cat), title: s.title, cat: s.cat, words: s.words });
+      const srvW = st.srvWords || new Set();
+      if (!isH) st.result.stations.forEach(s => shareWords(isW ? (lvNow().cat || levelCat(lvNow().id)) : s.cat, s.words.filter(([w]) => !srvW.has(norm(wid(w))))));
       if (isW) {
         editDB(db => { db.sections[si].levels[opts.li].words.push(...st.result.stations[0].words); });
         return close(); // вернётся на страницу станции
