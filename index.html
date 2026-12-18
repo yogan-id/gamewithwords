@@ -87,7 +87,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   color: var(--muted); font: 600 13px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .view-row button[aria-pressed="true"] { color: var(--fg); border-color: var(--l2); background: color-mix(in srgb, var(--l2) 14%, transparent); }
 .st-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-.st-tags .st-tag.none { opacity: .6; }
 .view-note { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
 .reveal.sayable { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
 .reveal.sayable:active { transform: scale(.98); }
@@ -1084,68 +1083,36 @@ function globalCounters() {
 }
 const app = document.getElementById("app");
 /* ===== ВИД СЛОВАРЯ =====
-   saved.views[словарь]: "own" — ваши главы и станции как есть; "pos" — главы по частям речи (ярлык слова), станции по темам;
-   "topic" — главы по группам тем, станции по частям речи. Слова никуда не переносятся: вид собирается на лету
-   из ярлыка слова и его темы (db.topics[id слова] — название темы; у слов стартового курса тема известна и без неё).
+   saved.views[словарь]: "own" — ваши главы и станции как есть; "pos" — главы по частям речи (ярлык слова),
+   внутри — ваши станции. Слова никуда не переносятся: вид собирается на лету из ярлыка слова.
    Правка глав и станций — только в своём порядке (карандаш в шапке переключает в него сам). */
-const THEMES = [
-  ["Основные действия", "Основное"], ["Образ действия", "Основное"], ["Степень и мера", "Основное"],
-  ["Семья и люди", "Люди и общение"], ["Общение", "Люди и общение"],
-  ["Мысли и чувства", "Мысли и чувства"], ["Характер и чувства", "Мысли и чувства"],
-  ["Дом и квартира", "Дом и быт"], ["Повседневная жизнь", "Дом и быт"],
-  ["Еда и напитки", "Еда и напитки"],
-  ["Город и транспорт", "Город и движение"], ["Движение", "Город и движение"], ["Место и направление", "Город и движение"],
-  ["Тело и здоровье", "Тело и внешность"], ["Внешность и состояние", "Тело и внешность"],
-  ["Время", "Время и природа"], ["Частота", "Время и природа"], ["Время и природа", "Время и природа"],
-  ["Размер и форма", "Свойства и оценка"], ["Цвета", "Свойства и оценка"], ["Свойства вещей", "Свойства и оценка"], ["Оценка", "Свойства и оценка"],
-  ["Работа и учёба", "Работа и учёба"], ["Покупки и деньги", "Покупки и деньги"], ["Отдых и хобби", "Отдых и хобби"], ["Другое", "Другое"]
-];
-const THEME_NAMES = THEMES.map(x => x[0]);
-const THEME_GROUP = Object.fromEntries(THEMES);
-const NO_TOPIC = "Без темы";
-const VIEW_NAMES = { own: "Мой порядок", pos: "Части речи", topic: "Темы" };
-const startTopicCache = {};
-/* тема слов стартового курса: по станции, где слово лежит в курсе (id слова изучаемого языка → тема) */
-function startTopics(t) {
-  if (!t || !LANGS[t]) return {};
-  return startTopicCache[t] ||= (() => { const m = {};
-    TEMPLATE.sections.forEach(sec => sec.levels.forEach(l => l.concepts.forEach(c => { const w = LANGS[t].words[c]; if (w && THEME_GROUP[l.title]) m[wid(w)] ??= l.title; })));
-    return m; })();
-}
-const topicOf = (id, d = realPack()) => (d.topics || {})[id] ?? startTopics(d.target || saved.target)[id] ?? "";
+const VIEW_NAMES = { own: "Мой порядок", pos: "Части речи" };
 const realPack = () => DB[saved.lang];
-/* темы слов включаются в настройках (saved.topics); выключены — нет вида «Темы», поля «Тема» и AI их не ставит */
-const topicsOn = () => !!saved.topics;
 const viewMode = () => { if (typeof editMode !== "undefined" && editMode) return "own";
-  const m = (saved.views || {})[saved.lang] || "own"; return m === "topic" && !topicsOn() ? "pos" : m; };
-const viewNames = () => Object.entries(VIEW_NAMES).filter(([k]) => k !== "topic" || topicsOn());
+  const m = (saved.views || {})[saved.lang] || "own"; return VIEW_NAMES[m] ? m : "pos"; };
 const viewOn = () => viewMode() !== "own";
 var viewCache = null; // var — store.save сбрасывает кэш и до этой строки
 function buildView(d, m) {
-  const catOrder = Object.keys(allCats()), themeOrder = m === "pos" ? THEME_NAMES : [...new Set(THEMES.map(x => x[1]))];
-  const rank = (list, k) => { const i = list.indexOf(k); return k === "" ? 1e6 : i < 0 ? 1e5 : i; };
+  const catOrder = Object.keys(allCats());
+  const rank = k => { const i = catOrder.indexOf(k); return i < 0 ? 1e5 : i; };
   const chs = new Map();
   d.sections.forEach((sec, si) => { if (sec.hard) return;
     sec.levels.forEach((l, li) => { const lc = l.cat || levelCat(l.id);
       l.words.forEach((w, wi) => {
-        const id = wid(w[0]), pos = w[2] || lc, th = topicOf(id, d), grp = th ? (THEME_GROUP[th] || th) : "";
-        const byOwn = m === "pos" && !topicsOn(); // без тем станции внутри части речи — ваши станции
-        const [ck, sk] = m === "pos" ? [pos, byOwn ? "s:" + l.id : th] : [grp, pos];
-        if (!chs.has(ck)) chs.set(ck, new Map());
-        const sts = chs.get(ck);
-        if (!sts.has(sk)) sts.set(sk, { id: `v${m}-${ck || "none"}-${sk || "none"}`, title: byOwn ? l.title : m === "pos" ? (sk || NO_TOPIC) : catName(sk), cat: pos, words: [], loc: [], virtual: true });
-        const st = sts.get(sk); st.words.push(w); st.loc.push([si, li, wi]);
+        const pos = w[2] || lc;
+        if (!chs.has(pos)) chs.set(pos, new Map());
+        const sts = chs.get(pos);
+        if (!sts.has(l.id)) sts.set(l.id, { id: `v${m}-${pos}-${l.id}`, title: l.title, cat: pos, words: [], loc: [], virtual: true });
+        const st = sts.get(l.id); st.words.push(w); st.loc.push([si, li, wi]);
       }); }); });
-  const [cOrd, sOrd] = m === "pos" ? [catOrder, themeOrder] : [themeOrder, catOrder];
-  const sections = [...chs.entries()].sort((a, b) => rank(cOrd, a[0]) - rank(cOrd, b[0]))
-    .map(([ck, sts]) => ({ title: m === "pos" ? catName(ck) : (ck || NO_TOPIC), virtual: true,
-      levels: [...sts.entries()].sort((a, b) => rank(sOrd, a[0]) - rank(sOrd, b[0])).map(x => x[1]) }));
+  const sections = [...chs.entries()].sort((a, b) => rank(a[0]) - rank(b[0]))
+    .map(([pos, sts]) => ({ title: catName(pos), virtual: true, levels: [...sts.values()] }));
   return { ...d, view: m, sections: [...sections, ...d.sections.filter(x => x.hard)] };
 }
 const pack = () => {
   const d = DB[saved.lang], m = viewMode();
   if (!d || m === "own") return d;
-  if (!viewCache || viewCache.src !== d || viewCache.m !== m || viewCache.t !== topicsOn()) viewCache = { src: d, m, t: topicsOn(), out: buildView(d, m) };
+  if (!viewCache || viewCache.src !== d || viewCache.m !== m) viewCache = { src: d, m, out: buildView(d, m) };
   return viewCache.out;
 };
 /* номера в виде → номера в настоящем словаре. Слово: [si, li, wi]; глава «Практика» — та же, только другой номер */
@@ -1261,9 +1228,9 @@ function renderMap() {
   const okBtn = `<button class="pen-btn ren-ok" data-ren-ok aria-label="Сохранить" title="Сохранить">${svg("check")}</button>`;
   const nameField = (key, value, label) => `<input class="ren-in" data-ren-in="${key}" value="${esc(value)}" aria-label="${label}" placeholder="${label}" autocomplete="off" enterkeyhint="done">`;
 
-  if (!editMode) html += `<div class="view-row" role="group" aria-label="Вид словаря">${viewNames().map(([k, v]) =>
+  if (!editMode) html += `<div class="view-row" role="group" aria-label="Вид словаря">${Object.entries(VIEW_NAMES).map(([k, v]) =>
     `<button type="button" data-view="${k}" aria-pressed="${viewMode() === k}">${v}</button>`).join("")}</div>`
-    + (viewOn() ? `<p class="view-note">${topicsOn() ? "Станции собраны из ярлыков и тем слов. Менять главы и станции — в «Моём порядке»." : "Главы — по ярлыкам слов, станции — ваши. Менять главы и станции — в «Моём порядке»."}</p>` : "");
+    + (viewOn() ? `<p class="view-note">Главы — по ярлыкам слов, станции — ваши. Менять главы и станции — в «Моём порядке».</p>` : "");
   let practice = ""; // «Трудные фразы» — отдельный блок под основными главами (и под кнопками правки)
   pack().sections.forEach((sec, si) => {
     const cut = html.length;
@@ -1820,8 +1787,6 @@ function openStation(i, opts = {}) {
             <label class="ed-field">${langName(d.native) || "Перевод"}<input class="ed-in" id="w-n" value="${esc(synToUI(w[1]))}" autocomplete="off" spellcheck="false"></label>
             <p class="st-hint">Несколько вариантов — через точку с запятой, например <b data-notr>say; tell</b>.</p>
             <label class="ed-field">Ярлык${labelSelect("w-cat", w[2] || lvCat)}</label>
-            ${isHard || !topicsOn() ? "" : (() => { const th = isNew ? "" : topicOf(wid(w[0])); return `<label class="ed-field">Тема<select class="lang" id="w-topic">
-              <option value="" ${th ? "" : "selected"}>${tx(NO_TOPIC)}</option>${THEME_NAMES.map(x => `<option value="${esc(x)}" ${x === th ? "selected" : ""}>${esc(uiTitle(x))}</option>`).join("")}</select></label>`; })()}
             <p class="st-err" id="st-err" role="alert" hidden></p>
             <div class="ed-actions">
               <button type="button" class="btn ghost" id="st-cancel">Отмена</button>
@@ -1856,7 +1821,7 @@ function openStation(i, opts = {}) {
         if (!t || !nat) return err("Заполните оба поля.");
         if (sheet.querySelector("#w-cat").value === "__new" && !sheet.querySelector("#w-cat-new").value.trim()) return err("Впишите название ярлыка.");
         const c = labelValue(sheet, "w-cat");
-        changeStationWord(si, li, isNew ? null : view, [t, nat, c || w[2] || lvCat], sheet.querySelector("#w-topic")?.value);
+        changeStationWord(si, li, isNew ? null : view, [t, nat, c || w[2] || lvCat]);
         back();
       };
       const ps = isNew || isHard ? [] : phrasesOfWord(wid(w[0]));
@@ -1905,10 +1870,9 @@ function openStation(i, opts = {}) {
 
 /* похожие слова во всём словаре: точное совпадение (дубликат), начало или часть слова, отличие в одну букву.
    skip = [si, li, wi] — само редактируемое слово */
-/* подпись под открытым словом: ярлык (часть речи) и тема, если темы включены */
+/* подпись под открытым словом: ярлык (часть речи) */
 function wordTags(w, lvCat) {
-  const th = topicsOn() ? topicOf(wid(w[0])) : "";
-  return `<span class="st-tags"><span class="st-tag">${esc(uiTitle(catName(w[2] || lvCat)))}</span>${topicsOn() ? `<span class="st-tag ${th ? "" : "none"}">${esc(uiTitle(th || NO_TOPIC))}</span>` : ""}</span>`;
+  return `<span class="st-tags"><span class="st-tag">${esc(uiTitle(catName(w[2] || lvCat)))}</span></span>`;
 }
 function similarWords(text, skip) {
   const bare = x => norm(String(x).split("|")[0]).replace(/^(å|to|en|ei|et|a|an|the) /, "");
@@ -1940,13 +1904,12 @@ function wordKarma(w, dotsOnly) {
 
 /* изменить, добавить (wi = null) или удалить (word = null) слово станции.
    Если изменилось само слово, его статистика переходит к новому написанию. */
-function changeStationWord(si, li, wi, word, topic) {
+function changeStationWord(si, li, wi, word) {
   let oldId = null;
   const r = toReal(si, li, wi); if (!r) return; ({ si, li, wi } = r);
   editDB(db => {
     const lvl = db.sections[si].levels[li];
     if (word && word[2] && word[2] === (lvl.cat || levelCat(lvl.id))) word = word.slice(0, 2); // ярлык как у станции — не храним
-    if (word && topic !== undefined) { const nid = wid(word[0]); db.topics ||= {}; if (topic === topicOf(nid, { ...db, topics: {} })) delete db.topics[nid]; else db.topics[nid] = topic; }
     const words = db.sections[si].levels[li].words;
     oldId = wi != null ? wid(words[wi][0]) : null;
     if (!word) words.splice(wi, 1);
@@ -1955,7 +1918,6 @@ function changeStationWord(si, li, wi, word, topic) {
     if (oldId) {
       const used = id => db.sections.some(s => s.levels.some(l => l.words.some(([t]) => wid(t) === id)));
       const ws = wstats(), newId = word && wid(word[0]);
-      if (newId && newId !== oldId && !used(oldId) && db.topics && oldId in db.topics) { if (topic === undefined && !(newId in db.topics)) db.topics[newId] = db.topics[oldId]; delete db.topics[oldId]; }
       if (!used(oldId) && ws[oldId]) {
         if (newId && !ws[newId]) ws[newId] = ws[oldId];
         delete ws[oldId];
@@ -2955,7 +2917,7 @@ let aiSdk = null; // SDK загружается только при первой
 const loadAiSdk = async () => (aiSdk ||= (await import(AI_SDK_URL)).default);
 
 /* схема ответа: ярлык станции — только из существующих ключей ярлыков */
-function aiSchema(catKeys, withTopics) {
+function aiSchema(catKeys) {
   const obj = (props, req) => ({ type: "object", properties: props, required: req, additionalProperties: false });
   return obj({
     chapter: { type: "string", description: "Chapter title in the learner's native language" },
@@ -2968,9 +2930,8 @@ function aiSchema(catKeys, withTopics) {
           type: "array",
           items: obj({
             word: { type: "string", description: "Word or phrase in the target language. For a single word, up to 2 synonyms separated by '; '. For a phrase or sentence, exactly one version." },
-            translation: { type: "string", description: "Translation in the native language. For a single word, up to 3 variants separated by '; '. For a phrase or sentence, exactly one translation." },
-            ...(withTopics ? { topic: { type: "string", enum: THEME_NAMES, description: "The word's topic (names are in Russian); \"Другое\" if nothing fits" } } : {})
-          }, withTopics ? ["word", "translation", "topic"] : ["word", "translation"])
+            translation: { type: "string", description: "Translation in the native language. For a single word, up to 3 variants separated by '; '. For a phrase or sentence, exactly one translation." }
+          }, ["word", "translation"])
         }
       }, ["title", "label", "words"])
     }
@@ -3005,7 +2966,7 @@ async function aiGenerateChapter(topic, nStations, nWords, ctx = null, focus = n
     max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    output_config: { effort: "low", format: { type: "json_schema", schema: aiSchema(cats.map(([k]) => k), topicsOn() && !(focus && focus.length)) } },
+    output_config: { effort: "low", format: { type: "json_schema", schema: aiSchema(cats.map(([k]) => k)) } },
     system: `You build chapters for a vocabulary trainer app. The learner's native language is ${lang(native)}; they are learning ${lang(target)}.
 Write chapter and station titles in ${saved.aiTitlesTarget ? `${lang(target)} — the language being learned` : `${lang(uiLang())} — the language of the app interface, even if it differs from the native language`}. "word" is in the target language, "translation" in the native language.
 Use dictionary forms (infinitive without "to" for English verbs), everyday frequent vocabulary, and accurate, natural translations.
@@ -3029,8 +2990,6 @@ ${focus && focus.length ? "" : `Words already in the dictionary (skip them): ${e
   const text = res.content.filter(b => b.type === "text").map(b => b.text).join("");
   const out = JSON.parse(text);
   // в формат словаря: синонимы через «|», пустые строки отбрасываются
-  out.topics = {}; // тема каждого нового слова (если темы включены)
-  out.stations.forEach(s => s.words.forEach(w => { const t = synFromUI(w.word); if (t && w.topic && THEME_GROUP[w.topic]) out.topics[wid(t)] = w.topic; }));
   out.stations = out.stations.map(s => ({
     title: String(s.title || "").trim() || uiTitle("Новая станция"),
     cat: s.label,
@@ -3071,36 +3030,6 @@ async function aiPhraseFor(word, translation, avoid = [], style = {}) {
   const p = [String(out.phrase || "").trim(), String(out.translation || "").trim()];
   if (!p[0] || !p[1]) throw new Error("empty");
   return p;
-}
-/* слова основного словаря без темы (у слов стартового курса тема и так есть) */
-function untopicedWords() {
-  const d = realPack(), seen = new Set(), out = [];
-  d.sections.forEach(sec => { if (!sec.hard) sec.levels.forEach(l => l.words.forEach(w => {
-    const id = wid(w[0]); if (seen.has(id) || topicOf(id, d)) return; seen.add(id); out.push(w); })); });
-  return out;
-}
-const TOPIC_BATCH = 80;
-/* тема для каждого слова — одним запросом на пачку слов; ответ: id слова → название темы из THEMES */
-async function aiTopics(words) {
-  const Anthropic = await loadAiSdk();
-  const d = realPack(), native = d.native || saved.native, target = d.target || saved.target;
-  const lang = k => (LANGS[k] ? `${LANGS[k].self} (${k})` : k);
-  const client = new Anthropic({ apiKey: aiKey(), dangerouslyAllowBrowser: true });
-  const res = await client.beta.messages.create({
-    model: AI_MODEL, max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-    output_config: { effort: "low", format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["items"],
-      properties: { items: { type: "array", items: { type: "object", additionalProperties: false, required: ["n", "topic"],
-        properties: { n: { type: "integer", description: "The word's number from the list" }, topic: { type: "string", enum: THEME_NAMES } } } } } } } },
-    system: `You sort vocabulary of a learner of ${lang(target)} (native: ${lang(native)}) into topics. For every numbered word pick the one best-fitting topic from the allowed list (topic names are in Russian). Use "Другое" only when nothing fits. Return every number exactly once.`,
-    messages: [{ role: "user", content: words.map((w, i) => `${i + 1}. ${w[0].split("|")[0]} — ${w[1].split("|")[0]}`).join("\n") }]
-  });
-  if (res.stop_reason === "refusal") throw new Error("refusal");
-  const out = JSON.parse(res.content.filter(b => b.type === "text").map(b => b.text).join(""));
-  const map = {};
-  (out.items || []).forEach(x => { const w = words[x.n - 1]; if (w && THEME_GROUP[x.topic]) map[wid(w[0])] = x.topic; });
-  if (!Object.keys(map).length) throw new Error("empty");
-  return map;
 }
 /* привязка фразы к слову: hs.phr[id фразы] = { w: id слова, k: вид (q/neg), t: время (past/pres/fut) }.
    Лежит в главе «Трудные фразы», поэтому не теряется при переносе фразы между её станциями. Старые — l.phraseFor */
@@ -3356,7 +3285,6 @@ function openAiChapter(opts = {}) {
     sheet.querySelector("#ai-again")?.addEventListener("click", () => { st.result = null; draw(); });
     sheet.querySelector("#ai-add")?.addEventListener("click", () => {
       const toLevel = s => ({ id: newLevelId(s.cat), title: s.title, cat: s.cat, words: s.words });
-      if (!isH && st.result.topics && Object.keys(st.result.topics).length) editDB(db => { db.topics = { ...(db.topics || {}), ...st.result.topics }; });
       if (isW) {
         editDB(db => { db.sections[si].levels[opts.li].words.push(...st.result.stations[0].words); });
         return close(); // вернётся на страницу станции
@@ -3408,7 +3336,7 @@ const SB_KEY = "sb_publishable_cWK8rr03Cj-UxFZRsd-Btg_2mAuTfN1"; // публич
 const SB_SDK = "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SYNC_KEY = "gww-sync";
 const SYNC_SETTINGS = ["aiTitlesTarget", "mode", "loop", "phrasesCount", "phraseStats", "reverse", "exams", "unlockAll", "redeemYellow", "redeemRed", "reviewYellow", "reviewRed", "trainRedeem", "trainErrors",
-  "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart", "cloudVoices", "views", "topics"]; // голоса устройства (voices) у каждого устройства свои и не синхронизируются
+  "train", "stationPassPct", "examPassPct", "jaScript", "uiLang", "myDicts", "customCats", "hiddenCats", "editHintSeen", "pickOnStart", "cloudVoices", "views"]; // голоса устройства (voices) у каждого устройства свои и не синхронизируются
 const acct = { sb: null, session: null, perms: null, status: "", at: 0, error: "" };
 let sbLoading = null;
 async function sbClient() {
@@ -4557,16 +4485,10 @@ function openSettings() {
       <button class="btn ghost dicts-open" id="set-dicts">Все словари</button>
 
       <h3>Вид словаря</h3>
-      <div class="toggles"><button class="toggle" role="switch" data-key="topics" aria-checked="${topicsOn()}">
-        <span><b>Темы слов</b><small>у каждого слова своя тема: еда, время, общение…; появляется вид «Темы»</small></span><i></i>
-      </button></div>
       <div class="seg" role="radiogroup" aria-label="Вид словаря">
         <button role="radio" data-vw="own" aria-checked="${viewMode() === "own"}">Мой порядок<small>как вы сделали</small></button>
-        <button role="radio" data-vw="pos" aria-checked="${viewMode() === "pos"}">Части речи<small>${topicsOn() ? "глаголы, наречия… внутри — темы" : "глаголы, наречия… внутри — ваши станции"}</small></button>
-        ${topicsOn() ? `<button role="radio" data-vw="topic" aria-checked="${viewMode() === "topic"}">Темы<small>еда, время… внутри — части речи</small></button>` : ""}
+        <button role="radio" data-vw="pos" aria-checked="${viewMode() === "pos"}">Части речи<small>глаголы, наречия… внутри — ваши станции</small></button>
       </div>
-      <p id="topic-info" ${topicsOn() ? "" : "hidden"}></p>
-      <button class="btn ghost ph-gen" id="set-topics" ${topicsOn() ? "" : "hidden"}>${svg("spark")}<span>Разложить по темам с AI</span></button>
 
       <h3>Режим ответа</h3>
       <div class="seg" role="radiogroup" aria-label="Режим ответа">
@@ -4750,7 +4672,6 @@ function openSettings() {
     b.setAttribute("aria-checked", saved[k]);
     if (k === "phrasesCount") refreshHeader();
     if ((k === "exams" || k === "unlockAll") && screen === "map") renderMap(); // карта сразу перестроится
-    if (k === "topics") { const y = sheet.querySelector(".sheet-card").scrollTop; close(); if (screen === "map") renderMap(); openSettings(); document.querySelector(".sheet .sheet-card").scrollTop = y; }
     if (k === "admin") { close(); rerenderScreen(); openSettings(); } // показать или спрятать кнопки админа
   });
   wireDbSection(sheet, close);
@@ -4812,29 +4733,6 @@ function openSettings() {
     sheet.querySelectorAll("[data-vw]").forEach(x => x.setAttribute("aria-checked", x === b));
     if (screen === "map") renderMap();
   });
-  const tInfo = sheet.querySelector("#topic-info"), tBtn = sheet.querySelector("#set-topics");
-  let tBusy = false;
-  const showTopics = (msg = "") => {
-    const left = untopicedWords().length;
-    tInfo.textContent = msg || (left ? `Без темы: ${wordsN(left)}. AI подберёт тему каждому слову, ярлык и место слова не меняются.` : "У всех слов есть тема.");
-    tBtn.disabled = tBusy || !left; tBtn.hidden = !topicsOn() || (!left && !tBusy);
-  };
-  showTopics();
-  tBtn.onclick = async () => {
-    if (!aiKey()) return showTopics("Нужен ключ Anthropic: Настройки → раздел «AI».");
-    tBusy = true; let done = 0;
-    const all = untopicedWords();
-    try {
-      for (let k = 0; k < all.length; k += TOPIC_BATCH) {
-        showTopics(`AI раскладывает слова… ${done} / ${all.length}`);
-        const part = all.slice(k, k + TOPIC_BATCH), got = await aiTopics(part);
-        editDB(db => { db.topics ||= {}; Object.entries(got).forEach(([id, th]) => { db.topics[id] = th; }); });
-        done += part.length;
-      }
-      tBusy = false; showTopics(`Готово: ${wordsN(done)} получили тему.`);
-      if (screen === "map") renderMap();
-    } catch (e) { tBusy = false; showTopics(aiErrorText(e)); if (done && screen === "map") renderMap(); }
-  };
   sheet.querySelector("#set-ui").onchange = e => { saved.uiLang = e.target.value; store.save(saved); close(); rerenderScreen(); openSettings(); };
   const reset = sheet.querySelector("#set-reset");
   reset.onclick = () => {
