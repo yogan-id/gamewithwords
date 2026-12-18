@@ -1591,7 +1591,7 @@ function openStation(i, opts = {}) {
   const si = n0.si, li = buildNodes().slice(0, i).filter(n => n.si === si && n.type === "level").length;
   const level = () => pack().sections[si].levels[li];
   let view = opts.edit ?? "list", delArmed = false, phBusy = false, phErr = "";
-  let phCands = [], phFrom = "", phSeen = new Set(), wiBusy = false, wiErr = "", wiFrom = ""; // кандидаты фраз; формы и значения // view: "list" | номер слова | "new"
+  let phCands = [], phFrom = "", phSeen = new Set(), wiBusy = false, wiErr = "", wiFrom = "", wiTried = new Set(); // кандидаты фраз; формы и значения // view: "list" | номер слова | "new"
   let sortRank = null; // при сортировке по цвету место слова запоминается: отметили слово — список не прыгает
   let stQ = ""; // поиск по словам станции
   let open = null, listTop = 0; // open — у какого слова показан перевод; listTop — где был список до правки
@@ -1832,7 +1832,18 @@ function openStation(i, opts = {}) {
         wiBusy = false;
         if (sheet.isConnected && view !== "list") draw("#wi-gen");
       });
-      sheet.querySelector("#wi-del")?.addEventListener("click", () => { setWordInfo(wid(lv.words[view][0]), null); wiFrom = ""; draw("#wi-gen"); });
+      sheet.querySelector("#wi-del")?.addEventListener("click", () => { const id = wid(lv.words[view][0]); wiTried.add(id); setWordInfo(id, null); wiFrom = ""; draw("#wi-gen"); });
+      // готовые формы из общей базы подтягиваются сами, без нажатия (бесплатно)
+      if (sheet.querySelector("#wi-gen") && acct.session) {
+        const wNow = lv.words[view], id = wid(wNow[0]), at = view;
+        if (!wordInfo(id) && !wiTried.has(id)) { wiTried.add(id);
+          sharedWordInfo(wNow, wNow[2] || lvCat).then(info => {
+            if (!info || wordInfo(id)) return;
+            setWordInfo(id, info); wiFrom = "srv";
+            if (sheet.isConnected && view === at) draw("#wi-gen");
+          });
+        }
+      }
       sheet.querySelector("#st-mv")?.addEventListener("click", () => pickStation(si, li, wid(w[0]), (k, j) => {
         const r = moveWords(si, li, [view], k, j); moveNote(r, uiTitle(pack().sections[k].levels[j].title));
         if (r.moved) { open = null; back(); }
@@ -3108,10 +3119,16 @@ async function aiWordInfo(word, translation, pos) {
   return info;
 }
 /* формы и значения: сначала из общей базы (та же часть речи и язык названий), нет — от AI. → { src, info } */
+/* готовые формы из общей базы: сначала с названиями форм на языке интерфейса, нет — на любом языке */
+async function sharedWordInfo(w, pos) {
+  const all = (await sharedGet("info", sharedKey(w[0]), 10)).filter(x => x && x.pos === pos && (x.s || []).length);
+  const hit = all.find(x => x.ui === uiLang()) || all[0];
+  return hit ? { irr: !!hit.irr, f: hit.f || [], s: hit.s || [] } : null;
+}
 async function getWordInfo(w, pos) {
   const key = sharedKey(w[0]);
-  const hit = (await sharedGet("info", key, 10)).find(x => x && x.pos === pos && x.ui === uiLang() && (x.s || []).length);
-  if (hit) return { src: "srv", info: { irr: !!hit.irr, f: hit.f || [], s: hit.s || [] } };
+  const got = await sharedWordInfo(w, pos);
+  if (got) return { src: "srv", info: got };
   if (!aiKey()) throw new Error("nokey");
   const info = await aiWordInfo(w[0], w[1], pos);
   sharedPut("info", key, [{ pos, ui: uiLang(), ...info }]);
