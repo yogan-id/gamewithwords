@@ -945,20 +945,42 @@ function pairReady(n, t) {
   if (n === t || !LANGS[n] || !LANGS[t]) return false;
   return TEMPLATE.sections.every(sec => sec.levels.every(l => l.concepts.every(c => LANGS[n].words[c] && LANGS[t].words[c])));
 }
+/* Английские синонимы — разные слова, у каждого своя карточка (do и make). Таблица: data/start/split-en.csv → window.SPLIT.
+   Нужен перевод на родной язык для каждой части, иначе понятие остаётся одной карточкой. */
+const SPLIT = window.SPLIT || {};
+const splitRows = (c, n, t) => { const r = (SPLIT[t] || {})[c]; return r && r.every(x => x[n]) ? r : null; };
+const splitKey = s => String(s).split(/[|;]/).map(x => x.trim()).filter(Boolean).sort().join("|");
+const SPLIT_BY_KEY = Object.fromEntries(Object.keys(SPLIT.en || {}).map(c => [splitKey((LANGS.en || { words: {} }).words[c] || ""), c]));
+/* перенос уже созданного словаря: карточка «do; make» → «do» (прогресс остаётся) и новая «make» */
+function splitEnDb(db) {
+  if (!db || db.target !== "en" || db.splitEn || !db.sections) return false;
+  let changed = false;
+  db.sections.forEach(sec => sec.levels.forEach(l => {
+    const have = new Set(l.words.map(w => norm(wid(w[0]))));
+    l.words = l.words.flatMap(w => {
+      const c = SPLIT_BY_KEY[splitKey(w[0])], rows = c && splitRows(c, db.native, "en");
+      if (!rows) return [w];
+      changed = true;
+      return rows.map((r, i) => i === 0 ? [r.en, r[db.native], ...w.slice(2)] : have.has(norm(r.en)) ? null : [r.en, r[db.native], ...(w[2] ? [w[2]] : [])]).filter(Boolean);
+    });
+  }));
+  db.splitEn = 1;
+  return changed;
+}
 function buildTemplateDict(n, t, compact) {
-  const pair = c => [LANGS[t].words[c], LANGS[n].words[c]]; // [изучаемый, родной]
+  const cards = c => { const r = splitRows(c, n, t); return r ? r.map(x => [x[t], x[n]]) : [[LANGS[t].words[c], LANGS[n].words[c]]]; }; // [изучаемый, родной]
   if (compact) return { // одна глава, в ней по станции на часть речи — все глаголы вместе и т. д.
     name: `Старт · ${LANGS[t].self} · части речи`, native: n, target: t, template: true,
     desc: "Стартовый курс по частям речи: все глаголы, наречия, существительные и прилагательные — по одной станции",
     sections: [{ title: "Части речи", levels: TEMPLATE.sections.map((sec, i) => ({
-      id: `c${i + 1}-${sec.levels[0].cat}`, title: sec.title, cat: sec.levels[0].cat, words: sec.levels.flatMap(l => l.concepts.map(pair))
+      id: `c${i + 1}-${sec.levels[0].cat}`, title: sec.title, cat: sec.levels[0].cat, words: sec.levels.flatMap(l => l.concepts.flatMap(cards))
     })) }]
   };
   return {
     name: `Старт · ${LANGS[t].self}`, native: n, target: t, template: true,
     desc: "Стартовый курс: глаголы, наречия, существительные и прилагательные — 440 слов",
     sections: TEMPLATE.sections.map(sec => ({ title: sec.title, levels: sec.levels.map(l => ({
-      id: l.id, title: l.title, cat: l.cat, words: l.concepts.map(pair)
+      id: l.id, title: l.title, cat: l.cat, words: l.concepts.flatMap(cards)
     })) }))
   };
 }
@@ -2388,11 +2410,14 @@ function openColorWords(start) {
    Синонимы в ячейке через ";" (при импорте принимается и "|"). Разделитель при импорте определяется сам: ";", "," или табуляция.
    Импортированная база хранится в браузере и заменяет встроенную для текущей языковой пары. */
 saved.customDB ||= {};
+let splitDone = false;
 Object.entries(saved.customDB).forEach(([k, v]) => {
   if (!v || !v.db) return;
+  if (splitEnDb(v.db)) splitDone = true;
   DB[k] = v.db;
   Object.entries(v.db.cats || {}).forEach(([ck, name]) => { saved.customCats[ck] ||= name; });
 });
+if (splitDone) store.save(saved);
 if (!saved.qLabel) {
   Object.keys(saved.progress || {}).forEach(k => {
     const pr = saved.progress[k];
@@ -3620,6 +3645,7 @@ async function syncNow() {
         delete base.d[k]; delete L.d[k];
         if (!DB[saved.lang]) saved.lang = visibleDicts()[0] || Object.keys(DB)[0];
       } else {
+        splitEnDb(r.data);
         saved.customDB[k] = { importedAt: Date.now(), db: r.data }; DB[k] = r.data;
         Object.entries(r.data.cats || {}).forEach(([ck, name]) => { saved.customCats[ck] ||= name; });
         base.d[k] = r.data; L.d[k] = r.data;
