@@ -3396,7 +3396,7 @@ function openAiChapter(opts = {}) {
           <div class="st-head"><h2 id="ai-title">${isH ? "Фразы из красных слов" : isW ? "Слова с AI" : isSt ? "Станция с AI" : "Глава с AI"}</h2>
             <p class="st-sub"><span>${isH ? esc(hardLv().title) : isW ? esc(lvNow().title) : isSt ? esc(pack().sections[si].title) : esc(pairLabel(pack()) || "")}</span></p></div>
         </div>
-        ${!hasKey && !((isH || isW) && acct.session) ? `
+        ${!hasKey && !(acct.session && !st.focus.length) ? `
           <div class="st-empty ai-nokey">
             <b>Нужен ключ Anthropic API</b>
             <span>Создайте ключ на console.anthropic.com (раздел API Keys) и вставьте его в настройках, в разделе «AI».</span>
@@ -3411,7 +3411,8 @@ function openAiChapter(opts = {}) {
           </form>`
         : !r ? `
           <form class="st-form" id="ai-form" novalidate>
-            <label class="ed-field">${isW ? "Какие слова добавить?" : isSt ? "О чём станция?" : "О чём глава?"}<textarea class="ed-in ai-topic" id="ai-topic" rows="3" placeholder="${isW ? "Можно оставить пустым — AI добавит слова по теме станции" : isSt ? "Можно оставить пустым — AI подберёт тему под главу" : "Например: глаголы движения"}">${esc(st.topic)}</textarea></label>
+            <label class="ed-field">${isW ? "Какие слова добавить?" : isSt ? "О чём станция?" : "О чём глава?"}<textarea class="ed-in ai-topic" id="ai-topic" rows="3" placeholder="${isW ? "Можно оставить пустым — AI добавит слова по теме станции" : isSt ? "Можно оставить пустым — сначала слова из общей базы" : "Можно оставить пустым — глава из общей базы, по частям речи"}">${esc(st.topic)}</textarea></label>
+            ${!hasKey ? `<p class="st-hint">Без ключа AI слова берутся только из общей базы — оставьте тему пустой.</p>` : ""}
             ${isSt || isW || st.focus.length ? "" : `<div class="ai-ideas">${ideas.map(t => `<button type="button" class="chip-btn" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
             <div class="toggles">${isSt || isW ? "" : stepper("nSt", 1, 6, 1, "Станций")}${stepper("nW", 5, 20, 5, isSt || isW ? "Слов" : "Слов в станции")}</div>
             ${st.err ? `<p class="st-err" role="alert">${esc(st.err)}</p>` : ""}
@@ -3422,7 +3423,7 @@ function openAiChapter(opts = {}) {
           ${r.stations.map((s, i) => `
             <section class="ai-st">
               <div class="ai-st-head"><b>${isW ? "Новые слова" : isH ? "Новые фразы" : esc(s.title)}</b><small>${isW || isH ? "" : esc(catName(s.cat)) + " · "}${s.words.length} ${isH ? "фраз" : "слов"}</small>
-                ${(isH || isW) && st.fromSrv ? `<p class="st-hint">Из общей базы, бесплатно: ${st.fromSrv}.${st.left ? ` Для остальных (${st.left}) нужен ключ AI.` : ""}</p>` : ""}
+                ${(isH || isW || i === 0) && st.fromSrv ? `<p class="st-hint">Из общей базы, бесплатно: ${st.fromSrv}.${st.left ? isH || isW ? ` Для остальных (${st.left}) нужен ключ AI.` : ` Остальные станции (${st.left}) может сделать AI — нужен ключ.` : ""}</p>` : ""}
                 ${isSt || isH ? "" : `<button class="minus" data-drop="${i}" aria-label="Убрать станцию" title="Убрать станцию">${svg("trash")}</button>`}</div>
               <ul class="ai-words">${s.words.map(([w, t], wi) => `<li><b data-notr>${esc(w.split("|").join(" · "))}</b><span data-notr>${esc(joinVariants(t.split("|")))}</span>${isW || isH ? `<button class="minus" data-dropw="${wi}" aria-label="Убрать слово" title="Убрать слово">${svg("trash")}</button>` : ""}</li>`).join("")}</ul>
             </section>`).join("")}
@@ -3446,7 +3447,7 @@ function openAiChapter(opts = {}) {
       form.onsubmit = async e => {
         e.preventDefault();
         if (st.busy) return;
-        if (!isSt && !isW && !isH && !st.topic.trim()) { st.err = "Напишите, о чём должна быть глава."; return draw(); }
+        if (st.topic.trim() && !aiKey() && !isH) { st.err = "Для своей темы нужен ключ Anthropic: Настройки → раздел «AI». Без ключа оставьте тему пустой — слова придут из общей базы."; return draw(); }
         st.busy = true; st.err = ""; draw();
         const ctx = isW ? { chapter: pack().sections[si].title, station: lvNow().title, have: lvNow().words.map(([w]) => wid(w)) }
           : isSt ? { chapter: pack().sections[si].title, stations: pack().sections[si].levels.map(l => l.title) } : null;
@@ -3494,6 +3495,29 @@ function openAiChapter(opts = {}) {
             }
             st.left = srv.length < st.nW && !aiKey() ? st.nW - srv.length : 0;
             st.result = { chapter: "", stations: [{ title: lvNow().title, cat, words: [...srv, ...more] }] };
+          } else if ((isSt || !isW) && !st.topic.trim() && !st.focus.length) {
+            // глава или станция без темы: сначала слова из общей базы по частям речи (которых у вас нет), недостающее — от AI
+            const cats = isSt ? (() => { const n = {}; pack().sections[si].levels.forEach(l => { const c = l.cat || levelCat(l.id); n[c] = (n[c] || 0) + 1; });
+                const main = Object.keys(n).sort((a, b) => n[b] - n[a]).filter(c => SHARED_WORD_CATS.includes(c)); return main.length ? main : SHARED_WORD_CATS; })()
+              : SHARED_WORD_CATS;
+            const stations = [];
+            for (const cat of cats) {
+              if (stations.length >= st.nSt) break;
+              const srv = await sharedWords(cat, st.nW);
+              if (srv.length >= Math.min(3, st.nW)) stations.push({ title: catName(cat), cat, words: srv });
+            }
+            st.srvWords = new Set(stations.flatMap(x => x.words.map(([w]) => norm(wid(w)))));
+            st.fromSrv = stations.reduce((a, x) => a + x.words.length, 0);
+            const miss = st.nSt - stations.length;
+            if (miss > 0 && aiKey()) {
+              const r = await aiGenerateChapter(isSt ? "" : "useful everyday words", miss, st.nW, ctx);
+              stations.push(...r.stations.slice(0, miss));
+              st.result = { chapter: r.chapter, stations };
+            } else {
+              if (!stations.length) throw new Error("nokey");
+              st.result = { chapter: "Слова из общей базы", stations };
+              st.left = miss > 0 ? miss : 0;
+            }
           } else st.result = await aiGenerateChapter(st.topic.trim(), st.nSt, st.nW, ctx);
           if (isSt || isW || isH) st.result.stations = st.result.stations.slice(0, 1);
           if (isW) { const have = new Set(lvNow().words.map(([w]) => norm(wid(w)))); st.result.stations[0].words = st.result.stations[0].words.filter(([w]) => !have.has(norm(wid(w)))); }
@@ -3796,6 +3820,7 @@ function uiLang() {
 }
 
 const EN = {
+  "Можно оставить пустым — сначала слова из общей базы": "Can be left empty — words from the shared base come first", "Можно оставить пустым — глава из общей базы, по частям речи": "Can be left empty — a chapter from the shared base, by part of speech", "Без ключа AI слова берутся только из общей базы — оставьте тему пустой.": "Without an AI key, words come only from the shared base — leave the topic empty.", "Для своей темы нужен ключ Anthropic: Настройки → раздел «AI». Без ключа оставьте тему пустой — слова придут из общей базы.": "Your own topic needs an Anthropic key: Settings → “AI”. Without a key, leave the topic empty — words will come from the shared base.", "Слова из общей базы": "Words from the shared base",
   "Сочетания": "Collocations", "Из словаря Вавилона.": "From the Babylon dictionary.", "Инфинитив": "Infinitive", "Он, она (сейчас)": "He, she (now)", "Причастие": "Participle", "Форма на -ing": "-ing form",
   "Без времени": "No tense",
   "Формы и значения": "Forms and meanings", "Пока нет. Формы слова (у глагола — времена) и его разные значения с примерами.": "None yet. The word's forms (tenses for a verb) and its different meanings with examples.", "Взято из общей базы — бесплатно.": "Taken from the shared base — free.", "Ищу…": "Searching…", "Обновить": "Refresh", "Убрать формы и значения": "Remove forms and meanings", "неправильный": "irregular", "Готовые фразы": "Ready phrases", "Из общей базы — бесплатно. Нажмите ещё раз — покажу другие или попрошу AI.": "From the shared base — free. Tap again for others or to ask AI.", "Добавить фразу": "Add phrase", "Ищу фразы…": "Searching for phrases…", "Лучшая модель": "Best model", "Claude Opus — точнее, но дороже примерно в 40 раз; выключено — Claude Haiku": "Claude Opus — more accurate but about 40× pricier; off — Claude Haiku", "Готовые фразы и формы слов сначала берутся из общей базы (нужен вход в аккаунт) — это бесплатно. AI спрашивается, только если там ничего нет, и его ответ попадает в базу для всех.": "Ready phrases and word forms come from the shared base first (sign-in needed) — free. AI is asked only if nothing is there, and its answer goes into the base for everyone.", "Готового в общей базе нет, а для AI нужен ключ Anthropic: Настройки → раздел «AI».": "Nothing ready in the shared base, and AI needs an Anthropic key: Settings → “AI” section.",
@@ -3939,6 +3964,7 @@ const tx = s => { const u = uiTables(); return u.T[s] ?? u.L[s] ?? trText(s) ?? 
 const EN_PATTERNS = [
   [/^(Ещё фразы|Фразы) · (\d+)$/, (m, a, n) => (a === "Фразы" ? "Phrases" : "More phrases") + " · " + n], [/^Добавить все · (\d+)$/, "Add all · $1"],
   [/^Из общей базы, бесплатно: (\d+)\.(?: Для остальных \((\d+)\) нужен ключ AI\.)?$/, (m, a, b) => `From the shared base, free: ${a}.` + (b ? ` The other ${b} need an AI key.` : "")],
+  [/^Из общей базы, бесплатно: (\d+)\. Остальные станции \((\d+)\) может сделать AI — нужен ключ\.$/, (m, a, c) => `From the shared base, free: ${a}. The other ${c} stations can be made by AI — a key is needed.`],
   [/^Выбрано: (\d+)$/, "Selected: $1"], [/^Удалить · (\d+)$/, "Delete · $1"], [/^Перенести · (\d+)$/, "Move · $1"],
   [/^Фразы из красных слов · (\d+)$/, "Phrases from red words · $1"],
   [/^Сортировка: (.+)$/, (m, a) => "Sort: " + tx(a)], [/^(.+) ✓$/, (m, a) => tx(a) + " ✓"], [/^(.+) ▾$/, (m, a) => tx(a) + " ▾"],
@@ -4133,6 +4159,7 @@ function helpEN(dot) {
 
 /* ----- норвежский интерфейс (букмол) ----- */
 const NO = {
+  "Можно оставить пустым — сначала слова из общей базы": "Kan stå tomt — først ord fra fellesbasen", "Можно оставить пустым — глава из общей базы, по частям речи": "Kan stå tomt — et kapittel fra fellesbasen, etter ordklasse", "Без ключа AI слова берутся только из общей базы — оставьте тему пустой.": "Uten AI-nøkkel kommer ord bare fra fellesbasen — la temaet stå tomt.", "Для своей темы нужен ключ Anthropic: Настройки → раздел «AI». Без ключа оставьте тему пустой — слова придут из общей базы.": "Eget tema krever en Anthropic-nøkkel: Innstillinger → «AI». Uten nøkkel, la temaet stå tomt — ordene kommer fra fellesbasen.", "Слова из общей базы": "Ord fra fellesbasen",
   "Сочетания": "Uttrykk", "Из словаря Вавилона.": "Fra Babylon-ordboka.", "Инфинитив": "Infinitiv", "Он, она (сейчас)": "Han, hun (nå)", "Причастие": "Partisipp", "Форма на -ing": "-ing-form",
   "Без времени": "Uten tid",
   "Формы и значения": "Former og betydninger", "Пока нет. Формы слова (у глагола — времена) и его разные значения с примерами.": "Ingen ennå. Ordets former (tider for verb) og ulike betydninger med eksempler.", "Взято из общей базы — бесплатно.": "Hentet fra fellesbasen — gratis.", "Ищу…": "Søker…", "Обновить": "Oppdater", "Убрать формы и значения": "Fjern former og betydninger", "неправильный": "uregelrett", "Готовые фразы": "Ferdige setninger", "Из общей базы — бесплатно. Нажмите ещё раз — покажу другие или попрошу AI.": "Fra fellesbasen — gratis. Trykk igjen for andre eller for å spørre AI.", "Добавить фразу": "Legg til setning", "Ищу фразы…": "Søker etter setninger…", "Лучшая модель": "Beste modell", "Claude Opus — точнее, но дороже примерно в 40 раз; выключено — Claude Haiku": "Claude Opus — mer presis, men omtrent 40 ganger dyrere; av — Claude Haiku", "Готовые фразы и формы слов сначала берутся из общей базы (нужен вход в аккаунт) — это бесплатно. AI спрашивается, только если там ничего нет, и его ответ попадает в базу для всех.": "Ferdige setninger og ordformer hentes først fra fellesbasen (krever innlogging) — gratis. AI spørres bare hvis ingenting finnes, og svaret havner i basen for alle.", "Готового в общей базе нет, а для AI нужен ключ Anthropic: Настройки → раздел «AI».": "Ingenting ferdig i fellesbasen, og AI trenger en Anthropic-nøkkel: Innstillinger → «AI».",
@@ -4255,6 +4282,7 @@ const NO_LOWER = { "глаголы": "verb", "прилагательные": "ad
 const NO_PATTERNS = [
   [/^(Ещё фразы|Фразы) · (\d+)$/, (m, a, n) => (a === "Фразы" ? "Setninger" : "Flere setninger") + " · " + n], [/^Добавить все · (\d+)$/, "Legg til alle · $1"],
   [/^Из общей базы, бесплатно: (\d+)\.(?: Для остальных \((\d+)\) нужен ключ AI\.)?$/, (m, a, b) => `Fra fellesbasen, gratis: ${a}.` + (b ? ` De andre ${b} trenger en AI-nøkkel.` : "")],
+  [/^Из общей базы, бесплатно: (\d+)\. Остальные станции \((\d+)\) может сделать AI — нужен ключ\.$/, (m, a, c) => `Fra fellesbasen, gratis: ${a}. De andre ${c} stasjonene kan AI lage — du trenger en nøkkel.`],
   [/^Выбрано: (\d+)$/, "Valgt: $1"], [/^Удалить · (\d+)$/, "Slett · $1"], [/^Перенести · (\d+)$/, "Flytt · $1"],
   [/^Фразы из красных слов · (\d+)$/, "Setninger fra røde ord · $1"],
   [/^Сортировка: (.+)$/, (m, a) => "Sortering: " + tx(a)], [/^(.+) ✓$/, (m, a) => tx(a) + " ✓"], [/^(.+) ▾$/, (m, a) => tx(a) + " ▾"],
@@ -4403,6 +4431,7 @@ function helpNO(dot) {
 
 /* ----- японский интерфейс ----- */
 const JA = {
+  "Можно оставить пустым — сначала слова из общей базы": "空欄でもOK — まず共有ベースの単語", "Можно оставить пустым — глава из общей базы, по частям речи": "空欄でもOK — 共有ベースから品詞ごとの章", "Без ключа AI слова берутся только из общей базы — оставьте тему пустой.": "AIキーがない場合、単語は共有ベースからのみ — テーマは空欄に。", "Для своей темы нужен ключ Anthropic: Настройки → раздел «AI». Без ключа оставьте тему пустой — слова придут из общей базы.": "独自のテーマにはAnthropicのキーが必要です：設定 →「AI」。キーがなければテーマを空欄に — 共有ベースから単語が来ます。", "Слова из общей базы": "共有ベースの単語",
   "Сочетания": "コロケーション", "Из словаря Вавилона.": "バビロン辞書より。", "Инфинитив": "原形", "Он, она (сейчас)": "三人称単数現在", "Причастие": "過去分詞", "Форма на -ing": "-ing形",
   "Без времени": "時制なし",
   "Формы и значения": "活用と意味", "Пока нет. Формы слова (у глагола — времена) и его разные значения с примерами.": "まだありません。単語の活用（動詞なら時制）と、例文つきのいろいろな意味。", "Взято из общей базы — бесплатно.": "共有ベースから取得 — 無料。", "Ищу…": "検索中…", "Обновить": "更新", "Убрать формы и значения": "活用と意味を削除", "неправильный": "不規則", "Готовые фразы": "既存のフレーズ", "Из общей базы — бесплатно. Нажмите ещё раз — покажу другие или попрошу AI.": "共有ベースから — 無料。もう一度押すと別のものを表示するかAIに頼みます。", "Добавить фразу": "フレーズを追加", "Ищу фразы…": "フレーズを検索中…", "Лучшая модель": "最良のモデル", "Claude Opus — точнее, но дороже примерно в 40 раз; выключено — Claude Haiku": "Claude Opus — より正確だが約40倍高い。オフ — Claude Haiku", "Готовые фразы и формы слов сначала берутся из общей базы (нужен вход в аккаунт) — это бесплатно. AI спрашивается, только если там ничего нет, и его ответ попадает в базу для всех.": "既存のフレーズと活用はまず共有ベースから（ログインが必要）— 無料。何もない時だけAIに聞き、その答えは全員のベースに入ります。", "Готового в общей базе нет, а для AI нужен ключ Anthropic: Настройки → раздел «AI».": "共有ベースに何もなく、AIにはAnthropicキーが必要です：設定 →「AI」。",
@@ -4525,6 +4554,7 @@ const JA_LOWER = { "глаголы": "動詞", "прилагательные": "
 const JA_PATTERNS = [
   [/^(Ещё фразы|Фразы) · (\d+)$/, (m, a, n) => (a === "Фразы" ? "フレーズ" : "さらにフレーズ") + " · " + n], [/^Добавить все · (\d+)$/, "すべて追加 · $1"],
   [/^Из общей базы, бесплатно: (\d+)\.(?: Для остальных \((\d+)\) нужен ключ AI\.)?$/, (m, a, b) => `共有ベースから無料：${a}。` + (b ? `残り${b}件にはAIキーが必要です。` : "")],
+  [/^Из общей базы, бесплатно: (\d+)\. Остальные станции \((\d+)\) может сделать AI — нужен ключ\.$/, (m, a, c) => `共有ベースから無料：${a}。残り${c}駅はAIで作れます（キーが必要）。`],
   [/^Выбрано: (\d+)$/, "選択中：$1"], [/^Удалить · (\d+)$/, "削除 · $1"], [/^Перенести · (\d+)$/, "移動 · $1"],
   [/^Фразы из красных слов · (\d+)$/, "赤い単語のフレーズ · $1"],
   [/^Сортировка: (.+)$/, (m, a) => "並べ替え：" + tx(a)], [/^(.+) ✓$/, (m, a) => tx(a) + " ✓"], [/^(.+) ▾$/, (m, a) => tx(a) + " ▾"],
