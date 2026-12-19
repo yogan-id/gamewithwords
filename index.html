@@ -2208,7 +2208,25 @@ const levelCat = id => id.split("-")[1];
 const nodeCat = n => n.cat || levelCat(n.id); // у импортированных уровней категория хранится явно
 const wordCat = (w, n) => w[2] || nodeCat(n); // свой ярлык слова (третье значение) или ярлык станции
 const COLOR_NAMES = { r: "Красные", g: "Зелёные", n: "Без цвета" };
+/* Темы (еда, путешествия…) — метки слов стартового курса (window.TOPICS, window.CTOPICS из data/start/*.csv).
+   Тема не станция: слово лежит в своей части речи, а тема только отбирает слова для «Тренировки».
+   Метка находится по самому слову изучаемого языка, поэтому работает в любом словаре с этими словами. */
+const TOPICS = window.TOPICS || [];
+const topicName = id => TOPICS.find(x => x.id === id)?.ru || id;
+const TOPIC_MAP = {};
+function topicsOf(w) {
+  const t = pack().target || saved.target;
+  if (!TOPIC_MAP[t]) {
+    const m = TOPIC_MAP[t] = new Map(), put = (v, tp) => { const k = norm(wid(v)); m.set(k, [...new Set([...(m.get(k) || []), ...tp])]); };
+    Object.entries(window.CTOPICS || {}).forEach(([c, tp]) => {
+      const v = LANGS[t]?.words[c]; if (v) put(v, tp);
+      ((SPLIT[t] || {})[c] || []).forEach(r => r[t] && put(r[t], tp));
+    });
+  }
+  return TOPIC_MAP[t].get(norm(wid(w[0]))) || [];
+}
 saved.train ||= { cat: "verbs", colors: ["r", "y", "g", "n"], size: 20 };
+saved.train.topic ||= "all";
 
 /* слова из открытых станций, подходящие под фильтр (без повторов) */
 function trainPool(t) {
@@ -2216,7 +2234,7 @@ function trainPool(t) {
   const ws = wstats(), seen = new Set();
   return nodes
     .filter((n, i) => n.type === "level" && !locked[i] && !(pack().sections[n.si]?.hard && phrasesApart()))
-    .flatMap(n => n.words.filter(w => t.cat === "all" || wordCat(w, n) === t.cat))
+    .flatMap(n => n.words.filter(w => (t.cat === "all" || wordCat(w, n) === t.cat) && (!t.topic || t.topic === "all" || topicsOf(w).includes(t.topic))))
     .filter(([e]) => {
       const id = wid(e);
       if (seen.has(id)) return false;
@@ -2231,7 +2249,8 @@ function startTraining(t) {
   // сначала красные, потом жёлтые, потом остальные
   const ws = wstats(), rank = w => ({ r: 0, y: 1 }[cat(ws[wid(w[0])])] ?? 2);
   const words = shuffle(pool).sort((a, b) => rank(a) - rank(b)).slice(0, t.size === "all" ? pool.length : t.size);
-  const title = `Тренировка · ${t.cat === "all" ? "все категории" : catName(t.cat).toLowerCase()}`;
+  const title = t.topic && t.topic !== "all" ? `Тренировка · ${topicName(t.topic)}${t.cat === "all" ? "" : " · " + catName(t.cat).toLowerCase()}`
+    : `Тренировка · ${t.cat === "all" ? "все категории" : catName(t.cat).toLowerCase()}`;
   startLesson({ id: "train", type: "train", title, si: -1, words });
 }
 
@@ -2255,6 +2274,18 @@ function openTraining(tab = "w") {
     // сколько слов каждого цвета есть в выбранной категории
     const byColor = trainPool({ ...t, colors: ["r", "y", "g", "n"] })
       .reduce((acc, [e]) => { const c = cat(ws[wid(e)]) || "n"; acc[c] = (acc[c] || 0) + 1; return acc; }, {});
+    // темы: только те, где в выбранной категории есть слова (выбранная остаётся видна)
+    const topicChips = () => {
+      const all = trainPool({ ...t, topic: "all", colors: ["r", "y", "g", "n"] });
+      const cnt = {}; all.forEach(w => topicsOf(w).forEach(k => cnt[k] = (cnt[k] || 0) + 1));
+      const list = TOPICS.filter(x => cnt[x.id] || x.id === t.topic);
+      if (!list.length) return "";
+      return `<h3>Тема</h3>
+        <div class="chips tr-topics">
+          <button class="chip-btn" data-topic="all" aria-pressed="${!t.topic || t.topic === "all"}">Все</button>
+          ${list.map(x => `<button class="chip-btn" data-topic="${x.id}" aria-pressed="${t.topic === x.id}">${esc(x.ru)}<small>${cnt[x.id] || 0}</small></button>`).join("")}
+        </div>`;
+    };
     const hsi = pack().sections.findIndex(x => x.hard), hsec = pack().sections[hsi];
     const hWords = hsec ? hsec.levels.flatMap(l => l.words) : [];
     const tabs = `<div class="chips tr-tabs" role="tablist">
@@ -2304,6 +2335,8 @@ function openTraining(tab = "w") {
             `<button class="chip-btn" data-cat="${k}" aria-pressed="${t.cat === k}">${v}</button>`).join("")}
         </div>
 
+        ${topicChips()}
+
         <h3>Какие слова</h3>
         <div class="chips">
           ${Object.entries(COLOR_NAMES).map(([k, v]) =>
@@ -2320,6 +2353,7 @@ function openTraining(tab = "w") {
       </div>`;
     wireTop();
     sheet.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { t.cat = b.dataset.cat; draw(`[data-cat="${t.cat}"]`); });
+    sheet.querySelectorAll("[data-topic]").forEach(b => b.onclick = () => { t.topic = b.dataset.topic; draw(`[data-topic="${t.topic}"]`); });
     sheet.querySelectorAll("[data-col]").forEach(b => b.onclick = () => {
       const k = b.dataset.col;
       t.colors = t.colors.includes(k) ? t.colors.filter(x => x !== k) : [...t.colors, k];
@@ -3947,7 +3981,7 @@ const EN = {
   "Что хотите учить?": "What do you want to learn?", "Ваш родной язык": "Your native language", "Части речи": "Parts of speech", "По темам": "By topic", "По частям речи": "By part of speech", "Как разложить слова?": "How to arrange the words?", "4 главы, 22 станции по 20 слов": "4 chapters, 22 stations of 20 words", "4 станции: все глаголы, все наречия, все существительные, все прилагательные": "4 stations: all verbs, all adverbs, all nouns, all adjectives", "Слова одни и те же — 440 базовых слов. Можно добавить оба варианта.": "The words are the same — 440 basic words. You can add both.", "Стартовый курс по частям речи: все глаголы, наречия, существительные и прилагательные — по одной станции": "Starter course by part of speech: all verbs, adverbs, nouns and adjectives — one station each",
   "Языков пока немного — новые добавляются одним файлом в папке words/lang.": "Only a few languages so far — each new one is a single file in words/lang.",
   // тренировка
-  "Категория": "Category", "Какие слова": "Which words", "Сколько слов за раз": "Words per round", "Все": "All",
+  "Категория": "Category", "Тема": "Topic", "Какие слова": "Which words", "Сколько слов за раз": "Words per round", "Все": "All",
   "Красные": "Red", "Жёлтые": "Yellow", "Зелёные": "Green", "Новые": "New", "Нет подходящих слов": "No matching words",
   // урок
   "ошибок:": "mistakes:", "Слов с ошибкой": "Words with mistakes", "перевод": "translation", "Перевод": "Translation",
@@ -4281,7 +4315,7 @@ const NO = {
   "Создавать, редактировать и удалять словари можно в режиме админа (шестерёнка → «Режим админа»).": "Du kan lage, redigere og slette ordbøker i adminmodus (tannhjul → «Adminmodus»).",
   "Что хотите учить?": "Hva vil du lære?", "Ваш родной язык": "Morsmålet ditt", "Части речи": "Ordklasser", "По темам": "Etter tema", "По частям речи": "Etter ordklasse", "Как разложить слова?": "Hvordan ordne ordene?", "4 главы, 22 станции по 20 слов": "4 kapitler, 22 stasjoner med 20 ord", "4 станции: все глаголы, все наречия, все существительные, все прилагательные": "4 stasjoner: alle verb, alle adverb, alle substantiv, alle adjektiv", "Слова одни и те же — 440 базовых слов. Можно добавить оба варианта.": "Ordene er de samme — 440 grunnleggende ord. Du kan legge til begge.", "Стартовый курс по частям речи: все глаголы, наречия, существительные и прилагательные — по одной станции": "Startkurs etter ordklasse: alle verb, adverb, substantiv og adjektiv — én stasjon hver",
   "Языков пока немного — новые добавляются одним файлом в папке words/lang.": "Foreløpig få språk — hvert nytt språk er én fil i words/lang.",
-  "Категория": "Kategori", "Какие слова": "Hvilke ord", "Сколько слов за раз": "Ord per runde", "Все": "Alle",
+  "Категория": "Kategori", "Тема": "Tema", "Какие слова": "Hvilke ord", "Сколько слов за раз": "Ord per runde", "Все": "Alle",
   "Красные": "Røde", "Жёлтые": "Gule", "Зелёные": "Grønne", "Новые": "Nye", "Нет подходящих слов": "Ingen passende ord",
   "ошибок:": "feil:", "Слов с ошибкой": "Ord med feil", "перевод": "oversettelse", "Перевод": "Oversettelse",
   "Проверить": "Sjekk", "Дальше": "Neste", "Показать перевод": "Vis oversettelse", "Не знаю": "Kan ikke", "Знаю": "Kan",
@@ -4553,7 +4587,7 @@ const JA = {
   "Создавать, редактировать и удалять словари можно в режиме админа (шестерёнка → «Режим админа»).": "辞書の作成・編集・削除は管理者モードで行えます（歯車 → 「管理者モード」）。",
   "Что хотите учить?": "何を学びますか？", "Ваш родной язык": "あなたの母語", "Части речи": "品詞", "По темам": "テーマ別", "По частям речи": "品詞別", "Как разложить слова?": "単語の並べ方は？", "4 главы, 22 станции по 20 слов": "4章・各20語の22ステーション", "4 станции: все глаголы, все наречия, все существительные, все прилагательные": "4ステーション：動詞・副詞・名詞・形容詞をすべて", "Слова одни и те же — 440 базовых слов. Можно добавить оба варианта.": "単語は同じ基本440語です。両方追加できます。", "Стартовый курс по частям речи: все глаголы, наречия, существительные и прилагательные — по одной станции": "品詞別スターターコース：動詞・副詞・名詞・形容詞をそれぞれ1ステーションに",
   "Языков пока немного — новые добавляются одним файлом в папке words/lang.": "言語はまだ少数です。新しい言語は words/lang にファイルを1つ追加するだけです。",
-  "Категория": "カテゴリー", "Какие слова": "どの単語", "Сколько слов за раз": "1回の単語数", "Все": "すべて",
+  "Категория": "カテゴリー", "Тема": "テーマ", "Какие слова": "どの単語", "Сколько слов за раз": "1回の単語数", "Все": "すべて",
   "Красные": "赤", "Жёлтые": "黄", "Зелёные": "緑", "Новые": "新規", "Нет подходящих слов": "該当する単語がありません",
   "ошибок:": "ミス:", "Слов с ошибкой": "間違えた単語", "перевод": "訳", "Перевод": "訳",
   "Проверить": "確認", "Дальше": "次へ", "Показать перевод": "訳を見る", "Не знаю": "わからない", "Знаю": "わかる",
@@ -4666,6 +4700,8 @@ const JA_PATTERNS = [
   [/^Вернуть скрытые: (.+)$/, (m, a) => `非表示を戻す：${a.split(", ").map(tx).join("、")}`],
   [/^Удалить метку «(.+)»\? Станции с ней получат категорию «(.+)»\.$/, (m, a, b) => `ラベル「${tx(a)}」を削除しますか？ そのステーションは「${tx(b)}」になります。`]
 ];
+// названия тем — из data/start/topics.csv
+TOPICS.forEach(x => { if (x.en) EN[x.ru] ??= x.en; if (x.no) NO[x.ru] ??= x.no; if (x.ja) JA[x.ru] ??= x.ja; });
 const JA_PHRASES = Object.entries({
   "Карма в тренировке не отмывается": "トレーニングではカルマは浄化されません", "Карма в тренировке отмывается": "トレーニングでもカルマが浄化されます",
   "ошибки не записываются": "ミスは記録されません", "ошибки записываются": "ミスは記録されます", "Меняется в настройках.": "設定で変更できます。",
