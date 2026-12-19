@@ -5109,11 +5109,7 @@ function startLesson(node) {
   if (skipModePick) { skipModePick = false; return beginLesson(node); }
   const plain = node.type === "train" && !node.chapter; // вся глава — с выбором «Только красные»
   const ws = plain ? wstats() : statsFor(node.si);
-  // станция: выбор «Эта станция / Вся глава» (вся глава — тренировка с записью ошибок и отмыванием)
-  const sec = node.type === "level" ? pack().sections[node.si] : null;
-  const chWords = sec ? sec.levels.flatMap(l => l.words) : [];
-  const chNode = sec && sec.levels.filter(l => l.words.length).length > 1 && chWords.length > node.words.length
-    ? { id: "train", type: "train", chapter: true, redeem: true, record: true, si: node.si, title: `${uiTitle(sec.title)} · ${sec.hard ? "все фразы" : "вся глава"}`, words: chWords } : null;
+  // вся глава и все фразы запускаются из «Тренировки», здесь — только эта станция
   let scope = node, onlyRed = false, grp = ""; // grp: "" все слова, irr / reg / modal — вид глагола, ph — фразы к словам
   // «Трудные фразы» или «Фразы» к словам станции: выбор вида — только вопросы, только прошедшее и т. п. (вид и время можно сочетать)
   const isPh = !!pack().sections[node.si]?.hard, hsi = pack().sections.findIndex(x => x.hard);
@@ -5152,10 +5148,6 @@ function startLesson(node) {
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="mp-title">
       <div class="sheet-head"><h2 id="mp-title">Как играть?</h2>
         <button class="icon-btn" id="mp-close" aria-label="Закрыть">${svg("close")}</button></div>
-      ${chNode ? `<div class="chips mp-scope">
-        <button type="button" class="chip-btn" data-scope="st" aria-pressed="true">Эта станция<small>${node.words.length}</small></button>
-        <button type="button" class="chip-btn" data-scope="ch" aria-pressed="false">${sec.hard ? "Все фразы" : "Вся глава"}<small>${chWords.length}</small></button>
-      </div>` : ""}
       <div class="chips mp-grp"></div>
       <div class="chips mp-which">${whichHtml()}</div>
       <div class="mp-kind" hidden></div>
@@ -5190,11 +5182,6 @@ function startLesson(node) {
       wireWhich();
     });
   };
-  sheet.querySelectorAll("[data-scope]").forEach(b => b.onclick = () => {
-    scope = b.dataset.scope === "ch" ? chNode : node; onlyRed = false;
-    sheet.querySelectorAll("[data-scope]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    wireGrp(); wireWhich();
-  });
   // вид фраз: чипы с числом фраз; показываются только виды, которые есть
   function wireKind() {
     const box = sheet.querySelector(".mp-kind");
