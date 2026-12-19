@@ -435,7 +435,7 @@ button.cnt:hover { background: color-mix(in srgb, var(--k) 22%, var(--surface));
 .mini-btn svg { width: 15px; height: 15px; fill: var(--c, var(--l2)); }
 .mini-btn:hover { border-color: var(--c, var(--l2)); }
 .mini-btn.mini-ai svg { fill: var(--pink); } .mini-btn.mini-ai:hover { border-color: var(--pink); }
-.mp-scope { margin-top: 14px; } .mp-scope + .mp-which { margin-top: 8px; } .mp-which[hidden] { display: none; }
+.mp-scope { margin-top: 14px; } .mp-scope + .mp-which, .mp-scope + .mp-grp, .mp-grp + .mp-which { margin-top: 8px; } .mp-grp { margin-top: 14px; } .mp-grp[hidden] { display: none; } .mp-which[hidden] { display: none; }
 .mini-btn i { position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--pink); color: #fff; font: 700 10px/16px inherit; font-style: normal; }
 .drag-line { position: fixed; z-index: 59; height: 4px; border-radius: 2px; background: var(--l2); pointer-events: none; }
 .dragging { opacity: .3; }
@@ -3836,7 +3836,7 @@ const EN = {
   "Практика": "Practice", "Практика · фразы с трудными словами": "Practice · phrases with hard words",
   "AI придумает главу со станциями на вашу тему": "AI will make a chapter with stations on your topic", "в одну из глав — выберите дальше": "in one of the chapters — choose next", "В какую главу?": "Which chapter?", "в эту станцию, по её теме": "to this station, on its topic", "в эту главу": "to this chapter", "на этой станции нет красных слов без фраз": "no red words without phrases at this station", "Фразы из красных слов": "Phrases from red words", "Трудные фразы": "Hard phrases", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "AI will write one phrase for each red word of this station that doesn't have one yet.", "Новые фразы": "New phrases", "Добавить фразы": "Add phrases",
   "По кругу": "Loop", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "mistakes come back again and again until you answer “Know”",
-  "Красные: слово не знаете — была ошибка": "Red: you don't know the word — there was a mistake", "правильных ответов подряд, чтобы снять красный": "correct answers in a row to clear red", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "A cleared word doesn't turn green by itself: when you're sure you know it, mark it with the green dot.", "красный снят": "red cleared", "Без цвета": "No colour", "Все слова": "All words", "Только красные": "Red only",
+  "Красные: слово не знаете — была ошибка": "Red: you don't know the word — there was a mistake", "правильных ответов подряд, чтобы снять красный": "correct answers in a row to clear red", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "A cleared word doesn't turn green by itself: when you're sure you know it, mark it with the green dot.", "красный снят": "red cleared", "Без цвета": "No colour", "Все слова": "All words", "Неправильные": "Irregular", "Правильные": "Regular", "Модальные": "Modal", "Только красные": "Red only",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "The other words next time: words that already have phrases go to the end of the queue.",
   "Фраз": "Phrases", "Фраз в станции": "Phrases per station", "Зелёные: слово знаете": "Green: you know the word",
   "Цвет слова": "Word colour", "Станция с фразами из этих слов": "A station with phrases using these words", "Фразы из моих слов": "Phrases with my words", "AI составит фразы, в которых встречаются эти слова": "AI will write phrases that use these words", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "Write what the chapter should be about, or choose “Phrases with my words”.",
@@ -4175,7 +4175,7 @@ const NO = {
   "Практика": "Øving", "Практика · фразы с трудными словами": "Øving · setninger med vanskelige ord",
   "AI придумает главу со станциями на вашу тему": "AI lager et kapittel med stasjoner om ditt tema", "в одну из глав — выберите дальше": "i et av kapitlene — velg etterpå", "В какую главу?": "Hvilket kapittel?", "в эту станцию, по её теме": "til denne stasjonen, om temaet", "в эту главу": "til dette kapitlet", "на этой станции нет красных слов без фраз": "ingen røde ord uten setninger på denne stasjonen", "Фразы из красных слов": "Setninger fra røde ord", "Трудные фразы": "Vanskelige setninger", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "AI lager én setning for hvert rødt ord på denne stasjonen som ikke har en ennå.", "Новые фразы": "Nye setninger", "Добавить фразы": "Legg til setninger",
   "По кругу": "I loop", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "feil kommer igjen og igjen til du svarer «Kan»",
-  "Красные: слово не знаете — была ошибка": "Røde: du kan ikke ordet — det var en feil", "правильных ответов подряд, чтобы снять красный": "riktige svar på rad for å fjerne rødt", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "Et renset ord blir ikke grønt av seg selv: når du er sikker, merk det med den grønne prikken.", "ошибки в тренировке делают слово красным": "feil i trening gjør ordet rødt", "красный снят": "rødt fjernet", "Без цвета": "Uten farge", "Все слова": "Alle ord", "Только красные": "Bare røde",
+  "Красные: слово не знаете — была ошибка": "Røde: du kan ikke ordet — det var en feil", "правильных ответов подряд, чтобы снять красный": "riktige svar på rad for å fjerne rødt", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "Et renset ord blir ikke grønt av seg selv: når du er sikker, merk det med den grønne prikken.", "ошибки в тренировке делают слово красным": "feil i trening gjør ordet rødt", "красный снят": "rødt fjernet", "Без цвета": "Uten farge", "Все слова": "Alle ord", "Неправильные": "Uregelrette", "Правильные": "Regelrette", "Модальные": "Modale", "Только красные": "Bare røde",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "Resten av ordene neste gang: ord som allerede har setninger, kommer sist i køen.",
   "Фраз": "Setninger", "Фраз в станции": "Setninger per stasjon", "Зелёные: слово знаете": "Grønne: du kan ordet",
   "Цвет слова": "Ordets farge", "Станция с фразами из этих слов": "En stasjon med setninger med disse ordene", "Фразы из моих слов": "Setninger med mine ord", "AI составит фразы, в которых встречаются эти слова": "AI lager setninger som bruker disse ordene", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "Skriv hva kapittelet skal handle om, eller velg «Setninger med mine ord».",
@@ -4447,7 +4447,7 @@ const JA = {
   "Практика": "練習", "Практика · фразы с трудными словами": "練習・難しい単語のフレーズ",
   "AI придумает главу со станциями на вашу тему": "AIがテーマに沿った駅付きの章を作ります", "в одну из глав — выберите дальше": "章を次に選びます", "В какую главу?": "どの章に？", "в эту станцию, по её теме": "この駅にテーマに沿って", "в эту главу": "この章に", "на этой станции нет красных слов без фраз": "この駅にはフレーズのない赤い単語がありません", "Фразы из красных слов": "赤い単語のフレーズ", "Трудные фразы": "難しいフレーズ", "AI составит по одной фразе на каждое красное слово этой станции, для которого фразы ещё нет.": "この駅の赤い単語のうち、まだフレーズがないものに1つずつフレーズを作ります。", "Новые фразы": "新しいフレーズ", "Добавить фразы": "フレーズを追加",
   "По кругу": "ループ", "ошибки повторяются снова и снова, пока не ответите «Знаю»": "「知ってる」と答えるまで間違いが繰り返し出ます",
-  "Красные: слово не знаете — была ошибка": "赤：知らない単語（間違えた）", "правильных ответов подряд, чтобы снять красный": "連続正解で赤を解除", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "解除された単語は自動で緑になりません。覚えたら緑の丸を押してください。", "ошибки в тренировке делают слово красным": "トレーニングの間違いで単語が赤になります", "красный снят": "赤を解除", "Без цвета": "色なし", "Все слова": "すべての単語", "Только красные": "赤のみ",
+  "Красные: слово не знаете — была ошибка": "赤：知らない単語（間違えた）", "правильных ответов подряд, чтобы снять красный": "連続正解で赤を解除", "Отмытое слово само не зеленеет: когда уверены, что знаете его, отметьте зелёным кружком.": "解除された単語は自動で緑になりません。覚えたら緑の丸を押してください。", "ошибки в тренировке делают слово красным": "トレーニングの間違いで単語が赤になります", "красный снят": "赤を解除", "Без цвета": "色なし", "Все слова": "すべての単語", "Неправильные": "不規則", "Правильные": "規則", "Модальные": "助動詞", "Только красные": "赤のみ",
   "Остальные слова — в следующий раз: слова, для которых фразы уже есть, идут в конец очереди.": "残りの単語は次回に。すでにフレーズがある単語は後回しになります。",
   "Фраз": "フレーズ", "Фраз в станции": "駅ごとのフレーズ", "Зелёные: слово знаете": "緑：覚えた単語",
   "Цвет слова": "単語の色", "Станция с фразами из этих слов": "これらの単語を使ったフレーズの駅", "Фразы из моих слов": "自分の単語でフレーズ", "AI составит фразы, в которых встречаются эти слова": "AIがこれらの単語を使ったフレーズを作ります", "Напишите, о чём должна быть глава, или выберите «Фразы из моих слов».": "章のテーマを書くか、「自分の単語でフレーズ」を選んでください。",
@@ -5100,6 +5100,10 @@ let L = null;
    «Ещё раз» после урока играет в том же режиме без вопроса. */
 const MODE_DESC = { type: "вписываете перевод с клавиатуры", cards: "«Знаю / Не знаю», удобно с телефона в дороге", listen: "слово звучит вслух, «Знаю / Не знаю»",
   audio: "только слушать: фразы звучат по очереди, экран можно выключить" };
+/* виды глаголов для выбора в «Как играть?». Английский — по списку, другие языки — по формам слова (wi / словарь Вавилона) */
+const IRREG_EN = new Set(("arise awake be bear beat become begin bend bet bind bite bleed blow break breed bring broadcast build burn burst buy catch choose cling come cost creep cut deal dig dive do draw dream drink drive dwell eat fall feed feel fight find flee fling fly forbid forecast forget forgive freeze get give go grind grow hang have hear hide hit hold hurt keep kneel know lay lead lean leap learn leave lend let lie light lose make mean meet mislead mistake overcome oversleep overtake pay prove put quit read rid ride ring rise run saw say see seek sell send set sew shake shed shine shoot show shrink shut sing sink sit sleep slide sling slit smell sow speak speed spell spend spill spin spit split spoil spread spring stand steal stick sting stink stride strike string strive swear sweep swell swim swing take teach tear tell think throw thrust tread understand undertake upset wake wear weave weep wet win wind withdraw wring write").split(" "));
+const MODAL_EN = new Set(["can", "could", "may", "might", "must", "shall", "should", "will", "would", "ought to", "have to", "has to", "be able to", "need to"]);
+const GRP_NAMES = { irr: "Неправильные", reg: "Правильные", modal: "Модальные", ph: "Фразы" };
 let skipModePick = false;
 function startLesson(node) {
   if (skipModePick) { skipModePick = false; return beginLesson(node); }
@@ -5110,17 +5114,35 @@ function startLesson(node) {
   const chWords = sec ? sec.levels.flatMap(l => l.words) : [];
   const chNode = sec && sec.levels.filter(l => l.words.length).length > 1 && chWords.length > node.words.length
     ? { id: "train", type: "train", chapter: true, redeem: true, record: true, si: node.si, title: `${uiTitle(sec.title)} · ${sec.hard ? "все фразы" : "вся глава"}`, words: chWords } : null;
-  let scope = node, onlyRed = false;
-  // «Трудные фразы»: выбор вида — только вопросы, только прошедшее и т. п. (вид и время можно сочетать)
-  const isPh = !!pack().sections[node.si]?.hard;
+  let scope = node, onlyRed = false, grp = ""; // grp: "" все слова, irr / reg / modal — вид глагола, ph — фразы к словам
+  // «Трудные фразы» или «Фразы» к словам станции: выбор вида — только вопросы, только прошедшее и т. п. (вид и время можно сочетать)
+  const isPh = !!pack().sections[node.si]?.hard, hsi = pack().sections.findIndex(x => x.hard);
+  const phMode = () => isPh || grp === "ph";
   const phKind = saved.phPlay ||= {};
   const fits = ([e]) => { const p = phraseInfo(wid(e)); return (!phKind.kind || (p && p.k === phKind.kind)) && (!phKind.tense || (p && p.t === phKind.tense)); };
-  const playWords = () => (onlyRed ? redsOf(scope) : scope.words).filter(isPh ? fits : () => true);
-  const redsOf = n => plain ? [] : n.words.filter(([e]) => cat(ws[wid(e)]) === "r");
-  const whichHtml = () => { const n = scope, redN = redsOf(n).length; if (!(redN && redN < n.words.length)) onlyRed = false;
-    return redN && redN < n.words.length ? `
-        <button type="button" class="chip-btn" data-which="all" aria-pressed="${!onlyRed}">Все слова<small>${n.words.length}</small></button>
+  // вид глагола: ярлык слова или станции «Глаголы»; без данных о формах — только в «Все»
+  const catOf = new Map(), isEn = (pack().target || saved.target) === "en";
+  if (!isPh) pack().sections.forEach(x => !x.hard && x.levels.forEach(l => l.words.forEach(w => catOf.has(wid(w[0])) || catOf.set(wid(w[0]), wordCat(w, l)))));
+  const vkindMemo = new Map(), vkind = w => { const id = wid(w[0]); if (vkindMemo.has(id)) return vkindMemo.get(id);
+    let k = ""; if (catOf.get(id) === "verbs") { const b = norm(id).replace(/^to /, "");
+      if (isEn ? MODAL_EN.has(b) : lexFind(id, "verbs")?.modal) k = "modal";
+      else { const inf = wordInfo(id, pack(), "verbs"); k = (isEn ? IRREG_EN.has(b.split(" ")[0]) : inf?.irr) ? "irr" : isEn || inf ? "reg" : ""; } }
+    vkindMemo.set(id, k); return k; };
+  const phrasesFor = list => { const seen = new Set(), out = [];
+    list.forEach(([e]) => phrasesOfWord(wid(e)).forEach(p => { const k = wid(p.t); if (!seen.has(k)) { seen.add(k); out.push([p.t, p.n]); } })); return out; };
+  const pool = () => grp === "ph" ? phrasesFor(scope.words) : grp ? scope.words.filter(w => vkind(w) === grp) : scope.words;
+  const reds = list => plain ? [] : list.filter(([e]) => cat((grp === "ph" ? phraseStats() : ws)[wid(e)]) === "r");
+  const playWords = () => { const p = pool(); return (onlyRed ? reds(p) : p).filter(phMode() ? fits : () => true); };
+  const whichHtml = () => { const p = pool(), redN = reds(p).length; if (!(redN && redN < p.length)) onlyRed = false;
+    return redN && redN < p.length ? `
+        <button type="button" class="chip-btn" data-which="all" aria-pressed="${!onlyRed}">${grp === "ph" ? "Все фразы" : "Все слова"}<small>${p.length}</small></button>
         <button type="button" class="chip-btn c-r" data-which="r" aria-pressed="${onlyRed}">Только красные<small>${redN}</small></button>` : ""; };
+  // кнопки видов — только те, что есть в станции
+  const grpHtml = () => { if (isPh) return "";
+    const n = { irr: 0, reg: 0, modal: 0, ph: phrasesFor(scope.words).length }; scope.words.forEach(w => { const k = vkind(w); if (k) n[k]++; });
+    const opts = Object.keys(GRP_NAMES).filter(k => n[k]); if (grp && !n[grp]) grp = "";
+    return opts.length ? `<button type="button" class="chip-btn" data-grp="" aria-pressed="${!grp}">Все<small>${scope.words.length}</small></button>
+      ${opts.map(k => `<button type="button" class="chip-btn" data-grp="${k}" aria-pressed="${grp === k}">${GRP_NAMES[k]}<small>${n[k]}</small></button>`).join("")}` : ""; };
   const sheet = document.createElement("div");
   sheet.className = "sheet";
   const close = () => { sheet.remove(); document.removeEventListener("keydown", onKey); };
@@ -5134,8 +5156,9 @@ function startLesson(node) {
         <button type="button" class="chip-btn" data-scope="st" aria-pressed="true">Эта станция<small>${node.words.length}</small></button>
         <button type="button" class="chip-btn" data-scope="ch" aria-pressed="false">${sec.hard ? "Все фразы" : "Вся глава"}<small>${chWords.length}</small></button>
       </div>` : ""}
+      <div class="chips mp-grp"></div>
       <div class="chips mp-which">${whichHtml()}</div>
-      ${isPh ? `<div class="mp-kind" hidden></div>` : ""}
+      <div class="mp-kind" hidden></div>
       <button type="button" class="toggle mp-loop" role="switch" id="mp-loop" aria-checked="${saved.loop !== false}">
         <span><b>По кругу</b><small>ошибки повторяются снова и снова, пока не ответите «Знаю»</small></span><i></i></button>
       <div class="mode-pick">${[...MODES, "audio"].map(m => `
@@ -5159,15 +5182,24 @@ function startLesson(node) {
     });
     wireKind();
   };
+  const wireGrp = () => {
+    const box = sheet.querySelector(".mp-grp"); box.innerHTML = grpHtml(); box.hidden = !box.innerHTML.trim();
+    box.querySelectorAll("[data-grp]").forEach(b => b.onclick = () => {
+      grp = b.dataset.grp; onlyRed = false;
+      box.querySelectorAll("[data-grp]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      wireWhich();
+    });
+  };
   sheet.querySelectorAll("[data-scope]").forEach(b => b.onclick = () => {
     scope = b.dataset.scope === "ch" ? chNode : node; onlyRed = false;
     sheet.querySelectorAll("[data-scope]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    wireWhich();
+    wireGrp(); wireWhich();
   });
   // вид фраз: чипы с числом фраз; показываются только виды, которые есть
   function wireKind() {
-    const box = sheet.querySelector(".mp-kind"); if (!box) return;
-    const base = onlyRed ? redsOf(scope) : scope.words, infos = base.map(([e]) => phraseInfo(wid(e)));
+    const box = sheet.querySelector(".mp-kind");
+    if (!phMode()) { box.hidden = true; box.innerHTML = ""; return paint(); }
+    const base = onlyRed ? reds(pool()) : pool(), infos = base.map(([e]) => phraseInfo(wid(e)));
     const cnt = (g, k) => infos.filter(p => p && p[g === "kind" ? "k" : "t"] === k).length;
     const opts = PH_STYLES.filter(([k, g]) => cnt(g, k) || phKind[g] === k);
     if (!opts.length) { phKind.kind = phKind.tense = ""; box.hidden = true; box.innerHTML = ""; return paint(); }
@@ -5186,12 +5218,14 @@ function startLesson(node) {
   }
   // нет подходящих фраз — режимы неактивны
   function paint() { const none = !playWords().length; sheet.querySelectorAll("[data-m]").forEach(b => b.disabled = none); }
-  wireWhich();
+  wireGrp(); wireWhich();
   // «только красные» или выбранный вид фраз — тренировка этих слов: прохождение станции не засчитывается
   sheet.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { saved.mode = b.dataset.m; store.save(saved); close();
-    const kinds = isPh ? [phKind.kind, phKind.tense].filter(Boolean).map(k => PH_STYLES.find(x => x[0] === k)[2]) : [];
-    beginLesson(onlyRed || kinds.length ? { id: "train", type: "train", redeem: true, record: scope.record,
-      title: `${scope.title} · ${[onlyRed ? "Красные" : "", ...kinds].filter(Boolean).join(" · ")}`, si: -1, words: playWords() } : scope); });
+    const kinds = phMode() ? [phKind.kind, phKind.tense].filter(Boolean).map(k => PH_STYLES.find(x => x[0] === k)[2]) : [];
+    const title = `${scope.title} · ${[grp ? GRP_NAMES[grp] : "", onlyRed ? "Красные" : "", ...kinds].filter(Boolean).join(" · ")}`;
+    // фразы к словам — как «все фразы» главы «Трудные фразы»: свои цвета фраз, ошибки записываются
+    if (grp === "ph") return beginLesson({ id: "train", type: "train", chapter: true, redeem: true, record: true, si: hsi, title, words: playWords() });
+    beginLesson(onlyRed || kinds.length || grp ? { id: "train", type: "train", redeem: true, record: scope.record, title, si: -1, words: playWords() } : scope); });
   document.body.appendChild(sheet);
   sheet.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
